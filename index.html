@@ -222,7 +222,7 @@ body[data-style=comic] .zahl b{font-weight:400;font-size:38px}
 .mod input[type=range]{width:100%;accent-color:var(--pen);height:44px}
 .pru{border-left:0;background:var(--soft);border-radius:10px;padding:11px 14px;margin:0 0 14px;font-size:15px}
 @media (max-width:1000px){#epo{display:none}}
-@media (max-width:760px){.karte{grid-template-columns:1fr}.karte .foto{width:150px;height:150px;font-size:54px}.wahl4{grid-template-columns:repeat(2,1fr)}#rail{width:64px}.stil{grid-template-columns:1fr}}
+@media (max-width:760px){.karte{grid-template-columns:1fr}.karte .foto{width:150px;height:150px;font-size:54px}.wahl4{grid-template-columns:repeat(2,1fr)}#rail{width:64px}#rail .rb{font-size:calc(11.5px*var(--fs))}.stil{grid-template-columns:1fr}}
 
 /* Draufsicht */
 body[data-style=drauf] #stage{background-color:var(--boden);background-image:linear-gradient(var(--karo) 2px,transparent 2px),linear-gradient(90deg,var(--karo) 2px,transparent 2px);background-size:118px 118px}
@@ -384,6 +384,12 @@ body[data-dunkel] #entw{background:repeating-linear-gradient(135deg,#352a4d 0 14
 /* Hervorgehobene Gruppe und Platzwunsch */
 .desk .stark{position:absolute;inset:1px;border:7px solid;border-radius:9px;pointer-events:none}
 .desk .wo{position:absolute;right:3px;bottom:3px;max-width:calc(100% - 6px);display:inline-flex;align-items:center;gap:3px;font:600 13px/1 Barlow,sans-serif;font-style:normal;background:#e4edf3;color:#1c2b33;border-radius:6px;padding:3px 6px;white-space:nowrap;overflow:hidden;z-index:3}.desk .wo.nein{background:#b32f19;color:#fff}.desk .in.klein .wo{font-size:10px;padding:2px 3px;right:1px;bottom:1px}.in:has(.wo) .still{display:none}.in:has(.blickp) .wo{bottom:26px}
+/* X zum Lösen auf den Linien im Netz */
+.nx{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border:0;background:none;padding:0;display:grid;place-items:center;z-index:4;color:var(--f);animation:nx .7s}.nx svg{box-sizing:border-box;width:30px;height:30px;padding:4px;border-radius:50%;background:var(--panel);border:3px solid var(--f)}@keyframes nx{0%,70%{opacity:0}100%{opacity:1}}@media (prefers-reduced-motion:reduce){.nx{animation:none}}
+/* Vorschläge durchblättern */
+.blaett{display:inline-flex;align-items:center;gap:6px}.blaett b{min-width:62px;text-align:center;white-space:nowrap;font-size:17px}.blaett .btn{min-width:48px;justify-content:center}
+/* Vorschlag: Wer vorher hier saß, steht blass am alten Platz */
+.geist{position:absolute;transform:translate(-50%,-50%);z-index:6;pointer-events:none;font:600 15px/1.1 Barlow,sans-serif;color:var(--f);background:rgba(255,255,255,.85);border:1.5px dashed var(--f);border-radius:9px;padding:3px 7px;opacity:.68;white-space:nowrap}.geist.an{opacity:1;background:#fff}.geist.weg{opacity:.16}
 /* Tischname und Tischfarbe */
 .desk .tfarb{position:absolute;inset:2px;border-radius:5px;opacity:.32;pointer-events:none}body[data-style=drauf] .desk .tfarb{opacity:.66}
 .nr.tn{width:auto;min-width:32px;height:28px;margin:0;padding:0 10px;border-radius:14px;white-space:nowrap}body[data-style=comic] .nr.tn{font-size:18px}
@@ -460,7 +466,7 @@ body[data-dunkel] #entw{background:repeating-linear-gradient(135deg,#352a4d 0 14
 <script>
 'use strict';
 /* ===== Helfer ===== */
-const VERSION='3.8';
+const VERSION='3.9';
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 function h(tag,props,...kids){
@@ -495,7 +501,7 @@ const zahl=n=>(n<0?'−':'')+Math.abs(n);
 const mehr=(n,a,b)=>n+' '+(n===1?a:b);
 const coll=new Intl.Collator('de',{sensitivity:'base'});
 
-const IC={
+const IC={links:'<path d="M15 5l-7 7 7 7"/>',gruppe:'<circle cx="8.500" cy="8" r="3.300"/><circle cx="16.500" cy="9" r="2.600"/><path d="M2.500 19.500c0-3.600 2.500-5.500 6-5.500s6 1.900 6 5.500M16.500 14.500c2.900 0 5 1.600 5 4.600"/>',
   auge:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/>',
   link:'<circle cx="5.5" cy="12" r="3.2"/><circle cx="18.5" cy="12" r="3.2"/><path d="M8.7 12h6.6"/>',
   tausch:'<path d="M4 8h14l-4-4M20 16H6l4 4"/>',
@@ -671,7 +677,10 @@ const sitzOrte=p=>{const o={};for(const d of fest(p))if(p.seats[d.id])o[p.seats[
 function umzugBasis(p){if(!p||istEntwurf(p))return;const t=+now();if(!p.ub||p.ub.g){const o=sitzOrte(p);if(!Object.keys(o).length)return;p.ub={o,t};}p.ub.z=t;}
 function undoPlan(label,p=plan()){umzugBasis(p);const T=Object.values(db.entwurf).includes(p)?'entwurf':'plans',k=Object.keys(db[T]).find(x=>db[T][x]===p),alt=JSON.stringify({...p,hist:undefined}),r=room(k.split('|')[1]),ra=JSON.stringify(r);
   undoPush(label,()=>{const v=db[T][k]||{},ab=v.ab;db[T][k]=JSON.parse(alt);db[T][k].hist=v.hist||[];if(T==='entwurf'&&ab!==undefined)db[T][k].ab=ab;const q=JSON.parse(ra);for(const x in r)delete r[x];Object.assign(r,q);});}
-function undo(){const u=S.undo.pop();if(!u)return;u.fn();S.ziel=null;S.sug=null;S.aus=null;S.grund=null;S.mehr=null;if(S.umz&&!umzugJetzt())S.mode='',S.umz=null;save();render();toast(S.data?'Rückgängig: '+u.label:'Rückgängig gemacht');}
+function undo(){
+  /* Im offenen Vorschlag nimmt „Zurück“ erst die eigenen Änderungen daran zurück */
+  if(S.sug&&S.sug.weg&&S.sug.weg.length){Object.assign(S.sug,S.sug.weg.pop(),{wer:null,setz:false});render();return toast('Rückgängig gemacht');}
+  const u=S.undo.pop();if(!u)return;u.fn();S.ziel=null;S.sug=null;S.aus=null;S.grund=null;S.mehr=null;if(S.umz&&!umzugJetzt())S.mode='',S.umz=null;save();render();toast(S.data?'Rückgängig: '+u.label:'Rückgängig gemacht');}
 
 const NAMEN={'+':'Plus','-':'Minus','o':'Kreis','H':'Hausaufgabe fehlt','u':'Daumen hoch','d':'Daumen runter'};
 /* Eine Stunde beginnt nur, wenn sie ausdrücklich gestartet wird. Wer vorher etwas einträgt, wird gefragt. */
@@ -845,7 +854,7 @@ function zuEng(p,r){const W=wand(r),B=huelle(p.desks,p);if(B.x0<W.x0-2||B.x1>W.x
 
 const ordne=l=>[...l].sort((a,b)=>b.y-a.y||a.x-b.x);
 function setzePlan(neu,cid=db.set.cid,rid=db.set.rid,vid=null){
-  const k=cid+'|'+rid,T=S.entwurf&&db.entwurf[k]?'entwurf':'plans',alt=db[T][k],p=db[T][k]={...(T==='entwurf'?{ab:alt.ab,t:alt.t}:{}),...neu,seats:{},hist:alt?alt.hist:[],merk:alt&&alt.merk||{},vid,fix:alt&&alt.fix||[],...(alt&&alt.ub?{ub:alt.ub}:{}),...(neu.zu||alt&&alt.zu?{zu:neu.zu||alt.zu}:{}),...(alt&&alt.tabu?{tabu:alt.tabu}:{})};
+  const k=cid+'|'+rid,T=S.entwurf&&db.entwurf[k]?'entwurf':'plans',alt=db[T][k],p=db[T][k]={...(T==='entwurf'?{ab:alt.ab,t:alt.t}:{}),...neu,seats:{},hist:alt?alt.hist:[],merk:alt&&alt.merk||{},vid,fix:alt&&alt.fix||[],...(alt&&alt.ub?{ub:alt.ub}:{}),...(neu.zu||alt&&alt.zu?{zu:neu.zu||alt.zu}:{}),...(alt&&alt.tabu?{tabu:alt.tabu}:{}),...(alt&&alt.an?{an:alt.an}:{})};
   if(alt){
     if(alt.vid)p.merk[alt.vid]=clone(alt.seats);
     const c=cls(cid),da=new Set(p.desks.map(d=>d.id)),kennt=s=>c.students.some(x=>x.id===s),mk=vid&&p.merk[vid],sitzt=new Set();
@@ -971,8 +980,8 @@ function renderDesk(d,p,c,st,l,seats){
   posDesk(e,d,p);
   if(!d.sonder&&S.mode==='sitz'&&S.ziel&&!S.ziel.wahl&&istTabu(S.ziel.sid,d,p))e.classList.add('zup');
   if(!d.sonder&&TFA[d.tf])e.append(h('div',{class:'tfarb',style:'background:'+TFA[d.tf][1]}));
-  /* Hervorgehobene Gruppe: dicker farbiger Rahmen, beim Planen immer sichtbar */
-  if(s&&!d.sonder&&!S.lern){const hv=[...(S.mark&&S.mode==='sitz'&&S.mark.m.includes(sid)?[S.mark.f]:[]),...(S.data&&(S.mode==='sitz'||S.mode==='bez'||linienImPlan())?starke(c).filter(g=>g.m.includes(sid)).map(g=>g.f):[])];
+  /* Markierte Gruppe: dicker farbiger Rahmen, solange „Daten“ an ist */
+  if(s&&!d.sonder&&!S.lern){const hv=[...(S.mark&&S.mode==='sitz'&&S.mark.m.includes(sid)?[S.mark.f]:[]),...(S.data&&S.mode!=='tische'?starke(c).filter(g=>g.m.includes(sid)).map(g=>g.f):[])];
     if(hv.length)e.append(h('div',{class:'stark',style:`border-color:${GF[hv[0]]};background:${GF[hv[0]]}40;${hv.length>1?`box-shadow:inset 0 0 0 5px ${GF[hv[1]]}`:''}`}));}
   const kg=drauf?Math.min(46,(quer(d)?H:W)*.47):0,ks=kg?Math.max(4,kg/2-6):0; // Kopf: Größe und wie weit er in den Tisch ragt
   const sq=q+Math.round((d.q||0)/90),seite=['top','right','bottom','left'][((sq%4)+4)%4],opp=s&&kg?`padding-${seite}:${ks+5}px;`:'';
@@ -987,9 +996,8 @@ function renderDesk(d,p,c,st,l,seats){
     else{const frei=ih-29-16,gr=Math.min(mk?56:78,frei,iw*(mk?.46:.8));inn.append(h('div',{class:'bod'},f&&gr>22?h('img',{class:'pic',src:f,alt:'',style:`width:${gr}px;height:${gr}px`}):'',status?h('span',{class:'weg'},status):mk));}
     if(S.blick&&S.mode==='sitz'&&!d.sonder&&S.blickE&&S.blickE[d.id])inn.append(h('i',{class:'blickp',title:'vom Pult gut zu sehen'},ic('auge',20)));
     if(S.mode==='sitz'&&!d.sonder&&isFix(sid,p))inn.append(h('i',{class:'festp',title:'fester Platz'},ic('schloss',20)));
-    if((S.mode==='bez'||linienImPlan())&&!d.sonder){const g=(c.gruppen||[]).filter(g=>!g.aus&&g.m.includes(sid));if(g.length)inn.append(h('span',{class:'gpk'},g.map(x=>h('i',{style:'background:'+GF[x.f],title:x.name}))));}
     if(zeig&&s.fb&&s.fb.length&&!S.ziel)inn.append(h('i',{class:'foe'+(S.mode==='sitz'&&!d.sonder&&isFix(sid,p)?' neben':''),title:'Förderbedarf '+fbText(s)},s.fb.join(' ')));
-    if(zeig&&!d.sonder&&S.mode==='sitz'&&S.wo&&S.wo[d.id]&&!(S.ziel&&!S.ziel.wahl)){const w=Object.keys(BEDC).filter(k=>s.bed&&s.bed[k]),t=tabuVon(p,sid).length,nein=bedFehler(s,S.wo[d.id]).length||istTabu(sid,d,p);if(w.length||t)inn.append(h('i',{class:'wo'+(nein?' nein':''),title:[w.length?'soll sitzen: '+w.map(k=>bedText(s,k)).join(', '):'',t?mehr(t,'Platz','Plätze')+' gesperrt':''].filter(Boolean).join('; ')},w.slice(0,2).map(k=>BEDC[k]+(k==='pult'?' '+s.bed.pult:'')).join(', '),t?svg('<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="7" r="5.600"/><path d="M3 3l8 8"/></svg>'):null));}
+    if(zeig&&!d.sonder&&S.mode==='sitz'&&S.wo&&S.wo[d.id]&&!(S.ziel&&!S.ziel.wahl)){const w=Object.keys(BEDC).filter(k=>s.bed&&s.bed[k]),at=anTische(p,anVon(p,sid)),t=tabuVon(p,sid).length,nein=bedFehler(s,S.wo[d.id]).length||istTabu(sid,d,p);if(w.length||at.length||t)inn.append(h('i',{class:'wo'+(nein?' nein':''),title:[w.length||at.length?'soll sitzen: '+[...at.map(x=>'an '+x.l),...w.map(k=>bedText(s,k))].join(', '):'',t?mehr(t,'Platz','Plätze')+' gesperrt':''].filter(Boolean).join('; ')},[...anKurz(p,anVon(p,sid)),...w.map(k=>BEDC[k]+(k==='pult'?' '+s.bed.pult:''))].slice(0,2).join(', '),t?svg('<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="7" r="5.600"/><path d="M3 3l8 8"/></svg>'):null));}
     if(zeig&&!weg&&!d.sonder&&!S.ziel&&S.still&&S.still[sid]>=STILL)inn.append(h('i',{class:'still',title:'seit '+S.still[sid]+' Stunden nicht gemeldet'},ic('still',20)));
   }else if(S.ziel&&!S.ziel.wahl&&S.ziel.map[d.id])inn.append(h('div',{class:'bod'},hinText(S.ziel.map[d.id],iw,ih-10)));
   else if(d.sonder)inn.append(h('div',{class:'bod'},h('span',{class:'weg'},'Sonderplatz')));
@@ -1008,7 +1016,8 @@ function renderDesk(d,p,c,st,l,seats){
   if(S.aus&&!d.sonder&&blick(d,tafelZiel(room()))>RUECKEN)ring('ruecken');
   if(S.mode==='bez'&&s&&S.sel===sid)ring('wahl');
   if(!d.sonder){
-    if(S.sug&&S.sug.fokus&&s&&S.sug.fokus.includes(sid))ring('fokus');
+    if(S.sug&&sid&&S.sug.wer===sid)ring('wahl');
+    if(S.sug&&s&&(S.sug.fokus&&S.sug.fokus.includes(sid)||(S.sug.list[S.sug.i].hand||{})[sid]))ring('fokus');
     else if(S.sug&&s&&seats[d.id]!==p.seats[d.id])ring('neu');
     if(S.mehr&&!S.sug&&S.mode==='sitz'&&sid&&S.mehr.includes(sid))ring('fokus');
     if(S.mehr&&!S.sug&&S.mode==='sitz'&&S.mehrV&&S.mehrV.nach[d.id])ring('hier');
@@ -1093,10 +1102,10 @@ function render(){
   const st=stats(c.id,curEpoch()),l=S.entwurf?null:aktiv(),seats=S.sug?S.sug.list[S.sug.i].seats:S.ziel&&S.ziel.wahl?S.ziel.wahl.plan:l?heuteSitz(p,l):p.seats;
   if(stil()==='drauf')for(const d of p.desks){const{dw,dh}=dm(d,p),e=h('div',{class:'schatten','data-sch':d.id,style:`width:${dw}px;height:${dh}px`});posDesk(e,d,p);w.append(e);}
   if(S.blick&&S.mode==='sitz'){const q=ohneS(p),E=lagen(q);S.blickE=Object.fromEntries(q.desks.map((d,i)=>[d.id,E[i].sicht]));}else S.blickE=null;
-  if(S.mode==='sitz'&&S.data&&(c.students.some(s=>s.bed)||p.tabu)){const q=ohneS(p),E=lagen(q);S.wo=Object.fromEntries(q.desks.map((d,i)=>[d.id,E[i]]));}else S.wo=null;
+  if(S.mode==='sitz'&&S.data&&(c.students.some(s=>s.bed)||p.tabu||p.an)){const q=ohneS(p),E=lagen(q);S.wo=Object.fromEntries(q.desks.map((d,i)=>[d.id,E[i]]));}else S.wo=null;
   for(const d of p.desks)w.append(renderDesk(d,p,c,st,l,seats));
   if(S.mehr&&!S.sug&&S.mehrV&&S.mode==='sitz')w.append(mehrPfeile(p));
-  malNummern(p);
+  malNummern(p);if(S.sug)sugMal(w,p,c,seats);
   if(S.mode!=='bez'&&linienImPlan()){w.append(renderLinien(p,c,seats));namenOben(w);}
   if(S.mode==='bez'){w.append(renderLinien(p,c,seats));namenOben(w);xeSetzen(w);
     /* X auf jeder Linie: antippen löscht die Beziehung */
@@ -1265,12 +1274,13 @@ function renderHead(){
 function renderRail(){
   renderEntwurf();const c=cls(),p=plan(),ok=!!(c&&p&&p.desks.length&&c.students.length),m=S.mode;
   const b=(icon,text,fn,o={})=>h('button',{class:'rb'+(o.k?' '+o.k:''),'aria-pressed':o.an===undefined?null:String(o.an),disabled:o.aus,on:{click:fn}},o.sw?h('span',{class:'sw'}):ic(icon,24),h('span',{},text));
-  const daten=b('auge','Daten',()=>{S.data=!S.data;render();toast(S.data?'Zeichen, Punkte und Farben sind sichtbar':'Nur Namen und Plätze sichtbar');},{an:S.data,sw:true,k:'data',aus:!ok}),zur=b('zurueck','Zurück',undo,{aus:!S.undo.length}),luecke=h('div',{class:'gap'}),menu=b('menu','Menü',mMenue),steht=!!(c&&p&&p.desks.length);
+  const daten=b('auge','Daten',()=>{S.data=!S.data;render();toast(S.data?'Zeichen, Punkte und Farben sind sichtbar':'Nur Namen und Plätze sichtbar');},{an:S.data,sw:true,k:'data',aus:!ok}),zur=b('zurueck','Zurück',undo,{aus:!S.undo.length&&!(S.sug&&S.sug.weg&&S.sug.weg.length)}),gr=c&&(c.gruppen||[]).length?b('gruppe','Gruppen',gruppenZeigen,{an:!!starke(c).length,aus:!ok}):'',luecke=h('div',{class:'gap'}),menu=b('menu','Menü',mMenue),steht=!!(c&&p&&p.desks.length);
   const teil=(x,icon,text,aus)=>b(icon,text,()=>setMode(x),{an:m===x||x==='sitz'&&m==='umzug',aus});
   if(imPlanen())$('#rail').replaceChildren(daten,teil('sitz','tausch','Umsetzen',!ok),teil('bez','link','Beziehung',!ok),teil('tische',room()&&room().zu?'schloss':'tisch','Tische',!steht),
-    b('dreh','Drehen',()=>{db.set.flip=!db.set.flip;save();render();toast(db.set.flip?'Blick von hinten zum Pult':'Blick vom Pult in die Klasse');},{aus:!ok}),zur,luecke,b('hut','Unterricht',()=>S.entwurf?entwurfZu():setMode(''),{k:'plan'}),menu);
-  else $('#rail').replaceChildren(daten,b('fehlt','Fehlt',()=>setMode(m==='anw'?'':'anw'),{an:m==='anw',aus:!ok}),b('wurf','Wer?',losen,{aus:!ok}),b('ampel','Ampel',tafelAuf),zur,luecke,b('stift','Planen',planen,{aus:!steht,k:'plan'}),menu);
+    gr,zur,luecke,b('hut','Unterricht',()=>S.entwurf?entwurfZu():setMode(''),{k:'plan'}),menu);
+  else $('#rail').replaceChildren(daten,b('fehlt','Fehlt',()=>setMode(m==='anw'?'':'anw'),{an:m==='anw',aus:!ok}),b('wurf','Wer?',losen,{aus:!ok}),b('ampel','Ampel',tafelAuf),gr,zur,luecke,b('stift','Planen',planen,{aus:!steht,k:'plan'}),menu);
 }
+function planDrehen(){db.set.flip=!db.set.flip;save();render();toast(db.set.flip?'Blick von hinten zum Pult':'Blick vom Pult in die Klasse');}
 /* Zwei Leisten: im Unterricht nur das Nötigste, unter „Planen“ alles zum Umsetzen. Welche zu sehen ist, ergibt sich aus dem, was gerade offen ist. */
 const imPlanen=()=>!!S.entwurf||['sitz','bez','tische','umzug'].includes(S.mode);
 const planen=()=>{const c=cls(),p=plan();if(p&&p.desks.length)setMode(c.students.length?'sitz':'tische');};
@@ -1289,7 +1299,7 @@ const block_=(t,...k)=>h('div',{class:'cl',role:'group','aria-label':t},h('span'
 /* Seltenes steckt hinter „Mehr“ */
 const mehrKnopf=()=>btn(S.auf?'Weniger':'Mehr',()=>{S.auf=!S.auf;render();},'',{ic:'mehr',an:!!S.auf,label:S.auf?'Weniger Knöpfe zeigen':'Weitere Knöpfe zeigen'});
 /* Welche Beziehungslinien: alle, nur grün, nur rot oder keine */
-const linSeg=imPlan=>h('div',{class:'seg',role:'group','aria-label':'Welche Linien'},[['alle','Alle'],['gut','Grün'],['rot','Rot'],['keine','Keine']].map(([k,t])=>btn(t,()=>{if(imPlan&&k==='keine')S.linienAn=false;else{S.bf=k;if(imPlan)S.linienAn=true;}render();},'',{an:(S.bf||'alle')===k,label:{alle:'Alle Linien zeigen',gut:'Nur grüne Linien zeigen',rot:'Nur rote Linien zeigen',keine:'Keine Linien zeigen'}[k]})));
+const linSeg=imPlan=>h('div',{class:'seg',role:'group','aria-label':'Welche Linien'},[['alle','Alle'],['gut','Grün'],['rot','Rot'],['keine','Keine']].filter(([k])=>imPlan||k!=='keine').map(([k,t])=>btn(t,()=>{if(imPlan&&k==='keine')S.linienAn=false;else{S.bf=k;if(imPlan)S.linienAn=true;}render();},'',{an:(S.bf||'alle')===k,label:{alle:'Alle Linien zeigen',gut:'Nur grüne Linien zeigen',rot:'Nur rote Linien zeigen',keine:'Keine Linien zeigen'}[k]})));
 const linSchalter=()=>{S.linienAn=!S.linienAn;if(S.linienAn&&S.bf==='keine')S.bf='alle';render();if(S.linienAn&&!S.data)toast('Die Linien erscheinen, sobald „Daten“ an ist');};
 function renderBar(){
   const b=$('#bar'),c=cls(),p=plan();b.replaceChildren();b.className='';b.hidden=true;$('#stage').classList.toggle('edit',S.mode==='tische'&&!!room()&&!room().zu);if(!c||!p)return;
@@ -1299,7 +1309,7 @@ function renderBar(){
   b.classList.toggle('neben',barNeben(p));
   if(S.mode==='bez'){
     const k=konflikte(c,p,p.seats),w=(c.wuensche||[]).length,ab=paarLage(c,p,p.seats).ab;
-    b.append(txt(S.sel?h('span',{},h('b',{},kurz(stu(S.sel))),' ist gewählt, nur seine Linien sind kräftig. Tipp jetzt den zweiten Schüler an oder noch einmal auf '+kurz(stu(S.sel))+'.'):'Zieh eine Linie von einem Schüler zum anderen oder tipp beide nacheinander an. Das X auf einer Linie löscht sie.',k.length?h('div',{},mehr(k.length,'Paar sitzt','Paare sitzen')+' gerade ungünstig.'):'',ab.length?h('div',{},mehr(ab.length,'gekoppeltes Paar sitzt','gekoppelte Paare sitzen')+' noch getrennt. „Plätze vorschlagen“ setzt es zusammen.'.replace('es zusammen',ab.length>1?'sie zusammen':'es zusammen')):'',(c.gruppen||[]).some(g=>!g.aus)?h('div',{class:'legende'},c.gruppen.filter(g=>!g.aus).map(g=>h('span',{},h('i',{style:'background:'+GF[g.f]}),g.name))):''),
+    b.append(txt(S.sel?h('span',{},h('b',{},kurz(stu(S.sel))),' ist gewählt, nur seine Linien sind kräftig. Tipp jetzt den zweiten Schüler an oder noch einmal auf '+kurz(stu(S.sel))+'.'):'Zieh eine Linie von einem Schüler zum anderen oder tipp beide nacheinander an. Das X auf einer Linie löscht sie.',k.length?h('div',{},mehr(k.length,'Paar sitzt','Paare sitzen')+' gerade ungünstig.'):'',c.jm?h('div',{},'„Junge/Mädchen“ ist an: Bei Vorschlägen zählen nur Spannungen zwischen Junge und Mädchen.'):'',ab.length?h('div',{},mehr(ab.length,'gekoppeltes Paar sitzt','gekoppelte Paare sitzen')+' noch getrennt. „Plätze vorschlagen“ setzt es zusammen.'.replace('es zusammen',ab.length>1?'sie zusammen':'es zusammen')):'',(c.gruppen||[]).some(g=>!g.aus)?h('div',{class:'legende'},c.gruppen.filter(g=>!g.aus).map(g=>h('span',{},h('i',{style:'background:'+GF[g.f]}),g.name))):''),
       block_('Linien',c.rels.length||w?linSeg():'',w?btn('Wünsche',()=>{S.wunsch=!S.wunsch;render();},'',{an:!!S.wunsch}):'',c.rels.length||w?btn('Im Plan lassen',linSchalter,'',{an:!!S.linienAn}):''),block_('Übersicht',btn('Netz',()=>mNetz(S.sel),'',{ic:'netz'})),block_('Setzen',btn('Plätze vorschlagen',vorschlagen),fertig()));
   }else if(S.mode==='anw'){
     const l=aktiv(),H=S.anw==='H',n=!l?0:H?c.students.filter(s=>hatH(s.id,l)).length:l.abs.length,art=(k,t)=>btn(t,()=>{S.anw=k;render();},'',{an:(S.anw||'abs')===k});
@@ -1314,10 +1324,10 @@ function renderBar(){
       const jm=c.jm?jmPaare(c,p,p.seats).length:0;
       b.append(h('div',{class:'txt breit'},ohne.length?'Zieh die Namen auf freie Plätze oder lass alle automatisch setzen.':db.set.direkt?'Direkt schieben ist an: Zieh jemanden auf einen Platz oder tipp erst den Schüler und dann den Platz an. Es gilt sofort.':'Tipp jemanden an, dann zeigt die App passende Plätze. Einen leeren Platz antippen sperrt ihn.',jm?h('div',{class:'dagegen'},'An '+mehr(jm,'Stelle','Stellen')+' sitzen zwei Jungen oder zwei Mädchen nebeneinander.'):null,S.data&&starke(c).length?h('div',{class:'legende'},starke(c).map(g=>h('span',{},h('i',{style:'background:'+GF[g.f]}),g.name))):null));
       /* Oben nur, was man ständig braucht: erst setzen, dann „Fertig“, ganz am Ende „Zurück“. Der Rest liegt hinter „Mehr“. */
-      b.append(ohne.length?btn('Alle setzen',alleSetzen,'strong'):'',btn('Plätze vorschlagen',vorschlagen,'',{ic:'tausch'}),btn('Direkt schieben',()=>{db.set.direkt=!db.set.direkt;save();render();},'',{an:!!db.set.direkt}),btn('Hervorheben',markStart,'',{ic:'tipp',an:S.data&&starke(c).length?true:undefined}),mehrKnopf(),h('i',{class:'luecke'}),btn('Fertig',()=>setMode(''),ohne.length?'':'strong'),btn('Zurück',undo,'',{aus:!S.undo.length,ic:'zurueck'}));
+      b.append(ohne.length?btn('Alle setzen',alleSetzen,'strong'):'',btn('Plätze vorschlagen',vorschlagen,'',{ic:'tausch'}),btn('Direkt schieben',()=>{db.set.direkt=!db.set.direkt;save();render();},'',{an:!!db.set.direkt}),btn('Gruppen markieren',markStart,'',{ic:'gruppe'}),mehrKnopf(),h('i',{class:'luecke'}),btn('Fertig',()=>setMode(''),ohne.length?'':'strong'));
       if(S.auf)b.append(h('div',{class:'mehrz'},block_('Setzen',btn('Mehrere auswählen',()=>mehrStart()),btn('Junge/Mädchen',jmSchalter,'',{an:!!c.jm,label:'Junge/Mädchen abwechselnd'})),
         block_('Pläne',btn('Frühere Pläne',mFrueher),S.entwurf?'':btn('Entwurf',entwurfAuf)),
-        block_('Ansicht',S.linienAn?linSeg(true):btn('Linien',linSchalter,'',{aus:!c.rels.length&&!(c.wuensche||[]).length}),btn('Blickfeld',()=>{S.blick=!S.blick;render();if(S.blick)toast('Plätze mit Auge siehst du vom Pult aus gut');},'',{an:!!S.blick}),S.entwurf?'':btn('Umzug',umzugZeigen,'',{aus:!umzugJetzt(),label:'Umzug zeigen'}))));
+        block_('Ansicht',S.linienAn?linSeg(true):'',btn('Drehen',planDrehen,'',{ic:'dreh',an:!!db.set.flip}),btn('Blickfeld',()=>{S.blick=!S.blick;render();if(S.blick)toast('Plätze mit Auge siehst du vom Pult aus gut');},'',{an:!!S.blick}),S.entwurf?'':btn('Umzug',umzugZeigen,'',{aus:!umzugJetzt(),label:'Umzug zeigen'}))));
       if(ohne.length)b.append(h('div',{class:'chips'},ohne.map(s=>h('button',{class:'chip','data-sid':s.id},kurz(s)))));
     }
   }else if(S.mode==='tische')barTische(b,p,room(),fertig);
@@ -1438,12 +1448,14 @@ function runter(e){
   if(S.mode==='umzug'){if(sid)Z={art:'umz',sid,x:e.clientX,y:e.clientY};else pan();return;}
   if(S.mode==='anw'){if(sid)Z={art:'anw',sid,x:e.clientX,y:e.clientY};else pan();return;}
   if(S.mode==='sitz'){
+    if(S.sug&&d&&!d.sonder){Z={art:'sugw',d,sid:S.sug.list[S.sug.i].seats[d.id]||null,x:e.clientX,y:e.clientY,U0:{...U}};return;}
     if(S.sug||!d||d.sonder)return pan();
     if(S.mark){if(!sid)return pan();Z={art:'mark',sid,x:e.clientX,y:e.clientY};}
     else if(S.mehr){const zs=S.mehrV&&S.mehrV.nach[d.id];if(!sid&&!zs)return pan();Z={art:'mehr',sid:zs||sid,tipp:sid,x:e.clientX,y:e.clientY};}
     else if(S.ziel)Z={art:'ziel',d,x:e.clientX,y:e.clientY};
     else if(sid)Z={art:'sitz',sid,d,x:e.clientX,y:e.clientY,weg:false};else Z={art:'leer',d,x:e.clientX,y:e.clientY,U0:{...U}};return;
   }
+  if(S.sug&&d&&!d.sonder){Z={art:'sugw',d,sid:S.sug.list[S.sug.i].seats[d.id]||null,x:e.clientX,y:e.clientY,U0:{...U}};return;}
   if(S.lern||S.sug)return pan();
   if(e.target.closest('.tier')){Z={art:'tier',x:e.clientX,y:e.clientY,weg:false};return;}
   /* Unterricht: zeichnen, tippen, lange drücken */
@@ -1488,7 +1500,7 @@ function zieh(e){
   if(Zwei)return zweiZieh();if(warte)return;const p=plan(),r=room();
   if(Z){
     const weit=(n=9)=>Math.hypot(e.clientX-Z.x,e.clientY-Z.y)>=n;
-    if(Z.art==='pan'||Z.art==='finger'||Z.art==='leer'){
+    if(Z.art==='pan'||Z.art==='finger'||Z.art==='leer'||Z.art==='sugw'&&!Z.sid){
       if(!Z.weg&&!weit())return;Z.weg=true;clearTimeout(Z.lang);if(U.z>1){U.x=Z.U0.x+e.clientX-Z.x;U.y=Z.U0.y+e.clientY-Z.y;zoom();if(S.mode==='tische'&&S.sel)knopf(p);}
     }else if(Z.art==='neu'){
       if(!weit())return;const w=toWorld(e.clientX,e.clientY),k=Z.k;Z=neuesTeil(k,w);
@@ -1512,8 +1524,8 @@ function zieh(e){
     }else if(Z.art==='bez'){
       const s=stagePt(e);if(!Z.pf){if(!weit())return;Z.pf=inkNeu();}
       Z.pf.setAttribute('d',`M${Z.a.x} ${Z.a.y}L${s.x} ${s.y}`);
-    }else if(Z.art==='sitz'||Z.art==='chip'||Z.art==='mehr'){
-      if(!Z.weg){if(!weit())return;Z.weg=true;const g=$('#ghost');g.replaceChildren(h('span',{class:'chip'},kurz(stu(Z.sid))));g.hidden=false;const q=deskOf(Z.sid);if(q){const el=$(`.desk[data-id="${q.id}"]`);if(el)el.classList.add('zieht');}}
+    }else if(Z.art==='sitz'||Z.art==='chip'||Z.art==='mehr'||Z.art==='sugw'){
+      if(!Z.weg){if(!weit())return;Z.weg=true;const g=$('#ghost');g.replaceChildren(h('span',{class:'chip'},kurz(stu(Z.sid))));g.hidden=false;const q=Z.art==='sugw'?Z.d:deskOf(Z.sid);if(q){const el=$(`.desk[data-id="${q.id}"]`);if(el)el.classList.add('zieht');}}
       const g=$('#ghost');g.style.left=e.clientX+'px';g.style.top=e.clientY+'px';
       const q=deskAt(e.clientX,e.clientY);$$('.ring.wahl').forEach(x=>x.remove());if(q&&!q.sonder){const el=$(`.desk[data-id="${q.id}"]`);if(el)el.append(h('div',{class:'ring wahl'}));}
     }else if(Z.art==='rad')radZiel(e.clientX-Z.x,e.clientY-Z.y);
@@ -1551,6 +1563,7 @@ function hoch(e){
     else if(z.art==='rad')radLos(z,ab);
     else if(z.art==='tier'){$('#ghost').hidden=true;if(ab)return render();if(!z.weg)return mTier();const d=deskAt(e.clientX,e.clientY),s=d&&sitzt(d);if(s)tierGeben(s);else if(!d&&document.elementsFromPoint(e.clientX,e.clientY).some(n=>n.id==='pult'))tierGeben(null);render();}
     else if(z.art==='umz'){if(!ab)umzTipp(z.sid);}
+    else if(z.art==='sugw'){$('#ghost').hidden=true;if(!z.weg){if(!ab)sugTipp(z.d);return;}if(!z.sid)return;const d=ab?null:deskAt(e.clientX,e.clientY);if(d&&!d.sonder&&d!==z.d)sugSetzen(z.sid,d);else render();}
     else if(z.art==='mark'){if(!ab&&S.mark)markTipp(z.sid);}
     else if(z.art==='anw'){if(!ab){if(S.anw==='H')toggleHA(z.sid);else toggleAbs(z.sid,true);}}
     else if(z.art==='mehr'){$('#ghost').hidden=true;if(ab||!S.mehr)return render();if(!z.weg)return z.tipp?mehrTipp(z.tipp):undefined;const d=deskAt(e.clientX,e.clientY);if(d&&!d.sonder)mehrZiehen(z.sid,d);else render();}
@@ -1774,6 +1787,11 @@ const istZu=(d,p)=>!!(p.zu&&p.zu.includes(d.id)&&!p.seats[d.id]);
 const TABU=12000,tabuVon=(p,sid)=>(p.tabu&&p.tabu[sid]||[]).filter(id=>p.desks.some(d=>d.id===id)),istTabu=(sid,d,p)=>!!(p.tabu&&p.tabu[sid]&&p.tabu[sid].includes(d.id));
 function tabuSetzen(sid,l){const p=plan();undoPlan('Plätze für '+kurz(stu(sid)));p.tabu={...(p.tabu||{}),[sid]:l};if(!l.length)delete p.tabu[sid];save();}
 const tabuTipp=(sid,d)=>{const l=tabuVon(plan(),sid);tabuSetzen(sid,l.includes(d.id)?l.filter(x=>x!==d.id):[...l,d.id]);};
+/* Soll an einem bestimmten Tisch sitzen. Zur Wahl steht, was auf dem Plan zu sehen ist: nummerierte Gruppentische und Tische mit eigenem Namen.
+   Gilt je Raum und steht im Plan: an = {Schüler: [Platz, …]} */
+const anVon=(p,sid)=>(p.an&&p.an[sid]||[]).filter(id=>p.desks.some(d=>d.id===id)),tischWahl=p=>{const L=schilder(p);return L.length===1&&L[0].t.length===fest(p).length?[]:L.map(x=>({t:x.t,k:x.eigen?x.text:'Tisch '+x.text,l:x.eigen?'„'+x.text+'“':'Tisch '+x.text}));},anTische=(p,ids)=>tischWahl(p).filter(x=>x.t.some(d=>ids.includes(d.id))),nurZahl=l=>l.length>1&&l.every(x=>/^Tisch \d+$/.test(x.k)),anText=(p,ids)=>{const l=anTische(p,ids);return nurZahl(l)?'Tisch '+l.map(x=>x.k.slice(6)).join(' oder '):l.map(x=>x.l).join(' oder ');},anKurz=(p,ids)=>{const l=anTische(p,ids);return nurZahl(l)?['Tisch '+l.map(x=>x.k.slice(6)).join('/')]:l.map(x=>x.k);};
+function anSetzen(sid,t){const p=plan(),ids=t.map(d=>d.id),l=anVon(p,sid),n=ids.some(x=>l.includes(x))?l.filter(x=>!ids.includes(x)):[...l,...ids];undoPlan('Tisch für '+kurz(stu(sid)));p.an={...(p.an||{}),[sid]:n};if(!n.length)delete p.an[sid];save();}
+const tischKnoepfe=(sid,fn,kl='')=>{const p=plan(),l=anVon(p,sid);return tischWahl(p).map(x=>{const f=tischFarbe(x.t);return h('button',{class:'btn'+kl,'aria-pressed':String(x.t.some(d=>l.includes(d.id))),on:{click:()=>{anSetzen(sid,x.t);fn();}}},f!==null?h('i',{class:'gpunkt',style:'background:'+TFA[f][1]}):null,x.k);});};
 function tabuHinweis(sid,d){toastKnopf('Dieser Platz ist für '+kurz(stu(sid))+' gesperrt.','Freigeben',()=>{tabuTipp(sid,d);if(S.ziel)zielZeigen(sid);else render();});}
 /* Wer säße nach dem Umsetzen neu auf einem Platz, der für ihn gesperrt ist? */
 const tabuWarnung=(c,p,vor,nach)=>{const wo=(q,s)=>Object.keys(q).find(d=>q[d]===s),l=Object.keys(p.tabu||{}).filter(s=>{const n=stu(s,c)&&wo(nach,s);return n&&n!==wo(vor,s)&&p.tabu[s].includes(n);});return l.length?'Achtung: '+namenL(l,c)+(l.length>1?' sitzen jetzt auf Plätzen, die für sie gesperrt sind':' sitzt jetzt auf einem Platz, der gesperrt ist'):'';};
@@ -1790,11 +1808,13 @@ const KOPPEL=1600,JM_NEBEN=700,JM_REIHE=85;
 /* Vom Lehrer gekoppelt (paar): Diese zwei sollen nebeneinander sitzen. Das geht allem vor, nur nicht „geht gar nicht“ am selben Tisch. */
 const PAAR_FEST=5200,PAAR_TISCH=350;
 /* da: gekoppelte Paare mit Platz, ab: davon die, die weder nebeneinander noch am selben Tisch sitzen */
-function paarLage(c,p,seats){const l=c.rels.filter(r=>r.t==='paar');if(!l.length)return{da:l,ab:l};p=ohneS(p);const Z=zone(p),ix=sitzIx(p,seats),da=l.filter(r=>r.a in ix&&r.b in ix);return{da,ab:da.filter(r=>Z[ix[r.a]][ix[r.b]]!==3)};}
+function paarLage(c,p,seats){const l=aktivRels(c).filter(r=>r.t==='paar');if(!l.length)return{da:l,ab:l};p=ohneS(p);const Z=zone(p),ix=sitzIx(p,seats),da=l.filter(r=>r.a in ix&&r.b in ix);return{da,ab:da.filter(r=>Z[ix[r.a]][ix[r.b]]!==3)};}
 /* Welche gekoppelten Paare saßen in „vor“ zusammen und in „nach“ nicht mehr? */
 function paarGetrennt(c,p,vor,nach){const v=paarLage(c,p,vor),ab=new Set(v.ab);return paarLage(c,p,nach).ab.filter(r=>v.da.includes(r)&&!ab.has(r));}
 const paarWarnung=(l,c)=>l.length?'Achtung: '+l.slice(0,2).map(r=>paarName(r,c)).join(', ')+(l.length>2?' und '+mehr(l.length-2,'weiteres Paar','weitere Paare'):'')+' sind gekoppelt und sitzen'+' nicht mehr zusammen':'';
-const koppelVon=c=>{const o={};for(const r of c.rels)if(istGut(r.t)){(o[r.a]=o[r.a]||{})[r.b]=1;(o[r.b]=o[r.b]||{})[r.a]=1;}return o;};
+/* Sitzen Jungen und Mädchen abwechselnd, zählen Verbindungen nicht. Ausnahme: Spannungen zwischen einem Jungen und einem Mädchen. */
+const aktivRels=c=>c.jm?c.rels.filter(r=>{if(istGut(r.t))return false;const a=stu(r.a,c),b=stu(r.b,c);return!(a&&b&&a.g&&a.g===b.g);}):c.rels,aktivW=c=>c.jm?[]:c.wuensche||[];
+const koppelVon=c=>{const o={};for(const r of aktivRels(c))if(istGut(r.t)){(o[r.a]=o[r.a]||{})[r.b]=1;(o[r.b]=o[r.b]||{})[r.a]=1;}return o;};
 /* Tischnachbarn: nebeneinander oder in der Gruppe direkt gegenüber (h = harte Regel bei Junge/Mädchen), davor und dahinter nur leicht */
 function nebenan(p){
   const K=[],W=p.dw,H=p.dh,V=p.cfg?Math.max(H*1.75,reihenAbstand(p)*1.1):H*1.75;
@@ -1824,14 +1844,17 @@ function lagen(p,r=room()){
   const seit=p.desks.map(d=>(d.x-B.x)*B.ny-(d.y-B.y)*B.nx),s0=Math.min(...seit),s1=Math.max(...seit),R_=seit.map(x=>s1-s0<1?0:Math.abs(x-(s0+s1)/2)/((s1-s0)/2));
   /* pw: wie viele Reihen ist der Platz weiter vom Pult weg als der nächste? */
   const st_=[];for(const x of [...v].sort((a,b)=>a-b))if(!st_.length||x-st_[st_.length-1]>p.dh*.6)st_.push(x);const takt=st_.length>1?Math.max(p.dh*1.5,(st_[st_.length-1]-st_[0])/(st_.length-1)):p.dh*1.7,q_=(q.x-B.x)*B.ny-(q.y-B.y)*B.nx,vq=(q.x-B.x)*B.nx+(q.y-B.y)*B.ny,wp=p.desks.map((d,i)=>Math.hypot(v[i]-vq,.7*(seit[i]-q_))),nah=Math.min(...wp);
-  return p.desks.map((d,i)=>({pw:(wp[i]-nah)/takt,rand:R_[i],vorn:V[i],tuer:T?T[i]:null,winkel:blick(d,B),sicht:sicht[i].gut,verdeckt:Math.min(1,sicht[i].n*.5+sicht[i].k*.25)}));
+  const soll=p.an?Object.fromEntries(Object.keys(p.an).map(s=>[s,anVon(p,s)]).filter(x=>x[1].length).map(([s,l])=>[s,{ids:new Set(l),text:anText(p,l)||'dem gewünschten Tisch'}])):null;
+  return p.desks.map((d,i)=>({id:d.id,soll,pw:(wp[i]-nah)/takt,rand:R_[i],vorn:V[i],tuer:T?T[i]:null,winkel:blick(d,B),sicht:sicht[i].gut,verdeckt:Math.min(1,sicht[i].n*.5+sicht[i].k*.25)}));
 }
-const BED={vorn:'vorn',mitte:'in der Mitte',tafel:'mit Blick zur Tafel',tuer:'nah an der Tür',blick:'im Blick vom Pult',pult:'nah am Pult'},bedText=(s,k)=>k==='pult'?'höchstens '+mehr(s.bed.pult,'Reihe','Reihen')+' vom Pult':BED[k],BEDK={vorn:'Vorn',mitte:'Mitte',tafel:'Blick zur Tafel',tuer:'Nah an der Tür',blick:'Im Blick'},BEDC={vorn:'vorn',mitte:'Mitte',tafel:'Tafel',tuer:'Tür',blick:'Blick',pult:'Pult'};
+const BED={vorn:'vorn',hinten:'hinten',mitte:'in der Mitte',tafel:'mit Blick zur Tafel',tuer:'nah an der Tür',blick:'im Blick vom Pult',pult:'nah am Pult'},bedText=(s,k)=>k==='pult'?'höchstens '+mehr(s.bed.pult,'Reihe','Reihen')+' vom Pult':BED[k],BEDK={vorn:'Vorn',mitte:'Mitte',hinten:'Hinten',tafel:'Blick zur Tafel',tuer:'Nah an der Tür',blick:'Im Blick'},BEDC={vorn:'vorn',hinten:'hinten',mitte:'Mitte',tafel:'Tafel',tuer:'Tür',blick:'Blick',pult:'Pult'};
 /* Wer in dieser Epoche deutlich mehr Daumen runter als hoch hat, soll möglichst im Blick sitzen */
 const imBlick=(c,st=stats(c.id,curEpoch()))=>new Set(c.students.filter(s=>s.bed&&s.bed.blick||st[s.id].net<=-3).map(s=>s.id));
 function bedFehler(s,e){
   const b=s.bed||{},o=[];
   if(b.vorn&&e.vorn>.34)o.push(['zu weit hinten',120+160*e.vorn]);
+  if(b.hinten&&e.vorn<.66)o.push(['zu weit vorn',120+160*(1-e.vorn)]);
+  const z=!s.ohneAn&&e.soll&&e.soll[s.id];if(z&&!z.ids.has(e.id))o.push(['nicht an '+z.text,300]);
   if(b.pult&&e.pw>b.pult-.4)o.push(['zu weit weg vom Pult',120+80*Math.min(2,e.pw-b.pult+1)]);
   if(b.mitte&&e.rand>.5)o.push(['zu weit am Rand',120+160*e.rand]);
   if((b.vorn||b.tafel)&&e.winkel>RUECKEN)o.push(['mit dem Rücken zur Tafel',240]);
@@ -1840,21 +1863,21 @@ function bedFehler(s,e){
   return o;
 }
 /* Wünsche der Schüler zählen nur leicht, rote Paare gehen immer vor */
-const alleBez=c=>[...c.rels,...(c.wuensche||[]).map(w=>({...w,t:'wunsch'}))];
+const alleBez=c=>[...aktivRels(c),...aktivW(c).map(w=>({...w,t:'wunsch'}))];
 /* Entfernung aller Plätze zueinander: 1 = weiter geht es in diesem Raum nicht */
 function weite(p){const D=p.desks.map(a=>p.desks.map(b=>Math.hypot(a.x-b.x,a.y-b.y))),m=Math.max(1,...D.map(z=>Math.max(...z)));return D.map(z=>z.map(x=>x/m));}
 const FERN_AB=.55;
 /* Alle Regeln einer Klasse für einen Plan. sitz: Platzindex je Schüler, −1 = ohne Platz.
    Rangfolge: geht gar nicht, gekoppelt, klappt gut, lieber nicht am selben Tisch, Junge/Mädchen abwechselnd, feste Bedürfnisse, Abstand, Wunsch */
 function regelwerk(c,p0,fern=true,bez=alleBez(c),nb=null){
-  const p=ohneS(p0),G=tischNr(p),M=naehe(p),Z=zone(p),NT=nachbarTische(p),A=weite(p),E=lagen(p),K=nebenan(p),TW_=tischWunsch(p),jm=!!c.jm,ge={},brauch=c.students.filter(s=>s.bed&&(s.bed.vorn||s.bed.mitte||s.bed.tafel||s.bed.tuer||s.bed.blick||s.bed.pult)),kop=koppelVon(c),still=c.ohneBlick?[]:[...imBlick(c)].filter(s=>!(stu(s,c).bed||{}).blick);for(const s of c.students)ge[s.id]=s.g||'';
+  const p=ohneS(p0),G=tischNr(p),M=naehe(p),Z=zone(p),NT=nachbarTische(p),A=weite(p),E=lagen(p),K=nebenan(p),TW_=tischWunsch(p),jm=!!c.jm,ge={},brauch=c.students.filter(s=>s.bed&&(s.bed.vorn||s.bed.mitte||s.bed.tafel||s.bed.tuer||s.bed.blick||s.bed.pult||s.bed.hinten)||!s.ohneAn&&p.an&&p.an[s.id]),frh=new Set(c.students.filter(s=>s.bed&&s.bed.hinten||p.an&&p.an[s.id]).map(s=>s.id)),kop=koppelVon(c),still=c.ohneBlick?[]:[...imBlick(c)].filter(s=>!(stu(s,c).bed||{}).blick);for(const s of c.students)ge[s.id]=s.g||'';
   const TAB=Object.fromEntries(Object.entries(p.tabu||{}).filter(([s,l])=>l.length&&stu(s,c)).map(([s,l])=>[s,new Set(p.desks.map((d,i)=>l.includes(d.id)?i:-1).filter(i=>i>=0))])),leer=!c.ohneLeer&&c.students.length<p.desks.filter(d=>!istZu(d,p0)).length;
   const N=p.desks.length,eng=new Set(K.filter(q=>q.h).flatMap(q=>[q.i*1000+q.j,q.j*1000+q.i])),kPaar=(a,b)=>eng.has(a*1000+b)?0:Z[a][b]===3?PAAR_TISCH:PAAR_FEST*(.55+.45*A[a][b]);
   const kosten=sitz=>{
     let k=0;for(const r of bez){const a=sitz[r.a],b=sitz[r.b];if(a===undefined||b===undefined||a<0||b<0)continue;if(r.t==='nie')k+=ZN[Z[a][b]]+(NT[a][b]?TN.nie:0)+(fern?130*(1-A[a][b]):0);else if(r.t==='schlecht')k+=ZS[Z[a][b]]+(NT[a][b]?TN.schlecht:0)+(fern?110*(1-A[a][b]):0);else if(r.t==='paar')k+=kPaar(a,b);else if(r.t==='gut')k+=eng.has(a*1000+b)?0:Z[a][b]===3?30:KOPPEL*(.55+.45*A[a][b]);else k-=12*M[a][b];}
     for(const s of brauch){const j=sitz[s.id];if(j>=0)for(const f of bedFehler(s,E[j]))k+=2*f[1];}
     for(const s of still){const j=sitz[s];if(j>=0&&!E[j].sicht)k+=14+30*E[j].verdeckt;}
-    for(const s in TAB)if(sitz[s]>=0&&TAB[s].has(sitz[s]))k+=TABU;if(leer)for(const s in sitz)if(sitz[s]>=0)k+=LEER*E[sitz[s]].vorn;
+    for(const s in TAB)if(sitz[s]>=0&&TAB[s].has(sitz[s]))k+=TABU;if(leer)for(const s in sitz)if(sitz[s]>=0&&!frh.has(s))k+=LEER*E[sitz[s]].vorn;
     for(const s in sitz)if(sitz[s]>=0&&E[sitz[s]].winkel>RUECKEN)k+=RUECK;
     if(TW_.da.size)for(const s in sitz)if(sitz[s]>=0)k+=TW_.k(stu(s,c),sitz[s]);
     if(nb){const a=Array(N);for(const s in sitz)if(sitz[s]>=0)a[sitz[s]]=s;for(const q of K)if(q.h&&a[q.i]&&a[q.j]){const n=nb[paarKey(a[q.i],a[q.j])];if(n)k+=NB_KOST*Math.min(1,n/8);}}
@@ -1885,8 +1908,8 @@ function regelwerk(c,p0,fern=true,bez=alleBez(c),nb=null){
     if(jm&&s.g){const f=(l,j)=>j<0?0:K.filter(q=>q.h&&(q.i===j||q.j===j)).map(q=>l[q.i===j?q.j:q.i]).filter(x=>x&&x!==sid&&ge[x]===s.g&&!(kop[sid]&&kop[sid][x])).length,x0=f(vor,i0),x1=f(nach,i1),t=s.g==='m'?'einem Jungen':'einem Mädchen';
       if(x1)o.minus.push({v:4.5,s:s.g==='m'?'neben Junge':'neben Mädchen',t:(x0?'weiter ':'')+'neben '+t+', nicht abwechselnd'});else if(x0)o.plus.push({v:4.5,s:'abwechselnd',t:'nicht mehr neben '+t+', also abwechselnd'});}
     const b0=i0<0?[]:bedFehler(s,E[i0]).map(x=>x[0]),b1=bedFehler(s,E[i1]).map(x=>x[0]);
-    for(const f of b1)o.minus.push({v:4,s:f.replace('mit dem Rücken zur Tafel','Rücken zur Tafel').replace('zu weit weg von der Tür','weit zur Tür').replace('zu weit hinten','weit hinten').replace('zu weit am Rand','am Rand').replace('zu weit weg vom Pult','weit vom Pult').replace('vom Pult schlecht zu sehen','schlecht zu sehen'),t:(b0.includes(f)?'weiter ':'')+f});
-    for(const f of b0)if(!b1.includes(f)){const g={'zu weit hinten':['weiter vorn','sitzt weit genug vorn'],'zu weit am Rand':['in der Mitte','sitzt in der Mitte'],'zu weit weg vom Pult':['nah am Pult','sitzt nah genug am Pult'],'mit dem Rücken zur Tafel':['Blick zur Tafel','schaut zur Tafel'],'zu weit weg von der Tür':['nah an der Tür','sitzt nah an der Tür'],'vom Pult schlecht zu sehen':['gut im Blick','vom Pult gut zu sehen']}[f];o.plus.push({v:4,s:g[0],t:g[1]});}
+    for(const f of b1)o.minus.push({v:4,s:f.replace('mit dem Rücken zur Tafel','Rücken zur Tafel').replace('zu weit weg von der Tür','weit zur Tür').replace('zu weit hinten','weit hinten').replace('zu weit vorn','weit vorn').replace('zu weit am Rand','am Rand').replace('zu weit weg vom Pult','weit vom Pult').replace('vom Pult schlecht zu sehen','schlecht zu sehen'),t:(b0.includes(f)?'weiter ':'')+f});
+    for(const f of b0)if(!b1.includes(f)){const g={'zu weit hinten':['weiter vorn','sitzt weit genug vorn'],'zu weit vorn':['weiter hinten','sitzt weit genug hinten'],'zu weit am Rand':['in der Mitte','sitzt in der Mitte'],'zu weit weg vom Pult':['nah am Pult','sitzt nah genug am Pult'],'mit dem Rücken zur Tafel':['Blick zur Tafel','schaut zur Tafel'],'zu weit weg von der Tür':['nah an der Tür','sitzt nah an der Tür'],'vom Pult schlecht zu sehen':['gut im Blick','vom Pult gut zu sehen']}[f]||[f.replace(/^nicht /,''),'sitzt '+f.replace(/^nicht /,'')];o.plus.push({v:4,s:g[0],t:g[1]});}
     {const t1=TAB[sid]&&TAB[sid].has(i1),t0=i0>=0&&TAB[sid]&&TAB[sid].has(i0);if(t1)o.minus.push({v:8,s:'gesperrt',t:(t0?'weiter ':'')+'auf einem Platz, der für '+n(sid)+' gesperrt ist'});else if(t0)o.plus.push({v:5,s:'nicht mehr gesperrt',t:'nicht mehr auf einem gesperrten Platz'});}
     if(leer&&i0>=0&&!vor[i1]){const q=E[i0].vorn-E[i1].vorn;if(q>.15)o.plus.push({v:1.2,s:'hinten wird frei',t:'dadurch bleibt hinten ein Platz frei statt vorne'});else if(q<-.15)o.minus.push({v:1.1,s:'vorne wird frei',t:'dadurch wird weiter vorne ein Platz frei'});}
     if(TW_.da.size){const w=TW_.will(s),t1=TW_.k(s,i1),t0=i0<0?-1:TW_.k(s,i0),f=p.desks[i1].fb;
@@ -1906,7 +1929,7 @@ function regelwerk(c,p0,fern=true,bez=alleBez(c),nb=null){
     if(jm&&s.g){const l=K.filter(q=>q.h&&(q.i===j||q.j===j)).map(q=>wer[q.i===j?q.j:q.i]).filter(x=>x&&x!==sid&&ge[x]===s.g&&!(kop[sid]&&kop[sid][x]));if(l.length)o.hart.push([s.g==='m'?'neben Junge':'neben Mädchen','neben '+l.map(n).join(' und ')+', auch '+(s.g==='m'?(l.length>1?'Jungen':'ein Junge'):(l.length>1?'Mädchen':'ein Mädchen'))]);}
     {const w=TW_.will(s);if(w.length&&TW_.k(s,j))o.hart.push(['nicht am Tisch für '+w[0],'nicht am Tisch für '+w[0]]);}
     if(TAB[sid]&&TAB[sid].has(j))o.hart.unshift(['gesperrt','für '+n(sid)+' gesperrt']);
-    for(const f of bedFehler(s,E[j]))o.hart.push([f[0].replace('mit dem Rücken zur Tafel','Rücken zur Tafel').replace('zu weit weg von der Tür','weit zur Tür').replace('zu weit hinten','weit hinten').replace('zu weit am Rand','am Rand').replace('zu weit weg vom Pult','weit vom Pult').replace('vom Pult schlecht zu sehen','schlecht zu sehen'),f[0]]);
+    for(const f of bedFehler(s,E[j]))o.hart.push([f[0].replace('mit dem Rücken zur Tafel','Rücken zur Tafel').replace('zu weit weg von der Tür','weit zur Tür').replace('zu weit hinten','weit hinten').replace('zu weit vorn','weit vorn').replace('zu weit am Rand','am Rand').replace('zu weit weg vom Pult','weit vom Pult').replace('vom Pult schlecht zu sehen','schlecht zu sehen'),f[0]]);
     return o;
   };
   /* Dieselbe Rechnung wie „kosten“, aber mit Zahlen statt Namen und vorbereiteten Tabellen: rund zehnmal so schnell.
@@ -1918,7 +1941,7 @@ function regelwerk(c,p0,fern=true,bez=alleBez(c),nb=null){
     const re=bez.filter(r=>r.a in ix&&r.b in ix).map(r=>({a:ix[r.a],b:ix[r.b],t:T[r.t]})),eigen=new Float64Array(n*N);let hat=false;
     for(const s of brauch)for(let j=0;j<N;j++){let k=0;for(const f of bedFehler(s,E[j]))k+=2*f[1];if(k){eigen[ix[s.id]*N+j]+=k;hat=true;}}
     for(const s of still)for(let j=0;j<N;j++)if(!E[j].sicht){eigen[ix[s]*N+j]+=14+30*E[j].verdeckt;hat=true;}
-    for(const s in TAB)if(s in ix)for(const j of TAB[s]){eigen[ix[s]*N+j]+=TABU;hat=true;}if(leer)for(let j=0;j<N;j++)if(E[j].vorn){for(let i=0;i<n;i++)eigen[i*N+j]+=LEER*E[j].vorn;hat=true;}
+    for(const s in TAB)if(s in ix)for(const j of TAB[s]){eigen[ix[s]*N+j]+=TABU;hat=true;}if(leer)for(let j=0;j<N;j++)if(E[j].vorn){for(let i=0;i<n;i++)if(!frh.has(ids[i]))eigen[i*N+j]+=LEER*E[j].vorn;hat=true;}
     for(let j=0;j<N;j++)if(E[j].winkel>RUECKEN){for(let i=0;i<n;i++)eigen[i*N+j]+=RUECK;hat=true;}
     if(TW_.da.size)for(let i=0;i<n;i++)for(let j=0;j<N;j++){const k=TW_.k(c.students[i],j);if(k){eigen[i*N+j]+=k;hat=true;}}
     const paar=new Float64Array(n*n),reihe=new Float64Array(n*n);let hatP=false;
@@ -1933,8 +1956,8 @@ function regelwerk(c,p0,fern=true,bez=alleBez(c),nb=null){
   return{p,G,M,Z,NT,A,E,K,kosten,gruende,warum,wo,kern};
 }
 const sitzIx=(p,seats)=>{const o={};p.desks.forEach((d,i)=>{if(seats[d.id])o[seats[d.id]]=i;});return o;};
-function konflikte(c,p,seats){p=ohneS(p);const Z=zone(p),ix=sitzIx(p,seats);return c.rels.filter(r=>!istGut(r.t)&&r.a in ix&&r.b in ix&&Z[ix[r.a]][ix[r.b]]>0);}
-function gutDabei(c,p,seats,l=c.rels.filter(r=>r.t==='gut')){p=ohneS(p);const M=naehe(p),ix=sitzIx(p,seats),g=l.filter(r=>r.a in ix&&r.b in ix);return[g.filter(r=>M[ix[r.a]][ix[r.b]]>.7).length,g.length];}
+function konflikte(c,p,seats){p=ohneS(p);const Z=zone(p),ix=sitzIx(p,seats);return aktivRels(c).filter(r=>!istGut(r.t)&&r.a in ix&&r.b in ix&&Z[ix[r.a]][ix[r.b]]>0);}
+function gutDabei(c,p,seats,l=aktivRels(c).filter(r=>r.t==='gut')){p=ohneS(p);const M=naehe(p),ix=sitzIx(p,seats),g=l.filter(r=>r.a in ix&&r.b in ix);return[g.filter(r=>M[ix[r.a]][ix[r.b]]>.7).length,g.length];}
 /* Stellen, an denen zwei Jungen oder zwei Mädchen nebeneinander sitzen */
 function jmPaare(c,p,seats,neben=true){if(!c.jm)return[];p=ohneS(p);const ko=koppelVon(c),g=i=>{const s=stu(seats[p.desks[i].id],c);return s&&s.g||'';};return nebenan(p).filter(q=>q.h===neben&&g(q.i)&&g(q.i)===g(q.j)).map(q=>[seats[p.desks[q.i].id],seats[p.desks[q.j].id]]).filter(([a,b])=>!(ko[a]&&ko[a][b]));}
 /* Wie viele Stellen bleiben mindestens übrig? Genau ausgerechnet aus der Zahl der Jungen und Mädchen und den Tischgruppen. null = zu groß zum Rechnen */
@@ -1973,7 +1996,7 @@ function loese(c,p0,{zug,misch,n,fern,R=regelwerk(c,p0,fern!==false,undefined,c.
     const Q=R.kern(),m=Q.n,occ=Int16Array.from(platz.map(s=>s?Q.ix[s]:-1)),pos=new Int16Array(m).fill(-1),soll=new Int16Array(m).fill(-2),off=Int16Array.from(offen),geb=c.jm?c.students.map(s=>s.g==='m'?1:s.g==='w'?2:0):null;occ.forEach((s,i)=>{if(s>=0)pos[s]=i<D?i:-1;});for(const s in vonwo)if(s in Q.ix)soll[Q.ix[s]]=vonwo[s];
     const voll=()=>{let k=Q.k(pos,occ);for(let s=0;s<m;s++){if(pos[s]<0)k+=5000;else if(soll[s]!==-2&&pos[s]!==soll[s])k+=zug;}return k;};
     const dreh=(i,j)=>{const a=occ[i],b=occ[j];occ[i]=b;occ[j]=a;if(b>=0)pos[b]=i<D?i:-1;if(a>=0)pos[a]=j<D?j:-1;};
-    const frei=new Set(offen),PA=c.rels.filter(r=>r.t==='paar'&&r.a in Q.ix&&r.b in Q.ix).map(r=>[Q.ix[r.a],Q.ix[r.b]]),HK=PA.length?R.K.filter(q=>q.h&&frei.has(q.i)&&frei.has(q.j)):[],zuZweit=(x,q,um)=>{const i=pos[x[0]],j=pos[x[1]],u=um?q.j:q.i,v=um?q.i:q.j;if(i<0||j<0||!frei.has(i)||!frei.has(j)||u===i||u===j||v===i||v===j)return null;dreh(i,u);dreh(j,v);return()=>{dreh(j,v);dreh(i,u);};};
+    const frei=new Set(offen),PA=aktivRels(c).filter(r=>r.t==='paar'&&r.a in Q.ix&&r.b in Q.ix).map(r=>[Q.ix[r.a],Q.ix[r.b]]),HK=PA.length?R.K.filter(q=>q.h&&frei.has(q.i)&&frei.has(q.j)):[],zuZweit=(x,q,um)=>{const i=pos[x[0]],j=pos[x[1]],u=um?q.j:q.i,v=um?q.i:q.j;if(i<0||j<0||!frei.has(i)||!frei.has(j)||u===i||u===j||v===i||v===j)return null;dreh(i,u);dreh(j,v);return()=>{dreh(j,v);dreh(i,u);};};
     n*=c.jm?5:3;let k=voll(),best=k,bo=occ.slice();const T0=c.jm?260:90;
     for(let t=0;t<n;t++){
       if(HK.length&&t%6===0){const z=zuZweit(PA[Math.random()*PA.length|0],HK[Math.random()*HK.length|0],Math.random()<.5);if(z){const q=voll(),f=1-t/n,T=T0*f*f*f+.01;if(q<=k||Math.random()<Math.exp((k-q)/T)){k=q;if(k<best-1e-9){best=k;bo=occ.slice();}}else z();}continue;}
@@ -1994,7 +2017,7 @@ function loese(c,p0,{zug,misch,n,fern,R=regelwerk(c,p0,fern!==false,undefined,c.
   return{seats,kosten:best};
 }
 const beste=(c,p,o,m=4)=>{let b=null;const lauf=x=>{const r=loese(c,p,x);if(!b||r.kosten<b.kosten)b=r;};for(let i=0;i<m;i++)lauf(o);if(c.jm&&o.zug<10){const mi=jmMindest(c,p);for(let i=0;i<4&&mi!==null&&jmPaare(c,p,b.seats).length>mi;i++)lauf({...o,n:36000});}return b;};
-const hatRegeln=c=>c.rels.length||(p=>p&&p.desks.some(d=>d.fb)&&c.students.some(s=>(s.fb||[]).length))(plan())||(c.wuensche||[]).length||c.jm||c.students.some(s=>s.bed&&Object.values(s.bed).some(Boolean))||Object.keys((plan()||{}).tabu||{}).length;
+const hatRegeln=c=>c.rels.length||(p=>p&&p.desks.some(d=>d.fb)&&c.students.some(s=>(s.fb||[]).length))(plan())||(c.wuensche||[]).length||c.jm||c.students.some(s=>s.bed&&Object.values(s.bed).some(Boolean))||Object.keys((plan()||{}).tabu||{}).length||Object.keys((plan()||{}).an||{}).length;
 function alleSetzen(){const c=cls(),p=plan();undoPlan('Alle gesetzt');p.seats=beste(c,p,{zug:Object.keys(p.seats).length?200:0,misch:!Object.keys(p.seats).length&&!!hatRegeln(c)},3).seats;S.dirty=true;save();render();
   const o=c.students.filter(s=>!deskOf(s.id)).length,x=hartePaare(c,p,p.seats)[0];toast(o?'Es fehlen noch '+mehr(o,'Platz','Plätze')+'. Stell mehr Tische auf.':x?'Alle sitzen. '+paarName(x,c)+' ließen sich nicht trennen, schau unter „Plätze vorschlagen“ nach Notlösungen.':'Alle haben einen Platz',true);}
 function vorschlagen(){
@@ -2004,20 +2027,26 @@ function vorschlagen(){
 }
 /* Erst „Ich rechne …“ zeigen, dann rechnen, sonst wirkt das iPad kurz wie eingefroren */
 function rechnen(fn){const b=$('#bar');b.className='';b.replaceChildren(txt(h('b',{},'Ich rechne …')));b.hidden=false;S.ziel=null;setTimeout(()=>{if(!MODS.length)fn();},45);}
-function rechneVorschlag(){
-  const c=cls(),p=plan(),l=[];
-  const mach=(name,o,m)=>{const r=beste(c,p,o,m),key=JSON.stringify(r.seats);if(!l.some(x=>JSON.stringify(x.seats)===key))l.push({name,seats:r.seats});};
-  if(hatRegeln(c)||c.neuNb!==false&&Object.keys(nbZahlen(c)).length){mach('Wenig umsetzen',{zug:16},3);mach('Mehr ändern',{zug:3},3);}
-  mach('Neu gemischt',{zug:0,misch:true},3);
+/* Bis zu fünf Alternativen. Die erste ist die beste, die anderen brechen keine Regel mehr als sie und unterscheiden sich deutlich voneinander. */
+function alternativen(c,p,o,m,k=5){
+  const t0=performance.now(),erst=beste(c,p,o,m).seats,maß=s=>[hartePaare(c,p,s).length,konflikte(c,p,s).length,paarLage(c,p,s).ab.length,bedOffen(c,p,s).length,c.jm?jmPaare(c,p,s).length:0,p.desks.filter(d=>s[d.id]&&istTabu(s[d.id],d,p)).length],g=maß(erst),L=[],anders=(a,b)=>Object.keys(b).filter(d=>b[d]!==a[d]).length;
+  for(let i=0;i<18&&performance.now()-t0<900;i++){const r=loese(c,p,c.jm&&o.zug<10?{...o,n:36000}:o);if(anders(p.seats,r.seats)&&maß(r.seats).every((x,j)=>x<=g[j]))L.push(r);}
+  L.sort((a,b)=>a.kosten-b.kosten);const aus=[erst];for(const D of[6,3])for(const r of L)if(aus.length<k&&aus.every(s=>anders(s,r.seats)>=D))aus.push(r.seats);return aus;
+}
+function rechneVorschlag(q,hand){
+  const c=cls(),p=q||plan(),l=[];
+  const mach=(name,o,m)=>{for(const seats of alternativen(c,p,o,m)){const key=JSON.stringify(seats);if(!l.some(x=>JSON.stringify(x.seats)===key))l.push({name,seats});}};
+  if(hatRegeln(c)||c.neuNb!==false&&Object.keys(nbZahlen(c)).length){mach('Wenig umsetzen',{zug:16},4);}
+  mach('Neu gemischt',{zug:0,misch:true},4);
   /* Geht es ohne „geht gar nicht“ am selben Tisch, zeigt die App nur solche Vorschläge. Sonst fragt sie nach, welche Notlösung denkbar wäre. */
   const off=l.map(x=>hartePaare(c,p,x.seats).length),min=Math.min(...off),gut=l.filter((x,i)=>off[i]===min);S.ziel=null;S.grund=null;
-  if(min)return notFrage(c,p);S.sug={i:0,list:gut,neu:rechneVorschlag,grund:''};render();
+  if(min&&!hand)return notFrage(c,p);S.sug={i:0,list:hand?gut.map(x=>({...x,hand})):gut,neu:rechneVorschlag,grund:''};render();
 }
 /* ----- Wenn es nicht aufgeht: Notlösungen zeigen und nachfragen ----- */
-function hartePaare(c,p0,seats){const p=ohneS(p0),Z=zone(p),ix=sitzIx(p,seats);return c.rels.filter(r=>r.t==='nie'&&r.a in ix&&r.b in ix&&Z[ix[r.a]][ix[r.b]]===3);}
+function hartePaare(c,p0,seats){const p=ohneS(p0),Z=zone(p),ix=sitzIx(p,seats);return aktivRels(c).filter(r=>r.t==='nie'&&r.a in ix&&r.b in ix&&Z[ix[r.a]][ix[r.b]]===3);}
 const paarName=(r,c)=>kurz(stu(r.a,c),c)+' und '+kurz(stu(r.b,c),c);
 function notloesungen(c,p){
-  const erst=beste(c,p,{zug:3},3).seats,V0=hartePaare(c,p,erst),nie=c.rels.filter(r=>r.t==='nie'),drin=new Set(V0.flatMap(r=>[r.a,r.b])),L=[],plus=seats=>{const v=hartePaare(c,p,seats);const k=v.map(r=>paarKey(r.a,r.b)).sort().join();if(!L.some(x=>x.k===k))L.push({k,v,seats,zu:regelwerk(c,p).kosten(sitzIx(ohneS(p),seats))});};
+  const erst=beste(c,p,{zug:3},3).seats,V0=hartePaare(c,p,erst),nie=aktivRels(c).filter(r=>r.t==='nie'),drin=new Set(V0.flatMap(r=>[r.a,r.b])),L=[],plus=seats=>{const v=hartePaare(c,p,seats);const k=v.map(r=>paarKey(r.a,r.b)).sort().join();if(!L.some(x=>x.k===k))L.push({k,v,seats,zu:regelwerk(c,p).kosten(sitzIx(ohneS(p),seats))});};
   for(let n=-1;n!==drin.size;){n=drin.size;for(const r of nie)if(drin.has(r.a)||drin.has(r.b)){drin.add(r.a);drin.add(r.b);}}
   plus(erst);for(const r of [...V0,...nie.filter(r=>!V0.includes(r)&&drin.has(r.a))].slice(0,8))plus(beste({...c,rels:c.rels.filter(x=>x!==r)},p,{zug:3},2).seats);
   const mi=Math.min(...L.map(x=>x.v.length));return L.filter(x=>x.v.length===mi).sort((a,b)=>a.zu-b.zu).slice(0,4);
@@ -2031,12 +2060,12 @@ function notFrage(c,p){
 }
 const wechsel=(p,seats)=>fest(p).filter(d=>seats[d.id]&&seats[d.id]!==p.seats[d.id]).length;
 function bilanz(c,p,seats){ // in Worten, was an dieser Sitzordnung gut ist und was nicht
-  const o=[],k=konflikte(c,p,seats),g=gutDabei(c,p,seats),wu=gutDabei(c,p,seats,c.wuensche||[]),jm=jmPaare(c,p,seats),b=bedOffen(c,p,seats),n=i=>kurz(stu(i,c),c);
-  if(c.rels.some(r=>!istGut(r.t))){
-    const q=ohneS(p),Z=zone(q),NT=nachbarTische(q),G=tischNr(q),ix=sitzIx(q,seats),da=c.rels.filter(r=>!istGut(r.t)&&r.a in ix&&r.b in ix),hart=k.filter(r=>Z[ix[r.a]][ix[r.b]]===3).sort((a,b)=>(b.t==='nie')-(a.t==='nie')),rest=k.length-hart.length,nt=da.filter(r=>!Z[ix[r.a]][ix[r.b]]&&NT[ix[r.a]][ix[r.b]]).length;
+  const o=[],k=konflikte(c,p,seats),g=gutDabei(c,p,seats),wu=gutDabei(c,p,seats,aktivW(c)),jm=jmPaare(c,p,seats),b=bedOffen(c,p,seats),n=i=>kurz(stu(i,c),c);
+  if(aktivRels(c).some(r=>!istGut(r.t))){
+    const q=ohneS(p),Z=zone(q),NT=nachbarTische(q),G=tischNr(q),ix=sitzIx(q,seats),da=aktivRels(c).filter(r=>!istGut(r.t)&&r.a in ix&&r.b in ix),hart=k.filter(r=>Z[ix[r.a]][ix[r.b]]===3).sort((a,b)=>(b.t==='nie')-(a.t==='nie')),rest=k.length-hart.length,nt=da.filter(r=>!Z[ix[r.a]][ix[r.b]]&&NT[ix[r.a]][ix[r.b]]).length;
     for(const r of hart.slice(0,3))o.push('Kompromiss: '+n(r.a)+' und '+n(r.b)+' ('+RT[r.t]+') '+(G[ix[r.a]]===G[ix[r.b]]?'am selben Tisch':'direkt nebeneinander'));if(hart.length>3)o.push('dazu '+mehr(hart.length-3,'weiteres Paar','weitere Paare')+' am selben Tisch');
     if(rest)o.push(mehr(rest,'Paar sitzt','Paare sitzen')+' näher als zwei Plätze');if(nt)o.push(mehr(nt,'Paar sitzt','Paare sitzen')+' an Nachbartischen');if(!k.length)o.push('alle, die nicht zusammen sollen, haben mindestens zwei Plätze Abstand');}
-  {const q=ohneS(p),A=weite(q),ix=sitzIx(q,seats),l=c.rels.filter(r=>!istGut(r.t)&&r.a in ix&&r.b in ix),f=l.filter(r=>A[ix[r.a]][ix[r.b]]>=FERN_AB).length;if(l.length&&!k.length)if(f)o.push((f===l.length?'alle':f+' von '+l.length)+' davon weit auseinander');}
+  {const q=ohneS(p),A=weite(q),ix=sitzIx(q,seats),l=aktivRels(c).filter(r=>!istGut(r.t)&&r.a in ix&&r.b in ix),f=l.filter(r=>A[ix[r.a]][ix[r.b]]>=FERN_AB).length;if(l.length&&!k.length)if(f)o.push((f===l.length?'alle':f+' von '+l.length)+' davon weit auseinander');}
   {const q=paarLage(c,p,seats);if(q.da.length)o.unshift(q.ab.length?'gekoppelt, aber nicht nebeneinander: '+q.ab.slice(0,3).map(r=>paarName(r,c)).join(', ')+(q.ab.length>3?' und '+(q.ab.length-3)+' weitere':''):q.da.length===1?paarName(q.da[0],c)+' sitzen gekoppelt zusammen':(q.da.length===2?'beide':'alle '+q.da.length)+' gekoppelten Paare sitzen zusammen');}
   if(g[1])o.push(g[0]+' von '+g[1]+' Paaren mit „klappt gut“ zusammen');if(wu[1])o.push(wu[0]+' von '+wu[1]+' Wünschen erfüllt');
   if(c.jm){const mi=jm.length?jmMindest(c,p):0,hi=jm.length?0:jmPaare(c,p,seats,false).length;o.push(jm.length?(mi!==null&&jm.length<=mi?'besser geht es bei '+c.students.filter(s=>s.g==='m').length+' Jungen und '+c.students.filter(s=>s.g==='w').length+' Mädchen nicht: ':'')+'nicht abwechselnd bei '+jm.slice(0,3).map(q=>q.map(n).join(' und ')).join(', ')+(jm.length>3?' und '+mehr(jm.length-3,'weiterem Paar','weiteren Paaren'):''):'Jungen und Mädchen überall abwechselnd'+(hi?', nur hintereinander an '+mehr(hi,'Stelle','Stellen')+' nicht':', auch nach vorn und hinten'));}
@@ -2050,9 +2079,15 @@ function bilanz(c,p,seats){ // in Worten, was an dieser Sitzordnung gut ist und 
 const satz=l=>{const t=l.join('; ');return t?t[0].toUpperCase()+t.slice(1)+'.':'';};
 function barVorschlag(b,c,p){
   const v=S.sug.list[S.sug.i],w=wechsel(p,v.seats),fo=S.sug.fokus;
-  b.append(...S.sug.list.map((x,i)=>btn(x.name,()=>{S.sug.i=i;render();},'',{an:i===S.sug.i})),
-    h('div',{class:'txt breit'},h('b',{},w?mehr(w,'Schüler wechselt','Schüler wechseln')+' den Platz. ':'Es ändert sich nichts, besser geht es nicht. '),S.sug.heute?'Nur für diese Stunde. '+(k=>k?mehr(k,'Gruppe bleibt','Gruppen bleiben')+' kleiner als drei. ':'Danach sind es in jeder Gruppe mindestens drei. ')(S.sug.klein(v.seats)):'',fo?fokusText(c,p,v.seats,fo,S.sug.art)+' '+(w>fo.length?'Blau sind deine Gewählten, Gelb rutscht mit. ':''):'',satz([...bilanz(c,p,v.seats),...(fixListe(p).length?['festgehalten bleiben '+namenL(fixListe(p),c)]:[])])),
-    fo&&S.sug.art!=='neu'&&S.sug.art!=='hand'?btn('Für später merken',()=>{S.sug.merk=!S.sug.merk;render();},'',{an:!!S.sug.merk}):'',S.sug.neu===rechneVorschlag?btn('Neue Nachbarn',()=>{c.neuNb=c.neuNb===false;save();rechnen(rechneVorschlag);},'',{an:c.neuNb!==false}):'',btn('Vergleichen',()=>mVergleich(S.sug.list)),S.sug.neu?btn('Anders rechnen',()=>rechnen(S.sug.neu)):'',btn(fo?'Auswahl ändern':'Abbrechen',()=>{S.sug=null;render();}),btn('Übernehmen',()=>sugNehmen(v.seats),'strong',{aus:!w}));
+  /* Gleiche Art = ein Knopf, dazwischen blättern die Pfeile */
+  const X=S.sug,arten=[...new Set(X.list.map(x=>x.name))],hier=X.list.map((x,i)=>i).filter(i=>X.list[i].name===v.name),nr=hier.indexOf(X.i),geh=d=>{X.i=hier[(nr+d+hier.length)%hier.length];(X.stand=X.stand||{})[v.name]=X.i;render();},viele=X.list.length>arten.length,anders_=X.neu?btn('Anders rechnen',()=>rechnen(X.neu)):'';
+  if(X.setz&&X.wer){b.append(txt('Tipp den Platz an, auf dem ',h('b',{},kurz(stu(X.wer,c),c)),' sitzen soll. Sitzt dort jemand, tauschen beide.'),btn('Abbrechen',()=>{X.setz=false;render();}));b.hidden=false;return;}
+  const hn=Object.keys(v.hand||{});
+  b.append(...arten.map(n=>btn(n,()=>{X.i=(X.stand||{})[n]??X.list.findIndex(x=>x.name===n);render();},'',{an:n===v.name})),
+    hier.length>1?h('span',{class:'blaett',role:'group','aria-label':'Vorschläge durchblättern'},h('button',{class:'btn','aria-label':'Voriger Vorschlag',on:{click:()=>geh(-1)}},ic('links',22)),h('b',{'aria-live':'polite'},(nr+1)+' von '+hier.length),h('button',{class:'btn','aria-label':'Nächster Vorschlag',on:{click:()=>geh(1)}},ic('pfeil',22))):'',
+    h('div',{class:'txt breit'},h('b',{},w?mehr(w,'Schüler wechselt','Schüler wechseln')+' den Platz. ':'Es ändert sich nichts, besser geht es nicht. '),hn.length?h('span',{},'Blau: '+namenL(idSort(hn,c),c)+(hn.length>1?' sitzen':' sitzt')+', wo du willst. '):w?h('span',{class:'leise'},'Blass steht, wer vorher dort saß. Antippen zeigt einen Weg, Ziehen setzt jemanden um. '):'',S.sug.heute?'Nur für diese Stunde. '+(k=>k?mehr(k,'Gruppe bleibt','Gruppen bleiben')+' kleiner als drei. ':'Danach sind es in jeder Gruppe mindestens drei. ')(S.sug.klein(v.seats)):'',fo?fokusText(c,p,v.seats,fo,S.sug.art)+' '+(w>fo.length?'Blau sind deine Gewählten, Gelb rutscht mit. ':''):'',satz([...bilanz(c,p,v.seats),...(fixListe(p).length?['festgehalten bleiben '+namenL(fixListe(p),c)]:[])])),
+    X.wer?btn(kurz(stu(X.wer,c),c)+' woanders hin',()=>{X.setz=true;$('#toast').hidden=true;render();},'',{ic:'tausch'}):'',hn.length&&X.neu===rechneVorschlag?btn('Rest anpassen',()=>rechnen(sugRest),'',{ic:'tausch'}):'',
+    fo&&S.sug.art!=='neu'&&S.sug.art!=='hand'?btn('Für später merken',()=>{S.sug.merk=!S.sug.merk;render();},'',{an:!!S.sug.merk}):'',S.sug.neu===rechneVorschlag&&S.sugAuf?btn('Neue Nachbarn',()=>{c.neuNb=c.neuNb===false;save();rechnen(rechneVorschlag);},'',{an:c.neuNb!==false}):'',S.sugAuf?btn('Vergleichen',()=>mVergleich(X.list.map((x,i)=>({...x,name:X.list.filter(y=>y.name===x.name).length>1?x.name+' '+(X.list.slice(0,i+1).filter(y=>y.name===x.name).length):x.name})))):'',!viele||S.sugAuf?anders_:'',btn(S.sugAuf?'Weniger':'Mehr',()=>{S.sugAuf=!S.sugAuf;render();},'',{ic:'mehr',an:!!S.sugAuf}),btn(fo?'Auswahl ändern':'Abbrechen',()=>{S.sug=null;render();}),btn('Übernehmen',()=>sugNehmen(v.seats),'strong',{aus:!w}));
   b.hidden=false;
 }
 
@@ -2129,11 +2164,41 @@ function drumherum(c,p,seats,ids,alle){
   const drin=new Set(ids),fix=[...new Set([...(p.fix||[]),...ids])],q={...p,seats,fix};let c2=c,bez=alleBez(c).filter(r=>!(drin.has(r.a)&&drin.has(r.b)));
   if(!alle){
     const V=regelwerk(c,p),ix=sitzIx(V.p,p.seats),passt=r=>{const a=ix[r.a],b=ix[r.b];return a===undefined||b===undefined||(istGut(r.t)||r.t==='wunsch'?V.Z[a][b]===3:!V.Z[a][b]);};
-    bez=bez.filter(r=>drin.has(r.a)||drin.has(r.b)||passt(r));c2={...c,jm:!!c.jm&&!jmPaare(c,p,p.seats).length,ohneBlick:true,ohneLeer:true,students:c.students.map(s=>s.bed&&!drin.has(s.id)&&ix[s.id]!==undefined&&bedFehler(s,V.E[ix[s.id]]).length?{...s,bed:null}:s)};
+    bez=bez.filter(r=>drin.has(r.a)||drin.has(r.b)||passt(r));c2={...c,jm:!!c.jm&&!jmPaare(c,p,p.seats).length,ohneBlick:true,ohneLeer:true,students:c.students.map(s=>(s.bed||p.an&&p.an[s.id])&&!drin.has(s.id)&&ix[s.id]!==undefined&&bedFehler(s,V.E[ix[s.id]]).length?{...s,bed:null,ohneAn:true}:s)};
   }
   const R=regelwerk(c2,p,true,bez,alle&&c.neuNb!==false?nbZahlen(c,true):null),start=sitzIx(R.p,p.seats);let b=null;for(let i=0;i<3;i++){const x=loese(c2,q,{zug:alle?.6:22,R,start,n:alle?12000:9000});if(!b||x.kosten<b.kosten)b=x;}return b.seats;
 }
 /* Pfeile vom jetzigen zum vorgeschlagenen Platz */
+/* Vorschlag: Alle sitzen schon auf dem neuen Platz. Am alten Platz bleibt der Name blass stehen, ein durchsichtiger Pfeil zeigt den Weg.
+   Wer angetippt ist, dessen Weg ist kräftig, die anderen treten zurück. */
+function sugMal(w,p,c,seats){
+  const vorher=p.seats,alt={},neu={};for(const d of fest(p)){if(vorher[d.id])alt[vorher[d.id]]=d;if(seats[d.id])neu[seats[d.id]]=d;}
+  const zug=Object.keys(neu).filter(s=>alt[s]&&alt[s]!==neu[s]&&stu(s,c)),wer=zug.includes(S.sug.wer)?S.sug.wer:null;if(!zug.length)return;
+  const farbe=s=>{const x=stu(s,c),an=db.set.gfarbe!==false;return an&&x.g==='m'?'#1f6fe0':an&&x.g==='w'?'#d92f86':'#44525c';},hoehe=d=>quer(d)&&vp(d).r%180?p.dw:p.dh,unten=d=>{const v=vp(d);return{x:v.x,y:v.y+hoehe(d)*.17};},oben=d=>{const v=vp(d);return{x:v.x,y:v.y-hoehe(d)*.12};};
+  const pfeil=(s,dick)=>{const a=unten(alt[s]),b=oben(neu[s]),L=Math.hypot(b.x-a.x,b.y-a.y)||1,ux=(b.x-a.x)/L,uy=(b.y-a.y)/L,bg=Math.min(60,L*.14),mx=(a.x+b.x)/2-uy*bg,my=(a.y+b.y)/2+ux*bg,wx=b.x-mx,wy=b.y-my,W=Math.hypot(wx,wy)||1,cx=wx/W,cy=wy/W,g=dick*3.4,D=`M${a.x} ${a.y}Q${mx} ${my} ${b.x} ${b.y}M${b.x-cx*g-cy*g*.62} ${b.y-cy*g+cx*g*.62}L${b.x} ${b.y}L${b.x-cx*g+cy*g*.62} ${b.y-cy*g-cx*g*.62}`;return`<g opacity="${wer?s===wer?.95:.1:.4}"><path d="${D}" stroke="${farbe(s)}" stroke-width="${dick}"/></g>`;};
+  w.append(svg(`<svg class="zlin sugpf" width="${WW}" height="${WH}" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${zug.map(s=>pfeil(s,s===wer?8:5)).join('')}</svg>`));namenOben(w);
+  for(const s of zug){const q=unten(alt[s]);w.append(h('div',{class:'geist'+(wer?s===wer?' an':' weg':''),style:`left:${q.x}px;top:${q.y}px;--f:${farbe(s)}`,title:kurz(stu(s,c),c)+' saß vorher hier'},kurz(stu(s,c),c)));}
+}
+function sugTipp(d){
+  const x=S.sug,seats=x.list[x.i].seats,vorher=plan().seats,wo=(q,s)=>Object.keys(q).find(k=>q[k]===s),neu=seats[d.id],alt=vorher[d.id],zieht=s=>s&&wo(vorher,s)&&wo(seats,s)&&wo(vorher,s)!==wo(seats,s);
+  if(x.setz&&x.wer){const s=x.wer;x.setz=false;return neu===s?render():sugSetzen(s,d);}
+  const s=neu||(zieht(alt)?alt:null);x.wer=x.wer===s?null:s;if(x.wer&&!zieht(s))toast(kurz(stu(s))+' bleibt sitzen');render();
+}
+/* Im Vorschlag selbst jemanden setzen: hand = {Schüler: Platz}. Es gilt erst, wenn der Vorschlag übernommen wird. */
+const sugStand=x=>({list:[...x.list],i:x.i,stand:{...(x.stand||{})}});
+function sugSetzen(sid,d){
+  const c=cls(),p=plan(),x=S.sug,v=x.list[x.i],von=Object.keys(v.seats).find(k=>v.seats[k]===sid),er=v.seats[d.id];if(!von||er===sid)return render();
+  if(istZu(d,p)){render();return zuHinweis(d);}if(istTabu(sid,d,p)){render();return toast('Dieser Platz ist für '+kurz(stu(sid))+' gesperrt.');}if(gesperrt(sid,er))return render();
+  (x.weg=x.weg||[]).push(sugStand(x));const seats={...v.seats},hand={...(v.hand||{}),[sid]:d.id};if(er){seats[von]=er;delete hand[er];}else delete seats[von];seats[d.id]=sid;
+  x.list=x.list.map((y,i)=>i===x.i?{...v,seats,hand}:y);x.wer=null;S.ohneFlug=sid;$('#toast').hidden=true;render();const alt=hartePaare(c,p,v.seats).map(r=>paarKey(r.a,r.b)),n=hartePaare(c,p,seats).find(r=>!alt.includes(paarKey(r.a,r.b))),w=setzWarnung(c,p,v.seats,seats);if(n)toast('Achtung: '+paarName(n,c)+' gehen gar nicht zusammen.');else if(w)toast(w);
+}
+/* Alle anderen passend zu den selbst Gesetzten neu verteilen */
+function sugRest(){
+  const p=plan(),x=S.sug,v=x.list[x.i],hand=v.hand,seats={...p.seats};
+  for(const sid in hand){const z=hand[sid],von=Object.keys(seats).find(k=>seats[k]===sid),er=seats[z];if(er===sid)continue;if(von){if(er)seats[von]=er;else delete seats[von];}seats[z]=sid;}
+  rechneVorschlag({...p,seats,fix:[...new Set([...(p.fix||[]),...Object.keys(hand)])]},hand);
+  if(S.sug!==x){S.sug.weg=[...(x.weg||[]),sugStand(x)];const i=S.sug.list.findIndex(y=>y.name===v.name);if(i>0)S.sug.i=i;render();}
+}
 function mehrPfeile(p){
   let o='';for(const id in S.mehrV.nach){const v=deskOf(S.mehrV.nach[id],p),z=p.desks.find(d=>d.id===id);if(!v||!z)continue;const a=vp(v),b=vp(z),L=Math.hypot(b.x-a.x,b.y-a.y)||1,ux=(b.x-a.x)/L,uy=(b.y-a.y)/L,bg=Math.min(50,L*.14),ex=b.x-ux*p.dw*.42,ey=b.y-uy*p.dh*.42,mx=(a.x+b.x)/2-uy*bg,my=(a.y+b.y)/2+ux*bg,wx=ex-mx,wy=ey-my,W=Math.hypot(wx,wy)||1,cx=wx/W,cy=wy/W,d=`M${a.x} ${a.y}Q${mx} ${my} ${ex} ${ey}`,s=`M${ex-cx*20-cy*12} ${ey-cy*20+cx*12}L${ex} ${ey}L${ex-cx*20+cy*12} ${ey-cy*20-cx*12}`;
     o+=`<path d="${d}" stroke="#fff" stroke-width="9" opacity=".7"/><path d="${d}${s}" stroke="var(--fokus,#2b6fd0)" stroke-width="4.5" stroke-linejoin="round"/>`;}
@@ -2233,9 +2298,9 @@ function zielZeigen(sid){
 function buendel(l){const o=[];for(const t of l){const m=/^(weit weg von|weiter weg von|weg von|neben|bei|nicht mehr bei|näher an) (.+)$/.exec(t),q=m&&o.find(x=>x[0]===m[1]);if(q)q[1].push(m[2]);else o.push(m?[m[1],[m[2]]]:[t,null]);}return o.map(([a,n])=>n?a+' '+(n.length>1?n.slice(0,-1).join(', ')+' und '+n[n.length-1]:n[0]):a);}
 /* Mit wem klappt es, mit wem nicht? Ein Satz für die Leiste */
 function bezSatz(sid){
-  const c=cls(),n=t=>[...new Set(c.rels.filter(r=>r.t===t&&(r.a===sid||r.b===sid)).map(r=>r.a===sid?r.b:r.a))],k=n('paar'),g=n('gut'),x=n('nie'),s=n('schlecht'),w=(c.wuensche||[]).filter(x=>x.a===sid).map(x=>x.b).filter(x=>!g.includes(x)&&!k.includes(x)),l=[];
+  const c=cls(),n=t=>[...new Set(aktivRels(c).filter(r=>r.t===t&&(r.a===sid||r.b===sid)).map(r=>r.a===sid?r.b:r.a))],k=n('paar'),g=n('gut'),x=n('nie'),s=n('schlecht'),w=aktivW(c).filter(x=>x.a===sid).map(x=>x.b).filter(x=>!g.includes(x)&&!k.includes(x)),l=[];
   if(k.length)l.push('Gekoppelt mit '+namenL(k,c)+'.');if(g.length)l.push('Klappt gut mit '+namenL(g,c)+'.');if(x.length)l.push('Geht gar nicht mit '+namenL(x,c)+'.');if(s.length)l.push('Lieber nicht mit '+namenL(s,c)+'.');if(w.length)l.push('Wünscht sich '+namenL(w,c)+'.');
-  return l.length?l.join(' '):'Es ist noch nichts darüber eingetragen, mit wem es klappt. Das geht unter „Planen“, „Beziehung“.';
+  return l.length?l.join(' '):c.jm?'„Junge/Mädchen“ ist an, Verbindungen zählen gerade nicht.':'Es ist noch nichts darüber eingetragen, mit wem es klappt. Das geht unter „Planen“, „Beziehung“.';
 }
 /* Linien der Schüler, um die es gerade geht: Farbe wie bei „Beziehung“, das Schild sagt, wie es an diesem Platz steht */
 function zielLinien(p0,c,seats,ids,schild){
@@ -2268,15 +2333,17 @@ function zielSperren(sid){
   if(S.mode!=='sitz')setMode('sitz');S.grund=null;S.mehr=null;S.sug=null;const map={};for(const id of tabuVon(plan(),sid))map[id]={art:'zu',text:'gesperrt'};
   S.ziel={sid,map,wahl:null,sperr:true};$('#toast').hidden=true;render();
 }
-/* Wo soll der Gewählte sitzen und wo nicht? Gilt für diesen Schüler bei jedem Vorschlag. */
-const platzZeile=sid=>{const s=stu(sid),n=tabuVon(plan(),sid).length;return h('div',{class:'mehrz'},block_('Soll sitzen',...Object.entries(BEDK).map(([k,t])=>btn(t,()=>{setBed(s,k);zielZeigen(sid);tuerFehlt(s,k);},'',{an:!!(s.bed&&s.bed[k])}))),block_('Höchstens so weit vom Pult',...pultWahl(s,()=>zielZeigen(sid))),block_('Soll dort nicht sitzen',btn('Plätze sperren'+(n?' ('+n+')':''),()=>zielSperren(sid),'',{ic:'schloss',an:n?true:undefined})));};
+/* „Soll sitzen“: ein Knopf zeigt, was gilt, und klappt die Auswahl auf */
+const wunschText=sid=>{const p=plan(),s=stu(sid),n=tabuVon(p,sid).length;return[...anKurz(p,anVon(p,sid)),...Object.keys(BEDC).filter(k=>s.bed&&s.bed[k]).map(k=>k==='pult'?mehr(s.bed.pult,'Reihe','Reihen')+' vom Pult':BEDC[k]),...(n?['nicht auf '+mehr(n,'Platz','Plätzen')]:[])].join(', ');};
+const pwKnopf=sid=>{if(!S.data)return'';const t=wunschText(sid);return btn('Soll sitzen'+(t?': '+t:' …'),()=>{S.pw=!S.pw;render();},'',{ic:'tipp',an:!!S.pw});};
+const pwZeile=sid=>{if(!S.data||!S.pw)return'';const s=stu(sid),n=tabuVon(plan(),sid).length,fn=()=>zielZeigen(sid),T=tischKnoepfe(sid,fn);return h('div',{class:'mehrz'},T.length?block_('An welchem Tisch',...T):'',block_('Wo im Raum',...wunschArten(s).map(k=>btn(BEDK[k],()=>{setBed(s,k);fn();tuerFehlt(s,k);},'',{an:!!(s.bed&&s.bed[k])})),pultWahl(s)?btn(pultText(s),()=>pultWeiter(s,fn),'',{an:!!(s.bed&&s.bed.pult)}):''),block_('Hier nicht',btn('Plätze sperren'+(n?' ('+n+')':''),()=>zielSperren(sid),'',{ic:'schloss',an:n?true:undefined})));};
 function barZiel(b,c,p){
   const n=kurz(stu(S.ziel.sid)),w=S.ziel.wahl;
   const halt=btn(isFix(S.ziel.sid)?'Platz lösen':'Platz festhalten',()=>{const s=S.ziel.sid;S.ziel=null;schalteFix([s]);},S.ziel.fest?'strong':'',{ic:'schloss',aus:!deskOf(S.ziel.sid)});
   if(S.ziel.sperr){const s=S.ziel.sid,l=tabuVon(p,s);b.append(txt('Tipp alle Plätze an, auf denen ',h('b',{},n),' nicht sitzen soll. ',h('b',{},l.length?mehr(l.length,'Platz ist','Plätze sind')+' gesperrt.':'Noch ist keiner gesperrt.')),btn('Alle freigeben',()=>{tabuSetzen(s,[]);zielSperren(s);},'',{aus:!l.length}),btn('Fertig',()=>zielZeigen(s),'strong'));return;}
   if(S.ziel.fest){b.append(txt(h('b',{},n),' hat hier einen festen Platz und wird nicht verschoben.'),halt,btn('Abbrechen',()=>{S.ziel=null;render();}));return;}
-  if(!w&&db.set.direkt){b.append(txt(h('b',{},n),' ist gewählt. '+bezSatz(S.ziel.sid)+' Tipp auf einen Platz, es gilt sofort. Sitzt dort jemand, tauschen beide.'),halt,btn('Abbrechen',()=>{S.ziel=null;render();}),S.data?platzZeile(S.ziel.sid):'');return;}
-  if(!w){b.append(txt(h('b',{},n),' ist gewählt. '+bezSatz(S.ziel.sid)+' Grün passt am besten, Gelb geht auch, Rot passt nicht. Am Platz steht der Grund. Tipp darauf für die Vorschau.'),halt,btn('Weitere auswählen',()=>mehrStart([S.ziel.sid])),btn('Abbrechen',()=>{S.ziel=null;render();}),S.data?platzZeile(S.ziel.sid):'');return;}
+  if(!w&&db.set.direkt){b.append(txt(h('b',{},n),' ist gewählt. '+bezSatz(S.ziel.sid)+' Tipp auf einen Platz, es gilt sofort. Sitzt dort jemand, tauschen beide.'),pwKnopf(S.ziel.sid),halt,btn('Abbrechen',()=>{S.ziel=null;render();}),pwZeile(S.ziel.sid));return;}
+  if(!w){b.append(txt(h('b',{},n),' ist gewählt. '+bezSatz(S.ziel.sid)+' Grün passt am besten, Gelb geht auch, Rot passt nicht. Am Platz steht der Grund. Tipp darauf für die Vorschau.'),pwKnopf(S.ziel.sid),halt,btn('Weitere auswählen',()=>mehrStart([S.ziel.sid])),btn('Abbrechen',()=>{S.ziel=null;render();}),pwZeile(S.ziel.sid));return;}
   b.append(h('div',{class:'txt'},h('div',{},h('b',{},'Vorschau: '),w.zuege.map((z,i)=>h('span',{},i?', ':'',h('b',{},kurz(stu(z[0]))),' '+z[1])),'.'),w.warum.map(([s,g])=>h('div',{class:'warum'},h('b',{},kurz(stu(s))+':'),h('div',{},g.plus.map(x=>h('span',{class:'dafuer'},ic('da',18),x.t)),g.minus.map(x=>h('span',{class:'dagegen'},ic('zu',18),x.t)),g.bleibt.map(x=>h('span',{class:'leise'},x)),g.plus.length+g.minus.length+g.bleibt.length?'':h('span',{class:'leise'},'ändert sich nichts Wichtiges'))))),
     w.kette?btn('Nur tauschen',()=>zielWahl(w.d,'direkt'),'',{an:w.art==='direkt'}):'',w.kette?btn('Andere rutschen mit',()=>zielWahl(w.d,'kette'),'',{an:w.art==='kette'}):'',
     btn('Vergleichen',()=>mVergleich(w.kette?[{name:'Nur tauschen',seats:w.direkt.plan},{name:'Andere rutschen mit',seats:w.kette.plan}]:[{name:'Vorschau',seats:w.plan}])),
@@ -2319,7 +2386,7 @@ function planBild(p,seats,breite){
   return h('div',{class:'planbild',style:`height:${(K.y1-K.y0)*k}px`},w);
 }
 function mVergleich(liste){
-  const p=plan(),c=cls(),alle=[{name:'So sitzen sie jetzt',seats:p.seats,jetzt:true},...liste],wahl=alle.length>2?[1,2]:[0,1];
+  const p=plan(),c=cls(),alle=[{name:'So sitzen sie jetzt',seats:p.seats,jetzt:true},...liste],da=S.sug?S.sug.i+1:1,wahl=alle.length>2?[da,da<alle.length-1?da+1:da-1]:[0,1];
   fenster('Zwei Sitzordnungen vergleichen',()=>[h('div',{class:'zweimal'},[0,1].map(s=>{const v=alle[wahl[s]],n=wechsel(p,v.seats);
     return h('div',{},auswahl(alle.map((x,i)=>[i,x.name]),wahl[s],x=>{wahl[s]=+x;neu();},s?'Rechte Seite':'Linke Seite'),planBild(p,v.seats,Math.min(500,(innerWidth-110)/2)),
       h('p',{style:'margin:10px 0'},h('b',{},v.jetzt?'Unverändert. ':mehr(n,'Wechsel','Wechsel')+'. '),(S.sug&&S.sug.fokus&&!v.jetzt?fokusText(c,p,v.seats,S.sug.fokus,S.sug.art)+' ':'')+satz(bilanz(c,p,v.seats))),
@@ -2360,14 +2427,16 @@ function mGeschlecht(cid,danach){
   fenster('Junge oder Mädchen?',()=>gTeil(c,folge,()=>{c.gok=true;save();zu();danach();}),{w:560});
 }
 function jmSchalter(){
-  const c=cls(),los=()=>{if(!c.students.some(s=>s.g))return;c.jm=true;save();render();const n=jmPaare(c,plan(),plan().seats).length;toast('Jungen und Mädchen sitzen ab jetzt bei allen Vorschlägen abwechselnd.'+(n?' Gerade passt es an '+mehr(n,'Stelle','Stellen')+' nicht.':''));};
+  const c=cls(),los=()=>{if(!c.students.some(s=>s.g))return;c.jm=true;save();render();const n=jmPaare(c,plan(),plan().seats).length;toast('Jungen und Mädchen sitzen jetzt bei Vorschlägen abwechselnd. Verbindungen zählen dabei nicht, nur Spannungen zwischen Junge und Mädchen.'+(n?' Gerade passt es an '+mehr(n,'Stelle','Stellen')+' nicht.':''));};
   if(c.jm){c.jm=false;save();render();toast('Abwechselnd setzen ist aus');}else if(!c.gok||c.students.some(s=>s.g===undefined&&!geschlecht(s.vor)))mGeschlecht(c.id,los);else los();
 }
 const tuerFehlt=(s,k)=>{if(k==='tuer'&&s.bed.tuer&&!waende(room()).some(w=>w.t==='tuer'))toast('Dafür muss die Tür eingezeichnet sein. Das geht unter „Planen“, „Tische“.');};
-function setBed(s,k){s.bed=s.bed||{};s.bed[k]=!s.bed[k];save();}
-/* Wie weit darf er höchstens vom Pult weg sitzen? Noch einmal tippen löscht es. */
-const pultWahl=(s,fn)=>[1,2,3].map(n=>h('button',{class:'btn small','aria-pressed':String(!!s.bed&&s.bed.pult===n),on:{click:()=>{s.bed=s.bed||{};s.bed.pult=s.bed.pult===n?0:n;save();fn();}}},mehr(n,'Reihe','Reihen')));
-const bedKnoepfe=s=>h('div',{class:'row',style:'gap:8px'},Object.entries(BED).filter(([k])=>k!=='pult').map(([k,t])=>h('button',{class:'btn small','aria-pressed':String(!!(s.bed&&s.bed[k])),on:{click:()=>{setBed(s,k);neu();tuerFehlt(s,k);}}},t)),h('span',{style:'flex-basis:100%;height:0'}),h('span',{},'Höchstens so weit weg vom Pult:'),pultWahl(s,neu));
+function setBed(s,k){const b=s.bed=s.bed||{};b[k]=!b[k];if(b[k]&&k==='hinten'){b.vorn=false;b.pult=0;}if(b[k]&&k==='vorn')b.hinten=false;save();}
+/* Zur Wahl steht nur, was hier Sinn hat: „Mitte“ und Reihen vom Pult nur ohne Gruppentische, die Tür nur mit eingezeichneter Tür, „im Blick“ nur, wenn es schon eingetragen ist (das berücksichtigt die App sonst von selbst) */
+const mitTischen=()=>{const p=plan();return!!p&&nummern(p).length>1;},wunschArten=s=>['vorn',...(s.bed&&s.bed.mitte||!mitTischen()?['mitte']:[]),'hinten','tafel',...(s.bed&&s.bed.tuer||room()&&waende(room()).some(w=>w.t==='tuer')?['tuer']:[]),...(s.bed&&s.bed.blick?['blick']:[])];
+/* Nah am Pult: jeder Tipp geht einen Schritt weiter, höchstens 1, 2, 3 Reihen und wieder aus */
+const pultWahl=s=>!!(s.bed&&s.bed.pult)||!mitTischen(),pultText=s=>s.bed&&s.bed.pult?'Höchstens '+mehr(s.bed.pult,'Reihe','Reihen')+' vom Pult':'Nah am Pult',pultWeiter=(s,fn)=>{s.bed=s.bed||{};s.bed.pult=((s.bed.pult||0)+1)%4;if(s.bed.pult)s.bed.hinten=false;save();fn();};
+const bedKnoepfe=s=>h('div',{class:'row',style:'gap:8px'},wunschArten(s).map(k=>h('button',{class:'btn small','aria-pressed':String(!!(s.bed&&s.bed[k])),on:{click:()=>{setBed(s,k);neu();tuerFehlt(s,k);}}},BEDK[k])),pultWahl(s)?h('button',{class:'btn small','aria-pressed':String(!!(s.bed&&s.bed.pult)),on:{click:()=>pultWeiter(s,neu)}},pultText(s)):null);
 
 /* ===== Digitale Tafel, Laufwege, Tische zur Tafel ausrichten ===== */
 const digiVon=r=>{const W=wand(r);return{x:0,y:0,r:0,...(r.digi||{}),w:W.s?1.8*W.s:200,h:W.s?Math.max(22,.3*W.s):34};};
@@ -2652,8 +2721,8 @@ function neuesJahr(cid){
 }
 function macheNeuesJahr(cid,name,weg){
   const a=cls(cid),neu={},c={id:uid(),name,raum:a.raum,students:a.students.map(s=>{const n={...clone(s),id:uid()};neu[s.id]=n.id;return n;})},um=l=>(l||[]).filter(r=>neu[r.a]&&neu[r.b]).map(r=>({...r,a:neu[r.a],b:neu[r.b]})),sitze=q=>Object.fromEntries(Object.entries(q||{}).filter(x=>neu[x[1]]).map(([d,s])=>[d,neu[s]]));
-  Object.assign(c,{rels:um(a.rels),wuensche:um(a.wuensche),wechsel:[],jm:a.jm,gok:a.gok,...(a.tier?{tier:{an:a.tier.an,name:a.tier.name,wer:null,hist:[]}}:{}),gruppen:(a.gruppen||[]).map(g=>({...clone(g),m:g.m.map(s=>neu[s]).filter(Boolean),ohne:(g.ohne||[]).map(k=>k.split('|').map(s=>neu[s])).filter(x=>x[0]&&x[1]).map(x=>paarKey(...x))}))});db.classes.splice(db.classes.indexOf(a)+1,0,c);
-  for(const k of Object.keys(db.plans)){const[x,r]=k.split('|');if(x!==cid)continue;const p=clone(db.plans[k]);p.seats=sitze(p.seats);p.fix=(p.fix||[]).map(s=>neu[s]).filter(Boolean);if(p.tabu)p.tabu=Object.fromEntries(Object.entries(p.tabu).filter(x=>neu[x[0]]).map(([s,l])=>[neu[s],l]));p.hist=[];delete p.neu;for(const v in p.merk||{})p.merk[v]=sitze(p.merk[v]);db.plans[c.id+'|'+r]=p;}
+  Object.assign(c,{rels:um(a.rels),wuensche:um(a.wuensche),wechsel:[],gok:a.gok,...(a.tier?{tier:{an:a.tier.an,name:a.tier.name,wer:null,hist:[]}}:{}),gruppen:(a.gruppen||[]).map(g=>({...clone(g),m:g.m.map(s=>neu[s]).filter(Boolean),ohne:(g.ohne||[]).map(k=>k.split('|').map(s=>neu[s])).filter(x=>x[0]&&x[1]).map(x=>paarKey(...x))}))});db.classes.splice(db.classes.indexOf(a)+1,0,c);
+  for(const k of Object.keys(db.plans)){const[x,r]=k.split('|');if(x!==cid)continue;const p=clone(db.plans[k]);p.seats=sitze(p.seats);p.fix=(p.fix||[]).map(s=>neu[s]).filter(Boolean);for(const k of['tabu','an'])if(p[k])p[k]=Object.fromEntries(Object.entries(p[k]).filter(x=>neu[x[0]]).map(([s,l])=>[neu[s],l]));p.hist=[];delete p.neu;for(const v in p.merk||{})p.merk[v]=sitze(p.merk[v]);db.plans[c.id+'|'+r]=p;}
   for(const s of a.students)if(fotos[s.id]){fotos[neu[s.id]]=fotos[s.id];Store.put('fotos',neu[s.id],fotos[s.id]).catch(()=>{});}
   if(weg){a.alt=true;for(const k in db.tt.cells)if(db.tt.cells[k].c===cid)db.tt.cells[k].c=c.id;}
   S.undo=[];save();return c;
@@ -2681,14 +2750,14 @@ function bogen(P,a,b,K){ // K: Rand der Zeichenfläche, Linien sollen nicht hina
     const ex=(A.x+2*mx+Q.x)/4,ey=(A.y+2*my+Q.y)/4,raus=K&&(ex<K.x0||ex>K.x1||ey<K.y0||ey>K.y1)?35:0,w=hit*10+Math.abs(k)*6+raus;if(!best||w<best.w)best={w,hit,mx,my};}
   return best;
 }
-function netzLage(c,B,H,von){
+function netzLage(c,B,H,von,sanft){
   const n=c.students.length,{E,nah,g}=netzKanten(c),ix=Object.fromEntries(c.students.map((s,i)=>[s.id,i])),G=(c.gruppen||[]).filter(x=>x.m.length>1).map(x=>x.m.map(s=>ix[s]).filter(i=>i!==undefined)),inG=new Set(G.flat()),mx=Math.max(1,...g),ax=B/2-54,ay=H/2-46;
   const R=g.map((k,i)=>k?(mx===1?.5:1-.3-.62*(k-1)/Math.max(1,mx-1)):inG.has(i)?.74:1);let bestP=null,bw=1e9;
   const lauf=nr=>{
     let P;if(von)P=von.map(q=>({x:q.x-B/2,y:q.y-H/2}));
     else{const da=new Set(),ord=[],los=[...g.keys()].sort((a,b)=>g[b]-g[a]||(nr?Math.random()-.5:0));for(const x of G)for(const i of x)if(!da.has(i)){da.add(i);ord.push(i);}for(const i of los){const q=[i];while(q.length){const x=q.shift();if(da.has(x))continue;da.add(x);ord.push(x);q.push(...nah[x]);}}
       const d0=nr*Math.random()*6.28;P=Array(n);ord.forEach((i,k)=>{const w=k/n*2*Math.PI-Math.PI/2+d0;P[i]={x:Math.cos(w)*ax*R[i],y:Math.sin(w)*ay*R[i]};});}
-    const T=von?170:360;
+    const T=sanft?0:von?170:360;
     for(let t=0;t<T;t++){const f=1-t/T,D=P.map(()=>({x:0,y:0}));
       for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){let x=P[i].x-P[j].x,y=(P[i].y-P[j].y)*1.25,d=Math.hypot(x,y)||.1;if(d<190){const k=(190-d)/190*8;x=x/d*k;y=y/d*k;D[i].x+=x;D[i].y+=y;D[j].x-=x;D[j].y-=y;}}
       for(const[a,b,art]of E){const x=P[b].x-P[a].x,y=P[b].y-P[a].y,d=Math.hypot(x,y)||.1,k=art==='paar'?(d-125)*.3:art==='gut'||art==='wunsch'?(d-112)*(art==='gut'?.075:.045):d<250?-(250-d)*.022:0;D[a].x+=x/d*k;D[a].y+=y/d*k;D[b].x-=x/d*k;D[b].y-=y/d*k;}
@@ -2723,21 +2792,33 @@ function fokusLage(n,B,H,i,plus,minus,P0){
   return P;
 }
 /* Verbindungen direkt ziehen: oben die Art wählen, dann mit dem Finger von einem Namen zum anderen. Knapp daneben gilt auch. */
-const NSTIFT=[['paar','Koppeln'],['gut','Klappt gut'],['wunsch','Wunsch'],['schlecht','Lieber nicht'],['nie','Geht gar nicht']];
+const KREIS='kreis',NSTIFT=[['paar','Koppeln'],['gut','Klappt gut'],['wunsch','Wunsch'],['schlecht','Lieber nicht'],['nie','Geht gar nicht']];
 function mNetz(sid){
-  const c=cls();if(!c)return;let wer=typeof sid==='string'&&stu(sid,c)?sid:null,viele=null,zeig={paar:true,gut:true,rot:true,wunsch:true},stift=S.netzStift||'gut',meld=null,zuletzt=null;
+  const c=cls();if(!c)return;let wer=typeof sid==='string'&&stu(sid,c)?sid:null,viele=null,zeig={gut:true,rot:true,wunsch:true},stift=S.netzStift||'gut',meld=null,zuletzt=null;
   /* Zeichenfläche in echter Größe, damit sich die Namen auf jedem Gerät nicht überdecken */
   const hoch=innerHeight>innerWidth,B=Math.max(300,Math.round(Math.min(hoch?780:1160,innerWidth-28)-48)),H=Math.max(300,Math.round(innerHeight*(hoch?.55:.54)));let L=netzLage(c,B,H);
-  const N=l=>namenL(idSort(l,c),c),art=t=>istGut(t)||t==='wunsch'?t:'rot',eingetragen=(t,war)=>(t==='paar'?'gekoppelt, sie sollen nebeneinander sitzen':PAAR[t]+' eingetragen')+(war&&war!==t?' (vorher „'+PAAR[war]+'“)':''),sig=()=>JSON.stringify((c.gruppen||[]).map(x=>x.m)),ordne_=()=>{L=netzLage(c,B,H,L.P);gsig=sig();};let gsig=sig();
+  const N=l=>namenL(idSort(l,c),c),art=t=>istGut(t)?'gut':t==='wunsch'?t:'rot',eingetragen=(t,war)=>(t==='paar'?'gekoppelt, sie sollen nebeneinander sitzen':PAAR[t]+' eingetragen')+(war&&war!==t?' (vorher „'+PAAR[war]+'“)':''),sig=()=>JSON.stringify((c.gruppen||[]).map(x=>x.m)),ordne_=sanft=>{L=netzLage(c,B,H,L.P,sanft);gsig=sig();};let gsig=sig();
   const ziehe=(i,j)=>{
     const a=c.students[i],b=c.students[j],n=kurz(a,c)+(stift==='wunsch'?' → ':' und ')+kurz(b,c);let weg,war;
     if(stift==='wunsch'){weg=(c.wuensche||[]).some(w=>w.a===a.id&&w.b===b.id);setWunsch(c,a.id,b.id,!weg);}
     else{const k=paarKey(a.id,b.id),da=c.rels.find(r=>paarKey(r.a,r.b)===k);weg=da&&da.t===stift;war=da&&!da.gr?da.t:'';setPaar(c,a.id,b.id,weg?null:stift);}
     if(!weg)zeig[art(stift)]=true;meld={t:n+': '+(weg?'Verbindung gelöscht':stift==='wunsch'?'Wunsch eingetragen':eingetragen(stift,war)),k:S.undo.length};ordne_();neu();
   };
-  const verknuepfe=t=>{const l=[...viele];if(l.length<2)return;viele=null;wer=null;
+  /* Eingekreist: Es zählt, wer innen liegt. Wer stattdessen über die Namen malt, hat sie auch gemeint. */
+  const innen=(P,l)=>{const drin=p=>{let w=0;for(let i=0;i<l.length;i++){const a=l[i],b=l[(i+1)%l.length],k=(b.x-a.x)*(p.y-a.y)-(p.x-a.x)*(b.y-a.y);if(a.y<=p.y){if(b.y>p.y&&k>0)w++;}else if(b.y<=p.y&&k<0)w--;}return w!==0;},I=P.map((p,i)=>i).filter(i=>drin(P[i]));
+    if(I.length>1)return I;const M=P.map((p,i)=>i).filter(i=>l.some(q=>Math.hypot(P[i].x-q.x,P[i].y+6-q.y)<26));return M.length>1?M:I;};
+  const kreisFertig=l=>{const ids=l.map(i=>c.students[i].id);
+    if(viele){for(const x of ids)viele.add(x);meld=null;return neu();}
+    if(ids.length<2){meld={t:ids.length?'Da ist nur ein Name im Kreis. Für eine Gruppe brauchst du mindestens zwei':'In deinem Kreis liegt kein Name'};return neu();}
+    const gl=(c.gruppen||[]).find(g=>g.m.length===ids.length&&g.m.every(x=>ids.includes(x)));if(gl){gl.aus=false;save();meld={t:'Das ist schon '+gl.name,g:gl.id};return neu();}
+    wer=null;const g=gruppeNeu(c,ids,'');meld={t:g.name+': '+N(ids),k:S.undo.length,g:g.id,sanft:true};ordne_(true);neu();};
+  /* X auf einer Linie: löst genau diese Verbindung, egal welche Art oben gewählt ist */
+  const loeseLinie=(a,b,t)=>{const n=kurz(stu(a,c),c)+(t==='wunsch'?' → ':' und ')+kurz(stu(b,c),c);if(t==='wunsch')setWunsch(c,a,b,false);else setPaar(c,a,b,null);meld={t:n+': '+(t==='wunsch'?'Wunsch':'„'+PAAR[t]+'“')+' gelöst',k:S.undo.length};ordne_();neu();};
+  /* Mehrere auf einmal: Die Beziehung steht für sich, die farbige Markierung ist eine freiwillige Zusatzwahl */
+  const verknuepfe=(t,farbig)=>{const l=farbig||[...viele];if(l.length<2)return;viele=new Set();wer=null;
     if(l.length===2&&t){const da=c.rels.find(r=>!r.gr&&paarKey(r.a,r.b)===paarKey(...l));setPaar(c,l[0],l[1],t);meld={t:N(l).replace(', ',' und ')+': '+eingetragen(t,da&&da.t),k:S.undo.length};}
-    else{const g=gruppeNeu(c,l,t);meld={t:g.name+' mit '+mehr(l.length,'Schüler','Schülern')+(t?': jeder mit jedem „'+GART[t]+'“':' gemerkt'),k:S.undo.length,g:g.id};}
+    else if(t&&!farbig){relsUndo(c,'Beziehungen eingetragen');const vor=S.undo.length;jederMitJedem(c,l,t);meld={t:N(l)+': jeder mit jedem „'+GART[t]+'“',k:vor,farbe:()=>{if(S.undo.length===vor)undo();verknuepfe(t,l);}};}
+    else{const g=gruppeNeu(c,l,t);meld={t:g.name+' mit '+mehr(l.length,'Schüler','Schülern')+(t?': jeder mit jedem „'+GART[t]+'“':' markiert'),k:S.undo.length,g:g.id};}
     ordne_();neu();};
   fenster('Netz der Klasse '+c.name,()=>{
     if(!S.data)return h('div',{class:'big'},h('p',{},'Die Beziehungen sind ausgeblendet.'),h('button',{class:'btn strong',on:{click:()=>{S.data=true;neu();}}},ic('auge',20),'Daten anzeigen'));
@@ -2751,40 +2832,44 @@ function mNetz(sid){
       for(const j of minus)plus.delete(j);const nachW=S_=>[...S_].sort((a,b)=>L.P[a].y-L.P[b].y);
       P=fokusLage(st.length,B,H,w,nachW(plus).reverse(),nachW(minus),L.P);P.ring=new Set([w,...plus,...minus]);P.art=!!plus.size+!!minus.size;}
     const ring=P.ring||new Set();
-    let o='',sch='';
+    let o='',sch='';const xe={};
     /* Gruppen: farbiger Rahmen statt vieler Linien */
-    if(w<0)for(const x of sicht){const ids=x.m.map(s=>ix[s]).filter(i=>i!==undefined);if(!ids.length)continue;const h_=netzHuelle(P,ids),d='M'+h_.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join('L')+'Z',f=GF[x.f],oben=h_.reduce((a,p)=>p[1]<a[1]?p:a),unten=h_.reduce((a,p)=>p[1]>a[1]?p:a),op=1,br=x.name.length*8.6+20,schild=[[oben[0],oben[1]-2],[unten[0],unten[1]+4],...h_.filter((_,i)=>i%5===0)].map(([a,b])=>({x:clamp(a,br/2+2,B-br/2-2),y:clamp(b,12,H-14)})),eng=q=>P.filter(p=>Math.abs(p.x-q.x)<br/2+27&&p.y-q.y<40&&p.y-q.y>-58).length,{x:tx,y:ty}=schild.reduce((a,q)=>eng(q)<eng(a)?q:a);
-      o+=`<g opacity="${op}"><path d="${d}" fill="${f}" fill-opacity="${x.stark?.3:.13}" stroke="${f}" stroke-width="${x.stark?6:3}" ${x.t==='nie'||x.t==='schlecht'?'stroke-dasharray="10 7"':''}/></g>`;sch+=`<g opacity="${op}"><rect x="${tx-br/2}" y="${ty-12}" width="${br}" height="24" rx="12" fill="${f}"/><text x="${tx}" y="${ty+5.5}" text-anchor="middle" font-family="Barlow,sans-serif" font-weight="600" font-size="15" fill="#fff" stroke="none"></text></g>`;}
+    if(w<0)for(const x of sicht){const ids=x.m.map(s=>ix[s]).filter(i=>i!==undefined);if(!ids.length)continue;const h_=netzHuelle(P,ids),d='M'+h_.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join('L')+'Z',f=GF[x.f],oben=h_.reduce((a,p)=>p[1]<a[1]?p:a),unten=h_.reduce((a,p)=>p[1]>a[1]?p:a),op=1,br=x.name.length*8.6+20,schild=[[oben[0],oben[1]-2],[unten[0],unten[1]+4],...h_.filter((_,i)=>i%3===0)].map(([a,b])=>({x:clamp(a,br/2+2,B-br/2-2),y:clamp(b,12,H-14)})),deckt=(q,x,y,b,h)=>Math.max(0,br/2+b-Math.abs(x-q.x))*Math.max(0,13+h-Math.abs(y-q.y)),eng=q=>P.reduce((s,p)=>s+deckt(q,p.x,p.y,24,24)+2*deckt(q,p.x,p.y+33,32,10),0),{x:tx,y:ty}=schild.reduce((a,q)=>eng(q)<eng(a)?q:a);
+      o+=`<g opacity="${op}"><path d="${d}" fill="${f}" fill-opacity=".26" stroke="${f}" stroke-width="5" ${x.t==='nie'||x.t==='schlecht'?'stroke-dasharray="10 7"':''}/></g>`;sch+=`<g opacity="${op}"><rect x="${tx-br/2}" y="${ty-12}" width="${br}" height="24" rx="12" fill="${f}"/><text x="${tx}" y="${ty+5.5}" text-anchor="middle" font-family="Barlow,sans-serif" font-weight="600" font-size="15" fill="#fff" stroke="none"></text></g>`;}
     for(const[a,b,t]of [...E,...nurF].sort((x,y)=>(istGut(x[2])+(x[2]==='paar'))-(istGut(y[2])+(y[2]==='paar')))){const merk=t[0]==='g'&&t!=='gut';if(!merk&&!an(t)||w>=0&&!(ring.has(a)&&ring.has(b)))continue;const A=P[a],Q=P[b],ra=a===w?36:24,rb=b===w?39:27,m=bogen(P,a,b,{x0:6,x1:B-6,y0:6,y1:H-6}),d1=Math.hypot(m.mx-A.x,m.my-A.y)||1,d2=Math.hypot(m.mx-Q.x,m.my-Q.y)||1,x1=A.x+(m.mx-A.x)/d1*ra,y1=A.y+(m.my-A.y)/d1*ra,ux=(Q.x-m.mx)/d2,uy=(Q.y-m.my)/d2,x2=Q.x-ux*rb,y2=Q.y-uy*rb,op=w<0?(istGut(t)?.9:.6):a===w||b===w?1:.16;
+      if(w>=0&&!viele&&(a===w||b===w)){const j=a===w?b:a;(xe[j]=xe[j]||[]).push({a,b,t,merk,q:u=>{const k=a===w?u:1-u;return{x:(1-k)*(1-k)*x1+2*k*(1-k)*m.mx+k*k*x2,y:(1-k)*(1-k)*y1+2*k*(1-k)*m.my+k*k*y2};}});}
       o+=`<g opacity="${op}" stroke="${merk?GF[+t.slice(1)]:LF[t]}" stroke-width="${t==='nie'?5.5:t==='paar'?10:t==='gut'?4.5:3}"><path d="M${x1} ${y1}Q${m.mx} ${m.my} ${x2} ${y2}" ${t==='schlecht'?'stroke-dasharray="11 9"':t==='wunsch'||merk?'stroke-dasharray="2 8"':''}/>${t==='wunsch'?`<path d="M${x2-ux*13-uy*7} ${y2-uy*13+ux*7}L${x2} ${y2}L${x2-ux*13+uy*7} ${y2-uy*13-ux*7}"/>`:''}${t==='paar'?`<path d="M${x1} ${y1}Q${m.mx} ${m.my} ${x2} ${y2}" stroke="var(--panel)" stroke-width="3.6"/><g transform="translate(${(x1+2*m.mx+x2)/4} ${(y1+2*m.my+y2)/4})"><circle r="12.5" fill="#17703c" stroke="var(--panel)" stroke-width="2.5"/><path d="M-2 -3.6H-4.4a3.600 3.600 0 0 0 0 7.200H-2M2 -3.600H4.400a3.600 3.600 0 0 1 0 7.200H2M-3 0H3" stroke="#fff" stroke-width="2.100"/></g>`:''}</g>`;}
-    const faden=svg(`<svg class="faden" viewBox="0 0 ${B} ${H}" fill="none" stroke-linecap="round" aria-hidden="true"><path stroke="${LF[stift]}" stroke-width="${stift==='nie'?9:stift==='paar'?12:6}" ${LD[stift]||''}/></svg>`),pf=faden.firstElementChild;
+    /* Liegen mehrere Linien zwischen denselben zwei, stehen ihre X hintereinander. Beim Paar bleibt die Kette in der Mitte frei. */
+    const xk=Object.values(xe).flatMap(l=>l.map((x,i)=>{const u=l.length>1?.2+.6*i/(l.length-1):x.t==='paar'?.76:.5,{x:px,y:py}=x.q(u),A=st[x.a],Q=st[x.b],g=x.merk&&GR_.find(y=>!y.t&&y.m.includes(A.id)&&y.m.includes(Q.id)),f=x.merk?GF[+x.t.slice(1)]:LF[x.t];
+      return h('button',{class:'nx','aria-label':kurz(A,c)+(x.t==='wunsch'?' wünscht sich ':' und ')+kurz(Q,c)+(x.merk?': Gruppe bearbeiten':': Verbindung lösen'),style:`left:${px/B*100}%;top:${py/H*100}%;--f:${f}`,on:{pointerdown:e=>e.stopPropagation(),click:()=>x.merk?g&&mGruppe(c,g.id):loeseLinie(A.id,Q.id,x.t)}},ic(x.merk?'stift':'zu',18));}));
+    const faden=svg(`<svg class="faden" viewBox="0 0 ${B} ${H}" fill="none" stroke-linecap="round" aria-hidden="true"><path ${viele||stift===KREIS?`stroke="${viele?'#1f6fe0':GF[naechsteFarbe(c)]}" stroke-width="6" stroke-linejoin="round" fill="${viele?'#1f6fe0':GF[naechsteFarbe(c)]}" fill-opacity=".18"`:`stroke="${LF[stift]}" stroke-width="${stift==='nie'?9:stift==='paar'?12:6}" ${LD[stift]||''}`}/></svg>`),pf=faden.firstElementChild;
     const waehl=s=>{meld=null;if(viele){viele.has(s.id)?viele.delete(s.id):viele.add(s.id);}else wer=wer===s.id?null:s.id;neu();};
     const kn=st.map((s,i)=>{const q=P[i],f=fotos[s.id],gg=sicht.filter(x=>x.m.includes(s.id));return h('button',{class:'nk '+(db.set.gfarbe!==false&&s.g?'g'+s.g:'gx')+(w>=0&&!ring.has(i)?' aussen':'')+(i===w?' mitte':'')+(viele&&viele.has(s.id)?' wahl':''),'data-sid':s.id,'aria-pressed':viele?String(viele.has(s.id)):null,style:`left:${q.x/B*100}%;top:${q.y/H*100}%`,on:{click:e=>{if(e.detail===0)waehl(s);}}},f?h('img',{src:f,alt:'',draggable:'false'}):h('i',{},kurz(s,c).slice(0,2)),h('span',{},kurz(s,c)),gg.length?h('em',{},gg.map(x=>h('u',{style:'background:'+GF[x.f]}))):null);});
-    const grund=svg(`<svg viewBox="0 0 ${B} ${H}" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${o}${sch}</svg>`),bild=h('div',{class:'netz',style:`aspect-ratio:${B}/${H};width:min(100%,calc(${hoch?55:54}vh*${(B/H).toFixed(3)}))`},grund,kn,faden);
+    const grund=svg(`<svg viewBox="0 0 ${B} ${H}" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${o}${sch}</svg>`),bild=h('div',{class:'netz',style:`aspect-ratio:${B}/${H};width:min(100%,calc(${hoch?55:54}vh*${(B/H).toFixed(3)}))`},grund,kn,xk,faden);
     {const T=grund.querySelectorAll('text');sicht.filter(x=>x.m.some(s=>ix[s]!==undefined)).forEach((x,i)=>{if(T[i])T[i].textContent=x.name;});}
     /* Umordnen sanft zeigen */
     {const V_=zuletzt;zuletzt=P;if(V_&&V_.length===P.length&&!ruhig.matches){let n=0;kn.forEach((k,i)=>{const a=V_[i],b=P[i];if(Math.hypot(a.x-b.x,a.y-b.y)>2){n++;k.animate([{left:a.x/B*100+'%',top:a.y/H*100+'%'},{left:b.x/B*100+'%',top:b.y/H*100+'%'}],{duration:520,easing:'cubic-bezier(.4,.1,.3,1)'});}});if(n)grund.animate([{opacity:0},{opacity:.1,offset:.5},{opacity:1}],{duration:620});}}
     /* Ziehen: der Name in der Nähe des Fingers zählt, man muss niemanden genau treffen */
     let z=null;const ort=e=>{const b=bild.getBoundingClientRect(),k=B/b.width;return{x:(e.clientX-b.left)*k,y:(e.clientY-b.top)*k,k};},naechster=(q,px,ohne=-1)=>{let b=-1,bd=px*q.k;P.forEach((p,i)=>{if(i===ohne)return;const d=Math.hypot(p.x-q.x,(p.y+11-q.y)*.9);if(d<bd){bd=d;b=i;}});return b;},rein=i=>kn.forEach((k,j)=>k.classList.toggle('ziel',j===i));
     const ende=()=>{z=null;pf.removeAttribute('d');rein(-1);};
-    bild.addEventListener('pointerdown',e=>{if(z||e.button>0)return;const q=ort(e),i=naechster(q,42);if(i<0)return;z={i,id:e.pointerId,x:e.clientX,y:e.clientY,weg:false};try{bild.setPointerCapture(e.pointerId);}catch(_){}});
-    bild.addEventListener('pointermove',e=>{if(!z||e.pointerId!==z.id)return;if(!z.weg&&Math.hypot(e.clientX-z.x,e.clientY-z.y)<9)return;z.weg=true;const q=ort(e),j=naechster(q,60,z.i),A=P[z.i],Q=j>=0?P[j]:q;pf.setAttribute('d',`M${A.x} ${A.y}L${Q.x} ${Q.y}`);rein(j);});
-    bild.addEventListener('pointerup',e=>{if(!z||e.pointerId!==z.id)return;const y=z,j=y.weg?naechster(ort(e),60,y.i):-1;ende();if(!y.weg)waehl(st[y.i]);else if(j>=0)ziehe(y.i,j);});
+    bild.addEventListener('pointerdown',e=>{if(z||e.button>0)return;const q=ort(e),i=naechster(q,42),kr=!!viele||stift===KREIS;if(i<0&&!kr)return;z={i,id:e.pointerId,x:e.clientX,y:e.clientY,weg:false,l:kr?[q]:null};try{bild.setPointerCapture(e.pointerId);}catch(_){}});
+    bild.addEventListener('pointermove',e=>{if(!z||e.pointerId!==z.id)return;if(!z.weg&&Math.hypot(e.clientX-z.x,e.clientY-z.y)<9)return;z.weg=true;const q=ort(e);if(z.l){const v=z.l[z.l.length-1];if(Math.hypot(q.x-v.x,q.y-v.y)>3)z.l.push(q);pf.setAttribute('d','M'+z.l.map(o=>o.x.toFixed(1)+' '+o.y.toFixed(1)).join('L')+'Z');const I=innen(P,z.l);kn.forEach((k,i)=>k.classList.toggle('ziel',I.includes(i)));return;}const j=naechster(q,60,z.i),A=P[z.i],Q=j>=0?P[j]:q;pf.setAttribute('d',`M${A.x} ${A.y}L${Q.x} ${Q.y}`);rein(j);});
+    bild.addEventListener('pointerup',e=>{if(!z||e.pointerId!==z.id)return;const y=z;if(y.l&&y.weg){const l=y.l,gr=Math.max(...l.map(o=>Math.hypot(o.x-l[0].x,o.y-l[0].y)));ende();if(gr>28)kreisFertig(innen(P,l));else if(y.i>=0)waehl(st[y.i]);return;}const j=y.weg?naechster(ort(e),60,y.i):-1;ende();if(!y.weg){if(y.i>=0)waehl(st[y.i]);}else if(j>=0)ziehe(y.i,j);});
     bild.addEventListener('pointercancel',ende);
     const rel=(sid,t)=>c.rels.filter(r=>!r.gr&&(t==='x'?!istGut(r.t):r.t===t)&&(r.a===sid||r.b===sid)).map(r=>r.a===sid?r.b:r.a),W=c.wuensche||[],gek=c.rels.filter(r=>r.t==='paar');
     const rand=st.filter((s,i)=>!g[i]&&!GR_.some(x=>x.t==='gut'&&x.m.includes(s.id))).map(s=>s.id),oft=st.map(s=>[s.id,W.filter(x=>x.b===s.id).length]).filter(x=>x[1]>1).sort((a,b)=>b[1]-a[1]).slice(0,5),streit=st.map(s=>[s.id,rel(s.id,'x').length]).filter(x=>x[1]>1).sort((a,b)=>b[1]-a[1]).slice(0,5),einsam=st.filter(s=>W.some(x=>x.a===s.id)&&!W.some(x=>x.b===s.id)&&!rel(s.id,'gut').length&&!rel(s.id,'paar').length).map(s=>s.id);
     const Z=(t,x)=>h('div',{class:'nzeile'},h('b',{},t+': '),x),leer=!c.rels.length&&!W.length;let info;
     if(wer){const s=stu(wer,c),pa=rel(wer,'paar'),gu=rel(wer,'gut'),nie=rel(wer,'nie'),x=rel(wer,'schlecht'),a=W.filter(q=>q.a===wer).map(q=>q.b),b=W.filter(q=>q.b===wer).map(q=>q.a),gg=gruppenVonS(c,wer);
       info=[h('div',{class:'nzeile'},h('b',{},ganz(s))),pa.length?Z('Gekoppelt mit',N(pa)):'',gu.length?Z('Klappt gut mit',N(gu)):'',nie.length?Z('Geht gar nicht mit',N(nie)):'',x.length?Z('Lieber nicht mit',N(x)):'',a.length?Z('Wünscht sich',N(a)):'',b.length?Z('Wird gewünscht von',N(b)):'',gg.map(q=>Z(q.name+(q.t?' ('+GART[q.t]+')':''),N(q.m.filter(y=>y!==wer)))),pa.length+gu.length+nie.length+x.length+a.length+b.length+gg.length?'':h('div',{class:'nzeile leise'},'Hier ist noch nichts eingetragen.')];}
-    else info=[gek.length?Z('Gekoppelt',gek.map(r=>paarName(r,c)).join(', ')):'',leer?'':rand.length?Z('Am Rand, noch keine gute Verbindung eingetragen',N(rand)):Z('Am Rand','niemand'),einsam.length?Z('Wünscht sich jemanden, wird aber nicht gewünscht',N(einsam)):'',oft.length?Z('Oft gewünscht',oft.map(([s,n])=>kurz(stu(s,c),c)+' ('+n+')').join(', ')):'',streit.length?Z('Mehrere rote Verbindungen',streit.map(([s,n])=>kurz(stu(s,c),c)+' ('+n+')').join(', ')):'',h('p',{class:'leise',style:'margin:8px 0 0'},'Tipp einen Namen an, dann rückt er in die Mitte und du siehst nur seine Verbindungen. Das Netz zeigt nur, was du eingetragen hast. Am Rand heißt also nicht, dass jemand keine Freunde hat.')];
+    else info=[gek.length?Z('Gekoppelt',gek.map(r=>paarName(r,c)).join(', ')):'',leer?'':rand.length?Z('Am Rand, noch keine gute Verbindung eingetragen',N(rand)):Z('Am Rand','niemand'),einsam.length?Z('Wünscht sich jemanden, wird aber nicht gewünscht',N(einsam)):'',oft.length?Z('Oft gewünscht',oft.map(([s,n])=>kurz(stu(s,c),c)+' ('+n+')').join(', ')):'',streit.length?Z('Mehrere rote Verbindungen',streit.map(([s,n])=>kurz(stu(s,c),c)+' ('+n+')').join(', ')):'',h('p',{class:'leise',style:'margin:8px 0 0'},'Tipp einen Namen an, dann rückt er in die Mitte und du siehst nur seine Verbindungen. Mit dem X auf einer Linie löst du sie. Das Netz zeigt nur, was du eingetragen hast. Am Rand heißt also nicht, dass jemand keine Freunde hat.')];
     const strich=k=>svg(`<svg aria-hidden="true" width="30" height="10" stroke="currentColor" stroke-width="${k==='nie'?7:k==='paar'?3:4}" stroke-linecap="round" ${k==='schlecht'?'stroke-dasharray="7 7"':k==='wunsch'?'stroke-dasharray="1 7"':''}><path d="${k==='paar'?'M4 2H26M4 8H26':'M4 5H26'}"/></svg>`);
     const alle_=h('button',{class:'btn small strong',on:{click:()=>{wer=null;meld=null;neu();}}},'Alle zeigen');
-    const zeile=viele?[h('span',{class:'nwahl'},h('b',{},viele.size?viele.size+' gewählt: ':'Tipp alle an, die zusammengehören. '),viele.size?N([...viele]):''),viele.size>1?[h('span',{},viele.size===2?'Die beiden:':'Jeder mit jedem:'),[...(viele.size===2?[['paar','Koppeln']]:[]),['nie','Geht gar nicht'],['schlecht','Lieber nicht'],['gut','Klappt gut']].map(([k,t])=>h('button',{class:'btn small ns voll '+k,on:{click:()=>verknuepfe(k)}},t)),viele.size>2?h('button',{class:'btn small',on:{click:()=>verknuepfe('')}},'Nur als Gruppe merken'):null]:null]
-      :meld?[h('span',{},h('b',{},meld.t+'.')),meld.g?h('button',{class:'btn small strong',on:{click:()=>mGruppe(c,meld.g)}},ic('stift',18),'Name geben'):null,meld.g&&!(c.gruppen.find(x=>x.id===meld.g)||{stark:1}).stark?h('button',{class:'btn small',on:{click:()=>{c.gruppen.find(x=>x.id===meld.g).stark=true;save();neu();}}},ic('tipp',18),'Hervorheben'):null,h('button',{class:'btn small',on:{click:()=>{if(S.undo.length===meld.k)undo();meld=null;ordne_();neu();}}},ic('zurueck',18),'Rückgängig'),wer?alle_:null]
-      :wer?[h('span',{},h('b',{},kurz(stu(wer,c),c)),(P.art===2?': links klappt es, rechts nicht.':P.art===1?' im Mittelpunkt.':' hat noch keine Verbindung.')),alle_,h('button',{class:'btn small',on:{click:()=>{const q=wer;alleZu();zielZeigen(q);}}},ic('tausch',18),'Wo passt '+kurz(stu(wer,c),c)+' hin?')]:h('span',{class:'leise'},'Mit dem Finger von einem Namen zum anderen ziehen. Noch einmal ziehen löscht die Linie.');
-    return[h('div',{class:'row nstift'},viele?h('b',{},'Mehrere verknüpfen'):[h('b',{},'Linie ziehen:'),NSTIFT.map(([k,t])=>h('button',{class:'btn small ns '+k,'aria-pressed':String(stift===k),on:{click:()=>{stift=S.netzStift=k;meld=null;neu();}}},strich(k),t))],h('button',{class:'btn small'+(viele?' strong':''),'aria-pressed':String(!!viele),style:'margin-left:auto',on:{click:()=>{viele=viele?null:new Set();wer=null;meld=null;neu();}}},viele?'Abbrechen':'Mehrere antippen')),
+    const zeile=viele&&(viele.size||!meld)?[h('span',{class:'nwahl'},h('b',{},viele.size?viele.size+' gewählt: ':'Tipp alle an, die zusammengehören, oder kreis sie mit dem Finger ein. '),viele.size?N([...viele]):''),viele.size>1?[h('button',{class:'btn small',on:{click:()=>verknuepfe('')}},'Nur markieren'),h('span',{},viele.size===2?'Die beiden:':'Jeder mit jedem:'),[...(viele.size===2?[['paar','Koppeln']]:[]),['gut','Klappt gut'],['schlecht','Lieber nicht'],['nie','Geht gar nicht']].map(([k,t])=>h('button',{class:'btn small ns voll '+k,on:{click:()=>verknuepfe(k)}},t))]:null]
+      :meld?[h('span',{},h('b',{},meld.t+'.')),meld.g?h('button',{class:'btn small strong',on:{click:()=>mGruppe(c,meld.g)}},ic('stift',18),'Name geben'):null,meld.farbe?h('button',{class:'btn small',on:{click:()=>meld.farbe()}},ic('gruppe',18),'Auch farbig markieren'):null,meld.k?h('button',{class:'btn small',on:{click:()=>{const w=meld.sanft;if(S.undo.length===meld.k)undo();meld=null;ordne_(w);neu();}}},ic('zurueck',18),'Rückgängig'):null,viele?h('span',{class:'leise'},'Tipp gleich die nächsten an.'):null,wer?alle_:null]
+      :wer?[h('span',{},h('b',{},kurz(stu(wer,c),c)),(P.art===2?': links klappt es, rechts nicht. ':P.art===1?' im Mittelpunkt. ':' hat noch keine Verbindung.'),xk.length?'Das X löst eine Verbindung.':''),alle_,h('button',{class:'btn small',on:{click:()=>{const q=wer;alleZu();zielZeigen(q);}}},ic('tausch',18),'Wo passt '+kurz(stu(wer,c),c)+' hin?')]:h('span',{class:'leise'},stift===KREIS?'Mal mit dem Finger einen Kreis um alle, die zusammengehören. Das wird eine Gruppe. Danach kannst du gleich die nächste einkreisen.':'Mit dem Finger von einem Namen zum anderen ziehen. Zum Lösen einen Namen antippen, dann das X auf der Linie.'+(c.jm?' „Junge/Mädchen“ ist an: Gerade zählen nur Spannungen zwischen Junge und Mädchen.':''));
+    return[h('div',{class:'row nstift'},viele?h('b',{},'Mehrere verknüpfen'):[h('b',{},stift===KREIS?'Einkreisen:':'Linie ziehen:'),NSTIFT.map(([k,t])=>h('button',{class:'btn small ns '+k,'aria-pressed':String(stift===k),on:{click:()=>{stift=S.netzStift=k;meld=null;neu();}}},strich(k),t)),h('button',{class:'btn small'+(stift===KREIS?' strong':''),'aria-pressed':String(stift===KREIS),on:{click:()=>{stift=S.netzStift=stift===KREIS?'gut':KREIS;wer=null;meld=null;neu();}}},ic('gruppe',18),'Gruppe einkreisen')],h('button',{class:'btn small'+(viele?' strong':''),'aria-pressed':String(!!viele),style:'margin-left:auto',on:{click:()=>{viele=viele?null:new Set();wer=null;meld=null;neu();}}},viele?viele.size?'Abbrechen':'Fertig':'Mehrere antippen')),
       h('div',{class:'row nmeld',role:'status'},zeile),
-      bild,h('div',{class:'row nzeig'},h('span',{},'Zeigen:'),[...(gek.length?[['paar','Gekoppelte']]:[]),['gut','Grüne'],['rot','Rote'],['wunsch','Wünsche']].map(([k,t])=>h('button',{class:'btn small','aria-pressed':String(zeig[k]),on:{click:()=>{zeig[k]=!zeig[k];neu();}}},t)),
+      bild,h('div',{class:'row nzeig'},h('span',{},'Zeigen:'),[['gut','Grüne'],['rot','Rote'],['wunsch','Wünsche']].map(([k,t])=>h('button',{class:'btn small','aria-pressed':String(zeig[k]),on:{click:()=>{zeig[k]=!zeig[k];neu();}}},t)),
         GR_.map(x=>h('span',{class:'gchip'},h('button',{class:'btn small','aria-pressed':String(!x.aus),'aria-label':'Gruppe '+x.name+(x.aus?' einblenden':' ausblenden'),on:{click:()=>{x.aus=!x.aus;save();neu();}}},h('i',{class:'gpunkt',style:'background:'+GF[x.f]}),x.name),h('button',{class:'x','aria-label':x.name+' bearbeiten',on:{click:()=>mGruppe(c,x.id)}},ic('stift',18)))),
         h('button',{class:'btn small quiet',on:{click:()=>{L=netzLage(c,B,H);wer=null;meld=null;neu();}}},'Neu anordnen'),h('button',{class:'btn small quiet',on:{click:()=>mPaare(c.id)}},ic('liste',18),'Als Liste')),h('div',{class:'ninfo'},info)];
   },{w:hoch?780:1160,voll:true});
@@ -2799,7 +2884,7 @@ const inEpoche=d=>db.epochs.some(e=>e.from<=d&&d<=e.to);
 const abText=(e,kurzF)=>!e||!e.ab?'noch ohne Termin':e.ab.stunde?'ab der nächsten Stunde':'ab '+(kurzF?dMini(e.ab.d):dLang(e.ab.d).replace(/ \d{4}$/,''));
 function entwurfAuf(){
   const k=planKey(),p=db.plans[k];if(!p||!p.desks.length)return;alleZu();setMode('');
-  if(!entw(k)){db.entwurf[k]={...standVon(p),...(p.tabu?{tabu:clone(p.tabu)}:{}),fix:[...(p.fix||[])],vid:p.vid||null,merk:{},hist:[],ab:null,t:+now()};save();}
+  if(!entw(k)){db.entwurf[k]={...standVon(p),...(p.tabu?{tabu:clone(p.tabu)}:{}),...(p.an?{an:clone(p.an)}:{}),fix:[...(p.fix||[])],vid:p.vid||null,merk:{},hist:[],ab:null,t:+now()};save();}
   S.entwurf=true;S.undoAlt=S.undo;S.undo=[];setMode('sitz');toast('Entwurf geöffnet. Alles, was du hier änderst, gilt noch nicht.');
 }
 function entwurfZu(){if(!S.entwurf)return;if(S.undoAlt){S.undo=S.undoAlt;S.undoAlt=null;}S.entwurf=false;S.dirty=false;setMode('');}
@@ -2813,7 +2898,7 @@ function entwurfGilt(k,vonSelbst){
   const vor=JSON.stringify({...alt,hist:undefined}),da=new Set(c.students.map(s=>s.id)),kopie=JSON.stringify(e);for(const d in e.seats)if(!da.has(e.seats[d]))delete e.seats[d];
   standMerken(alt,true);const wo=q=>{const o={};for(const d in q)o[q[d]]=d;return o;},A=wo(alt.seats),N=wo(e.seats),ort=(p,id)=>{const d=p.desks.find(x=>x.id===id);return d&&[d.x,d.y];};
   const zuege=Object.keys(N).filter(s=>{if(!A[s])return false;const a=ort(alt,A[s]),b=ort(e,N[s]);return!a||!b||Math.hypot(a[0]-b[0],a[1]-b[1])>30;}),altP={...alt};
-  const neuP={...standVon(e),...(e.tabu?{tabu:clone(e.tabu)}:{}),vid:e.vid||null,fix:(e.fix||[]).filter(s=>da.has(s)),hist:alt.hist||[],merk:alt.merk||{}};umzugBasis(alt);if(alt.ub)neuP.ub=alt.ub;db.plans[k]=neuP;delete db.entwurf[k];
+  const neuP={...standVon(e),...(e.tabu?{tabu:clone(e.tabu)}:{}),...(e.an?{an:clone(e.an)}:{}),vid:e.vid||null,fix:(e.fix||[]).filter(s=>da.has(s)),hist:alt.hist||[],merk:alt.merk||{}};umzugBasis(alt);if(alt.ub)neuP.ub=alt.ub;db.plans[k]=neuP;delete db.entwurf[k];
   if(vonSelbst)neuP.neu={alt:standVon(altP),fix:altP.fix||[],d:today()};let w=null;
   if(zuege.length){const d=now();d.setDate(d.getDate()+14);w={id:uid(),t:+now(),d:today(),rid:k.split('|')[1],art:'klasse',haupt:[],zuege:zuege.map(s=>({s,vor:nachbarn(c,altP,altP.seats,s),nach:nachbarn(c,neuP,neuP.seats,s)})),grund:'Neue Sitzordnung aus dem Entwurf',pruef:isoOf(d),erg:''};c.wechsel=c.wechsel||[];c.wechsel.push(w);}
   undoPush('Entwurf übernommen',()=>{const hist=db.plans[k].hist;db.plans[k]={...JSON.parse(vor),hist};db.entwurf[k]=JSON.parse(kopie);if(w)c.wechsel=c.wechsel.filter(x=>x.id!==w.id);});
@@ -2827,7 +2912,7 @@ function entwurfPruefen(){
 function entwurfStunde(){const k=planKey(),e=entw(k);if(e&&e.ab&&(e.ab.stunde||e.ab.d<=today())&&entwurfGilt(k,true))return true;return false;}
 function alteZurueck(){
   const k=planKey(),p=db.plans[k],n=p&&p.neu;if(!n)return;undoPlan('Alte Sitzordnung');const jetzt=standVon(p),fix=p.fix||[];
-  db.entwurf[k]={...jetzt,...(p.tabu?{tabu:clone(p.tabu)}:{}),fix,vid:p.vid||null,merk:{},hist:[],ab:null,t:+now()};Object.assign(p,clone(n.alt));p.fix=n.fix;delete p.neu;standMerken(p,true);save();render();renderBann();toast('Die alte Sitzordnung gilt wieder. Die neue liegt als Entwurf bereit.',true);
+  db.entwurf[k]={...jetzt,...(p.tabu?{tabu:clone(p.tabu)}:{}),...(p.an?{an:clone(p.an)}:{}),fix,vid:p.vid||null,merk:{},hist:[],ab:null,t:+now()};Object.assign(p,clone(n.alt));p.fix=n.fix;delete p.neu;standMerken(p,true);save();render();renderBann();toast('Die alte Sitzordnung gilt wieder. Die neue liegt als Entwurf bereit.',true);
 }
 /* Nächste Unterrichtstage der Klasse laut Stundenplan, ohne Ferien */
 function naechsteTage(cid,n=4){
@@ -3002,43 +3087,53 @@ function fbTeil(c){
    Eine Gruppe verknüpft alle Mitglieder untereinander, jeder mit jedem. Die Paare stehen als normale Beziehungen in c.rels
    und tragen dort gr = Gruppe. So gelten sie bei allen Vorschlägen, ohne dass im Netz lauter Linien liegen. */
 const GF=['#e07a00','#7b4fc4','#0f9b9b','#8a5a2b','#c4a000','#44525c'];
-const GART={nie:'geht gar nicht',schlecht:'lieber nicht',gut:'klappt gut','':'nur merken'};
+const GART={nie:'geht gar nicht',schlecht:'lieber nicht',gut:'klappt gut','':'nur markieren'};
 function gruppenSync(c){
   const ex=new Set(c.rels.filter(r=>!r.gr).map(r=>paarKey(r.a,r.b))),R={nie:3,schlecht:2,gut:1},m={};c.rels=c.rels.filter(r=>!r.gr);c.gruppen=(c.gruppen||[]).map(g=>({...g,m:g.m.filter(s=>stu(s,c))}));
   for(const g of c.gruppen){if(!g.t)continue;const oh=new Set(g.ohne||[]);for(let i=0;i<g.m.length;i++)for(let j=i+1;j<g.m.length;j++){const k=paarKey(g.m[i],g.m[j]);if(ex.has(k)||oh.has(k))continue;if(!m[k]||R[g.t]>R[m[k].t])m[k]={a:g.m[i],b:g.m[j],t:g.t,gr:g.id};}}
   c.rels.push(...Object.values(m));
 }
 function relsUndo(c,label){const a=clone(c.rels),g=clone(c.gruppen||[]);undoPush(label,()=>{c.rels=a;c.gruppen=g;});}
+/* Trägt für jedes Paar die Beziehung ein. Stärkeres bleibt: gekoppelt bei „klappt gut“, „geht gar nicht“ bei „lieber nicht“ */
+function jederMitJedem(c,ids,t){
+  const drin=new Set(ids),bleibt=r=>r.gr||!(drin.has(r.a)&&drin.has(r.b))||t==='gut'&&r.t==='paar'||t==='schlecht'&&r.t==='nie';c.rels=c.rels.filter(bleibt);const da=new Set(c.rels.filter(r=>!r.gr).map(r=>paarKey(r.a,r.b)));
+  for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++)if(!da.has(paarKey(ids[i],ids[j])))c.rels.push({a:ids[i],b:ids[j],t});gruppenSync(c);save();
+}
+const naechsteFarbe=c=>{const z=GF.map((_,i)=>(c.gruppen||[]).filter(g=>g.f===i).length);return z.indexOf(Math.min(...z));};
 function gruppeNeu(c,ids,t){
   relsUndo(c,'Gruppe angelegt');c.gruppen=c.gruppen||[];let n=1;while(c.gruppen.some(g=>g.name==='Gruppe '+n))n++;
-  const zahl=GF.map((_,i)=>c.gruppen.filter(g=>g.f===i).length),f=zahl.indexOf(Math.min(...zahl)),g={id:uid(),name:'Gruppe '+n,f,t,m:[...ids],ohne:[]},drin=new Set(ids);
+  const f=naechsteFarbe(c),g={id:uid(),name:'Gruppe '+n,f,t,m:[...ids],ohne:[]},drin=new Set(ids);
   if(t)c.rels=c.rels.filter(r=>r.gr||t==='gut'&&r.t==='paar'||t==='schlecht'&&r.t==='nie'||!(drin.has(r.a)&&drin.has(r.b)));c.gruppen.push(g);gruppenSync(c);save();return g;
 }
-const starke=c=>(c.gruppen||[]).filter(g=>g.stark&&!g.aus);
-/* Hervorheben: unter „Umsetzen“ alle antippen, um die es gerade geht. Daraus wird eine Gruppe mit dickem Rahmen. */
+/* Eine Gruppe ist überall markiert (Netz, Beziehung, Umsetzen, Sitzplan) oder überall ausgeblendet (aus) */
+const starke=c=>(c.gruppen||[]).filter(g=>!g.aus);
+function gruppenZeigen(){const c=cls(),an=!starke(c).length;for(const g of c.gruppen)g.aus=!an;save();render();toast(an?S.data?'Gruppen sind markiert':'Gruppen erscheinen, sobald „Daten“ an ist':'Gruppen sind ausgeblendet');}
+/* Gruppen markieren: unter „Umsetzen“ alle antippen, die zusammengehören, dann gleich die nächste Gruppe.
+   Eine Gruppe ist nur eine farbige Markierung. Wie es miteinander klappt, steht allein bei den Beziehungen. */
 function markStart(){
   if(!S.data)return toastKnopf('Dafür muss „Daten“ an sein.','Anschalten',()=>{S.data=true;markStart();});
-  const c=cls(),zahl=f=>(c.gruppen||[]).filter(g=>g.f===f).length,f=[1,2,3,0,5,4].reduce((a,x)=>zahl(x)<zahl(a)?x:a);S.ziel=null;S.sug=null;S.grund=null;S.mehr=null;S.mark={m:[],t:'',f};$('#toast').hidden=true;render();
+  S.ziel=null;S.sug=null;S.grund=null;S.mehr=null;$('#toast').hidden=true;markNeu();render();
 }
-function markTipp(sid){const m=S.mark.m;S.mark.m=m.includes(sid)?m.filter(x=>x!==sid):[...m,sid];if(S.mark.m.length<2)S.mark.t='';render();}
-function markFertig(){
-  const c=cls(),{m,t,f}=S.mark;if(!m.length)return;const g=gruppeNeu(c,m,t);g.stark=true;const q=c.gruppen.find(x=>x.id===g.id);q.stark=true;q.f=f;save();S.mark=null;render();
-  toastKnopf(namenL(idSort(m,c),c)+(m.length>1?' sind':' ist')+' hervorgehoben.','Name geben',()=>mGruppe(c,g.id));
+function markNeu(war){const c=cls(),zahl=f=>(c.gruppen||[]).filter(g=>g.f===f).length;S.mark={m:[],f:[1,2,3,0,5,4].reduce((a,x)=>zahl(x)<zahl(a)?x:a),war};}
+function markTipp(sid){const m=S.mark.m;S.mark.m=m.includes(sid)?m.filter(x=>x!==sid):[...m,sid];$('#toast').hidden=true;render();}
+function markFertig(weiter){
+  const c=cls(),{m,f}=S.mark;
+  if(m.length){const g=gruppeNeu(c,m,'');c.gruppen.find(x=>x.id===g.id).f=f;save();toastKnopf(g.name+' ist markiert: '+namenL(idSort(m,c),c)+'.','Name geben',()=>mGruppe(c,g.id));markNeu(g.name);}
+  if(!weiter)S.mark=null;render();
 }
 function barMark(b,c){
-  const {m,t}=S.mark,art=(k,x)=>btn(x,()=>{S.mark.t=k;render();},'',{an:t===k,aus:m.length<2});
-  b.append(h('div',{class:'txt breit'},m.length?[h('b',{},m.length+' gewählt: '),namenL(idSort(m,c),c)+'.',m.length>1&&t?' Vorschläge setzen sie auseinander.':'']:'Tipp alle an, die du auf einen Blick sehen willst. Sie bekommen einen dicken farbigen Rahmen.'),
-    m.length>1?block_('Untereinander gilt',h('div',{class:'seg',role:'group','aria-label':'Untereinander gilt'},art('','Nur hervorheben'),art('schlecht','Lieber nicht'),art('nie','Geht gar nicht'))):'',
-    (c.gruppen||[]).length?block_('Vorhandene Gruppen',...c.gruppen.map(g=>h('span',{class:'gchip'},h('button',{class:'btn small','aria-pressed':String(!!g.stark&&!g.aus),'aria-label':'Gruppe '+g.name+(g.stark&&!g.aus?' nicht mehr hervorheben':' hervorheben'),on:{click:()=>{g.stark=!(g.stark&&!g.aus);if(g.stark)g.aus=false;save();render();}}},h('i',{class:'gpunkt',style:'background:'+GF[g.f]}),g.name),h('button',{class:'btn small quiet','aria-label':g.name+' bearbeiten',on:{click:()=>mGruppe(c,g.id)}},ic('stift',18))))):'',
-    m.length?btn('Abbrechen',()=>{S.mark=null;render();}):'',m.length?btn('Hervorheben',markFertig,'strong'):btn('Fertig',()=>{S.mark=null;render();},'strong'));
+  const {m,war}=S.mark;
+  b.append(h('div',{class:'txt breit'},m.length?[h('b',{},m.length+' gewählt: '),namenL(idSort(m,c),c)+'.']:war?'Tipp jetzt die nächste Gruppe an oder auf „Fertig“.':'Tipp alle an, die zusammengehören. Danach kannst du gleich die nächste Gruppe markieren. „Gruppen“ am Rand blendet alles aus und wieder ein.'),
+    (c.gruppen||[]).length&&!m.length?block_('Vorhandene Gruppen',...c.gruppen.map(g=>h('span',{class:'gchip'},h('button',{class:'btn small','aria-pressed':String(!g.aus),'aria-label':'Gruppe '+g.name+(g.aus?' einblenden':' ausblenden'),on:{click:()=>{g.aus=!g.aus;save();render();}}},h('i',{class:'gpunkt',style:'background:'+GF[g.f]}),g.name),h('button',{class:'btn small quiet','aria-label':g.name+' bearbeiten',on:{click:()=>mGruppe(c,g.id)}},ic('stift',18))))):'',
+    m.length?btn('Auswahl löschen',()=>{markNeu(war);render();}):'',m.length?btn('Nächste Gruppe',()=>markFertig(true),'',{ic:'gruppe'}):'',btn('Fertig',()=>markFertig(),'strong'));
 }
 const gruppenVonS=(c,sid)=>(c.gruppen||[]).filter(g=>g.m.includes(sid));
 function mGruppe(c,id){
-  relsUndo(c,'Gruppe geändert');const tiefe=S.undo.length,da=()=>c.gruppen.find(g=>g.id===id),start=JSON.stringify(c.gruppen),tu=()=>{gruppenSync(c);save();neu();};
+  relsUndo(c,'Gruppe geändert');const mitBez=!!((c.gruppen||[]).find(g=>g.id===id)||{}).t,tiefe=S.undo.length,da=()=>c.gruppen.find(g=>g.id===id),start=JSON.stringify(c.gruppen),tu=()=>{gruppenSync(c);save();neu();};
   fenster('Gruppe bearbeiten',()=>{const g=da();if(!g)return h('p',{},'Diese Gruppe gibt es nicht mehr.');
-    return[feld('Name der Gruppe','text',g.name,v=>{if(v.trim()){g.name=v.trim();save();}},{ph:'z. B. Unruhe-Ecke'}),h('div',{class:'row',style:'margin-top:12px'},h('button',{class:'btn small','aria-pressed':String(!!g.stark),on:{click:()=>{g.stark=!g.stark;if(g.stark)g.aus=false;tu();}}},ic('tipp',18),'Im Sitzplan hervorheben'),h('span',{class:'leise'},g.stark?'Dicker Rahmen, solange du planst und „Daten“ an ist.':'')),
-      h('h3',{},'Untereinander gilt'),h('div',{class:'row'},Object.entries(GART).map(([k,t])=>h('button',{class:'btn small ns '+(k||'ohne'),'aria-pressed':String(g.t===k),on:{click:()=>{g.t=k;g.ohne=[];tu();}}},t[0].toUpperCase()+t.slice(1)))),
-      h('p',{class:'leise',style:'margin:8px 0 0'},g.t?'Das gilt für jeden mit jedem in der Gruppe.'+((g.ohne||[]).length?' Einzelne Paare hast du ausgenommen.':''):'Die Gruppe hat nur einen Punkt und einen Rahmen, beim Setzen zählt sie nicht.'),
+    return[feld('Name der Gruppe','text',g.name,v=>{if(v.trim()){g.name=v.trim();save();}},{ph:'z. B. Unruhe-Ecke'}),h('div',{class:'row',style:'margin-top:12px'},h('button',{class:'btn small','aria-pressed':String(!g.aus),on:{click:()=>{g.aus=!g.aus;tu();}}},ic('auge',18),'Markierung zeigen'),h('span',{class:'leise'},g.aus?'Überall ausgeblendet.':'Farbiger Rahmen im Netz, beim Umsetzen und im Sitzplan.')),
+      mitBez?[h('h3',{},'Untereinander gilt'),h('div',{class:'row'},Object.entries(GART).map(([k,t])=>h('button',{class:'btn small ns '+(k||'ohne'),'aria-pressed':String(g.t===k),on:{click:()=>{g.t=k;g.ohne=[];tu();}}},t[0].toUpperCase()+t.slice(1)))),
+      h('p',{class:'leise',style:'margin:8px 0 0'},g.t?'Das gilt für jeden mit jedem in der Gruppe.'+((g.ohne||[]).length?' Einzelne Paare hast du ausgenommen.':''):'Die Gruppe ist nur farbig markiert, beim Setzen zählt sie nicht.')]:null,
       h('h3',{},'Farbe'),h('div',{class:'row'},GF.map((f,i)=>h('button',{class:'gfarb','aria-label':'Farbe '+(i+1),'aria-pressed':String(g.f===i),style:'background:'+f,on:{click:()=>{g.f=i;tu();}}}))),
       h('h3',{},'Wer gehört dazu? '+g.m.length),h('div',{class:'row',style:'gap:7px'},sorted(c).map(s=>h('button',{class:'btn small','aria-pressed':String(g.m.includes(s.id)),on:{click:()=>{g.m=g.m.includes(s.id)?g.m.filter(x=>x!==s.id):[...g.m,s.id];tu();}}},kurz(s,c)))),
       h('div',{class:'row',style:'margin-top:22px'},h('button',{class:'btn strong',on:{click:zu}},'Fertig'),h('button',{class:'btn warn',on:{click:()=>{c.gruppen=c.gruppen.filter(x=>x.id!==id);gruppenSync(c);save();zu();}}},ic('muell',20),'Gruppe löschen'))];
@@ -3302,16 +3397,17 @@ const bigBtn=(icon,t,fn,k='')=>h('button',{class:'btn '+k,on:{click:fn}},ic(icon
 /* ----- Menü, Info ----- */
 function mMenue(){
   fenster('Menü',()=>{const c=cls(),teil=(t,...k)=>[h('h3',{},t),h('div',{class:'menue'},k)];return[
-    c?teil('Klasse '+c.name,bigBtn('jm','Schüler',()=>mKlasse(c.id)),bigBtn('netz','Beziehungen',()=>mNetz()),bigBtn('liste','Übersicht und Noten',()=>mUebersicht('noten')),bigBtn('teilen','Drucken',mDrucken),bigBtn('hut','Namen lernen',()=>{alleZu();lernen();}),h('button',{class:'btn',on:{click:mTier}},orangIcon(26),h('span',{},'Klassentier'))):h('div',{class:'menue'},bigBtn('plus','Klasse anlegen',neueKlasse,'strong')),
+    c?teil('Klasse '+c.name,bigBtn('jm','Schüler',()=>mKlasse(c.id)),bigBtn('liste','Übersicht und Noten',()=>mUebersicht('noten')),bigBtn('teilen','Drucken',mDrucken),bigBtn('hut','Namen lernen',()=>{alleZu();lernen();})):h('div',{class:'menue'},bigBtn('plus','Klasse anlegen',neueKlasse,'strong')),
     teil('Räume und Zeiten',bigBtn('tisch','Räume und Vorlagen',mRaeume),bigBtn('uhr','Stundenplan und Epochen',()=>mStundenplan()),db.classes.some(k=>k.alt)?bigBtn('stapel','Frühere Klassen',mAlte):null),
-    teil('App',bigBtn('teilen','Sicherung',mSicherung),bigBtn('schloss',db.set.pin?'PIN ändern':'PIN einrichten',mPin),bigBtn('auge','Aussehen und Stift',mAussehen),bigBtn('info','So geht’s',mInfo)),
+    teil('App',bigBtn('teilen','Sicherung',mSicherung),bigBtn('auge','Einstellungen',mAussehen),bigBtn('info','So geht’s',mInfo)),
     h('p',{class:'leise',style:'margin-top:22px'},db.set.backup?'Letzte Sicherung: '+dLang(isoOf(new Date(db.set.backup)))+'. ':'Noch keine Sicherung gemacht. ','Version '+VERSION)];},{w:760});
 }
 function mAussehen(){
-  fenster('Aussehen und Stift',()=>{const r=room();return[r?[h('h3',{style:'margin-top:0'},'Raum „'+r.name+'“'),stilWahl(r)]:null,
+  fenster('Einstellungen',()=>{const r=room();return[r?[h('h3',{style:'margin-top:0'},'Raum „'+r.name+'“'),stilWahl(r)]:null,
     h('h3',{},'Hell oder dunkel'),h('div',{class:'row'},[['','Hell'],['an','Dunkel'],['auto','Wie das iPad']].map(([k,t])=>h('button',{class:'btn small','aria-pressed':String((db.set.dunkel||'')===k),on:{click:()=>{db.set.dunkel=k;save();render();neu();}}},t))),
     h('h3',{},'Womit wird gezeichnet?'),h('div',{class:'row'},h('button',{class:'btn small','aria-pressed':String(!db.set.stift),on:{click:()=>{db.set.stift=false;save();neu();}}},'Finger und Stift'),h('button',{class:'btn small','aria-pressed':String(!!db.set.stift),on:{click:()=>{db.set.stift=true;save();neu();}}},'Nur mit dem Stift')),
-    h('p',{class:'leise',style:'margin-top:8px'},db.set.stift?'Der Finger tippt, schiebt und zoomt nur noch.':'Zum Zoomen zwei Finger nehmen.')];},{w:640});
+    h('p',{class:'leise',style:'margin-top:8px'},db.set.stift?'Der Finger tippt, schiebt und zoomt nur noch.':'Zum Zoomen zwei Finger nehmen.'),
+    h('h3',{},'Weiteres'),h('div',{class:'row'},h('button',{class:'btn',on:{click:()=>mPin()}},ic('schloss',20),db.set.pin?'PIN ändern':'PIN einrichten'),cls()?h('button',{class:'btn',on:{click:mTier}},orangIcon(24),h('span',{},'Klassentier')):null)];},{w:640});
 }
 function mDrucken(){
   const z=(icon,t,x,art)=>h('button',{class:'li tap druckz',on:{click:()=>pdfPlan(art)}},ic(icon,26),h('div',{class:'g'},h('b',{},t),h('small',{},x)),ic('pfeil',20));
@@ -3335,13 +3431,13 @@ function mInfo(){
       r(z('<circle cx="16" cy="34" r="6"/><circle cx="40" cy="14" r="6"/><path d="M22 28l12-9" stroke-width="3" stroke-dasharray="3 6"/>'),'Zwei Finger','auseinanderziehen macht den Plan größer, zusammenziehen macht ihn kleiner. Vergrößert lässt er sich an einer freien Stelle verschieben. „Alles zeigen“ führt zurück.'),r(ic('lupe',30),'Zweimal tippen','auf einen Tisch zoomt sanft auf diesen Tisch. Noch einmal zweimal tippen führt zurück.')),
     h('h3',{},'Was die Farben bedeuten'),h('p',{},'Der Kreis am Platz (im Comic das bunte Stück oben am Tisch) zeigt Blau für Jungen und Rosa für Mädchen, Grau heißt noch offen. Ändern oder ausschalten geht unter Menü, „Schüler“, „Junge/Mädchen“. Der Name wird grün bei gutem Verhalten und orange bis rot bei schlechtem. Plus und Minus färben nichts.'),
     h('h3',{},'Stunde starten'),h('p',{},'Eine Stunde beginnt nur, wenn du oben auf „Stunde starten“ tippst. Steht im Stundenplan gerade diese Klasse, fragt die App, ob du starten willst.'),
-    h('h3',{},'Leiste an der Seite'),h('p',{},'Im Unterricht stehen dort nur Daten, Fehlt, Wer?, Ampel und Zurück. „Planen“ öffnet das Umsetzen und zeigt dazu Beziehung, Tische und Drehen. „Unterricht“ führt zurück. Was man selten braucht, liegt in den Leisten unten hinter „Mehr“.'),
-    h('div',{class:'gest'},r(ic('auge',30),'Daten','ist beim Öffnen an und blendet Zeichen, Punkte und Verhaltensfarben aus und ein. Aus heißt: nur Namen und Plätze, auch für den Beamer. Zeichnen geht trotzdem. Ein blauer Punkt am Namen heißt: heute noch nicht dran. Die kleine Sprechblase zeigt, wer sich seit mindestens drei Stunden nicht gemeldet hat.'),r(ic('link',30),'Beziehung','zeigt die Linien. Von einem Schüler zum anderen ziehen und auswählen, ob es klappt. Mit „koppeln“ legst du fest, wer nebeneinander sitzen soll: Die Linie ist doppelt, und bei jedem Vorschlag sitzen die beiden zusammen. Trennst du sie beim Umsetzen, warnt dich die App. Paare mit „klappt gut“ bleiben möglichst zusammen. Dunkelrot heißt „geht gar nicht“: nie nebeneinander, nie am selben Gruppentisch. Hellrot heißt „lieber nicht“ und gibt zuerst nach, wenn es nicht aufgeht. Beide bekommen möglichst zwei Plätze Abstand. Reicht das nicht, fragt die App, welche Notlösung denkbar wäre. Mit „Grün“ und „Rot“ siehst du nur diese Linien, ein Tipp auf einen Schüler hebt seine hervor. Das X löscht eine Linie. Mit „Im Plan lassen“ bleiben die Linien auch außerhalb sichtbar. Im „Netz“ wählst du oben die Art und ziehst einfach von Name zu Name. Ein angetippter Name rückt in die Mitte: links, mit wem es klappt, rechts, mit wem nicht. Mit „Mehrere antippen“ verknüpfst du mehrere auf einmal, jeder mit jedem. Daraus wird eine Gruppe mit Name und Farbe: im Netz ein Rahmen, im Plan ein Punkt.'),r(ic('tausch',30),'Umsetzen','Jemanden antippen, dann leuchten die Plätze: Grün passt am besten, Gelb geht, Rot passt nicht. Auf jedem Platz steht der Grund, zum Beispiel „weit weg von Ben“. Steht ein Name davor, ist es für den Tauschpartner gut oder schlecht. Nach dem Antippen eines Platzes siehst du die Vorschau mit Linien zu allen, mit denen es klappt oder nicht klappt. Erst „Übernehmen“ ändert etwas. Ist „Direkt schieben“ an, gilt jeder Schritt sofort und ohne Vorschau. Nach dem Antippen legst du auch fest, wo jemand sitzen soll (vorn, Mitte, nah am Pult) und welche Plätze für ihn gesperrt sind. Das kleine Schild am Platz zeigt das an, Rot heißt: gerade nicht erfüllt. „Hervorheben“ gibt einer Gruppe einen dicken farbigen Rahmen. Bleiben Plätze übrig, lassen Vorschläge sie hinten frei. Mit „Mehrere auswählen“ setzt du bestimmte Schüler ganz weit auseinander oder ganz nah beieinander. „Platz festhalten“ sorgt dafür, dass jemand sitzen bleibt, egal was du sonst umstellst. Ein kleines Schloss zeigt das an. Mit „Alle anderen drumherum“ wird die übrige Klasse neu um die Gewählten verteilt. „Blickfeld“ zeigt, welche Plätze du vom Pult gut siehst. „Entwurf“ legt eine neue Sitzordnung an, die erst später gilt. Einen leeren Platz antippen sperrt ihn, dann bleibt er immer frei. Bei jeder Änderung wandern die Namen sichtbar zum neuen Platz. „Umzug“ zeigt das für den Beamer: vom ersten zum letzten Stand, ohne Zwischenschritte, alle zusammen oder Tisch für Tisch. Ein angetippter Name zeigt seinen Weg als Pfeil.'),r(ic('tisch',30),'Tische','Einzel-, Vierer- und Sechsertische antippen oder in den Raum ziehen, verschieben und mit zwei Fingern drehen. Nah aneinander rasten sie ein, Doppeltipp löst die Gruppe. In den Papierkorb ziehen löscht. „Tischform“ macht die Plätze schmäler, breiter, kürzer oder länger. „Optimal verteilen“ rechnet mehrere Aufstellungen zur Tafel oder Digitaltafel aus. An Gruppentischen bleibt die Seite zur Tafel frei, soweit es geht. Drehst du einen Tisch, zeigt eine blaue Vorschau die beste Richtung, „So drehen“ übernimmt sie. „Beschriften“ gibt Tischen einen eigenen Namen und auf Wunsch eine Farbe, „Tisch für …“ sieht einen Tisch für Schüler mit G, L oder einem anderen Kürzel vor. „Laufwege“ zeigt, wo du durchkommst: Grün ist breit genug, Orange eng, Rot zu eng. „Abschließen“ sichert alles gegen Verrutschen.'),r(ic('fehlt',30),'Fehlt','Schüler antippen, die heute nicht da sind. Oben in der Leiste auf „Ohne Hausaufgabe“ umschalten, dann trägt jeder Tipp ein H ein, noch ein Tipp nimmt es zurück. „Lücken füllen“ schlägt vor, wer nur für diese Stunde an einen anderen Gruppentisch rutscht.'),r(ic('wurf',30),'Wer?','lost aus, wer drankommt. Wer in der Epoche selten dran war, wird öfter gezogen. „Gruppen auslosen“ teilt alle, die heute da sind, in Zufallsgruppen ein. Rote Paare kommen dabei möglichst nicht zusammen, angezeigt wird das nicht.'),r(ic('ampel',30),'Ampel','zeigt im Vollbild die Lautstärke in Grün, Gelb und Rot, dazu eine Uhr und deinen Arbeitsauftrag. Oben wählst du das Aussehen: „Klassisch“, „Verkehr“, „Urwald“ oder „Weltraum“. Ist es ruhig, kommt nach und nach etwas dazu, bei Gelb passiert nichts, und wenn es lange zu laut ist, geht langsam wieder etwas verloren. Unter „Grenzen“ stellst du ein, wie laut es sein darf und wie schnell etwas dazukommt. Das Mikrofon misst nur die Lautstärke, aufgenommen wird nichts.')),
+    h('h3',{},'Leiste an der Seite'),h('p',{},'Im Unterricht stehen dort nur Daten, Fehlt, Wer?, Ampel und Zurück. „Planen“ öffnet das Umsetzen und zeigt dazu Beziehung und Tische. „Gruppen“ blendet die farbigen Rahmen deiner Gruppen überall mit einem Tipp aus und wieder ein. „Unterricht“ führt zurück. Was man selten braucht, liegt in den Leisten unten hinter „Mehr“.'),
+    h('div',{class:'gest'},r(ic('auge',30),'Daten','ist beim Öffnen an und blendet Zeichen, Punkte und Verhaltensfarben aus und ein. Aus heißt: nur Namen und Plätze, auch für den Beamer. Zeichnen geht trotzdem. Ein blauer Punkt am Namen heißt: heute noch nicht dran. Die kleine Sprechblase zeigt, wer sich seit mindestens drei Stunden nicht gemeldet hat.'),r(ic('link',30),'Beziehung','zeigt die Linien. Von einem Schüler zum anderen ziehen und auswählen, ob es klappt. Mit „koppeln“ legst du fest, wer nebeneinander sitzen soll: Die Linie ist doppelt, und bei jedem Vorschlag sitzen die beiden zusammen. Trennst du sie beim Umsetzen, warnt dich die App. Paare mit „klappt gut“ bleiben möglichst zusammen. Dunkelrot heißt „geht gar nicht“: nie nebeneinander, nie am selben Gruppentisch. Hellrot heißt „lieber nicht“ und gibt zuerst nach, wenn es nicht aufgeht. Beide bekommen möglichst zwei Plätze Abstand. Reicht das nicht, fragt die App, welche Notlösung denkbar wäre. Mit „Grün“ und „Rot“ siehst du nur diese Linien, ein Tipp auf einen Schüler hebt seine hervor. Das X löscht eine Linie. Mit „Im Plan lassen“ bleiben die Linien auch außerhalb sichtbar. Im „Netz“ wählst du oben die Art und ziehst einfach von Name zu Name. Ein angetippter Name rückt in die Mitte: links, mit wem es klappt, rechts, mit wem nicht. Mit „Mehrere antippen“ verknüpfst du mehrere auf einmal, jeder mit jedem. Mit „Gruppe einkreisen“ malst du einen Kreis um Namen, daraus wird eine Gruppe mit Name und Farbe. Ihr Rahmen ist im Netz, unter „Beziehung“, beim Umsetzen und im Sitzplan zu sehen. Zum Lösen einer Verbindung tippst du einen Namen an und dann das X auf der Linie.'),r(ic('tausch',30),'Umsetzen','Jemanden antippen, dann leuchten die Plätze: Grün passt am besten, Gelb geht, Rot passt nicht. Auf jedem Platz steht der Grund, zum Beispiel „weit weg von Ben“. Steht ein Name davor, ist es für den Tauschpartner gut oder schlecht. Nach dem Antippen eines Platzes siehst du die Vorschau mit Linien zu allen, mit denen es klappt oder nicht klappt. Erst „Übernehmen“ ändert etwas. Ist „Direkt schieben“ an, gilt jeder Schritt sofort und ohne Vorschau. Unter „Soll sitzen“ legst du für den Angetippten fest, wo er sitzen soll: vorn, Mitte, hinten oder nah am Pult, in Räumen mit Gruppentischen an welchem Tisch. Dort sperrst du auch Plätze für ihn. Das kleine Schild am Platz zeigt das an, Rot heißt: gerade nicht erfüllt. Mit „Gruppen markieren“ gibst du mehreren Schülern eine Farbe, auch mehreren Gruppen nacheinander. Das ist nur eine Markierung. Wie es miteinander klappt, trägst du bei den Beziehungen ein. Bleiben Plätze übrig, lassen Vorschläge sie hinten frei. „Plätze vorschlagen“ zeigt bis zu fünf Alternativen, die Pfeile blättern. Blass steht dort, wer vorher auf dem Platz saß. Zieh jemanden auf einen anderen Platz, wenn er woanders sitzen soll. „Rest anpassen“ setzt dann alle anderen passend dazu. Mit „Mehrere auswählen“ setzt du bestimmte Schüler ganz weit auseinander oder ganz nah beieinander. „Platz festhalten“ sorgt dafür, dass jemand sitzen bleibt, egal was du sonst umstellst. Ein kleines Schloss zeigt das an. Mit „Alle anderen drumherum“ wird die übrige Klasse neu um die Gewählten verteilt. „Drehen“ zeigt den Plan von hinten. „Blickfeld“ zeigt, welche Plätze du vom Pult gut siehst. „Entwurf“ legt eine neue Sitzordnung an, die erst später gilt. Einen leeren Platz antippen sperrt ihn, dann bleibt er immer frei. Bei jeder Änderung wandern die Namen sichtbar zum neuen Platz. „Umzug“ zeigt das für den Beamer: vom ersten zum letzten Stand, ohne Zwischenschritte, alle zusammen oder Tisch für Tisch. Ein angetippter Name zeigt seinen Weg als Pfeil.'),r(ic('tisch',30),'Tische','Einzel-, Vierer- und Sechsertische antippen oder in den Raum ziehen, verschieben und mit zwei Fingern drehen. Nah aneinander rasten sie ein, Doppeltipp löst die Gruppe. In den Papierkorb ziehen löscht. „Tischform“ macht die Plätze schmäler, breiter, kürzer oder länger. „Optimal verteilen“ rechnet mehrere Aufstellungen zur Tafel oder Digitaltafel aus. An Gruppentischen bleibt die Seite zur Tafel frei, soweit es geht. Drehst du einen Tisch, zeigt eine blaue Vorschau die beste Richtung, „So drehen“ übernimmt sie. „Beschriften“ gibt Tischen einen eigenen Namen und auf Wunsch eine Farbe, „Tisch für …“ sieht einen Tisch für Schüler mit G, L oder einem anderen Kürzel vor. „Laufwege“ zeigt, wo du durchkommst: Grün ist breit genug, Orange eng, Rot zu eng. „Abschließen“ sichert alles gegen Verrutschen.'),r(ic('fehlt',30),'Fehlt','Schüler antippen, die heute nicht da sind. Oben in der Leiste auf „Ohne Hausaufgabe“ umschalten, dann trägt jeder Tipp ein H ein, noch ein Tipp nimmt es zurück. „Lücken füllen“ schlägt vor, wer nur für diese Stunde an einen anderen Gruppentisch rutscht.'),r(ic('wurf',30),'Wer?','lost aus, wer drankommt. Wer in der Epoche selten dran war, wird öfter gezogen. „Gruppen auslosen“ teilt alle, die heute da sind, in Zufallsgruppen ein. Rote Paare kommen dabei möglichst nicht zusammen, angezeigt wird das nicht.'),r(ic('ampel',30),'Ampel','zeigt im Vollbild die Lautstärke in Grün, Gelb und Rot, dazu eine Uhr und deinen Arbeitsauftrag. Oben wählst du das Aussehen: „Klassisch“, „Verkehr“, „Urwald“ oder „Weltraum“. Ist es ruhig, kommt nach und nach etwas dazu, bei Gelb passiert nichts, und wenn es lange zu laut ist, geht langsam wieder etwas verloren. Unter „Grenzen“ stellst du ein, wie laut es sein darf und wie schnell etwas dazukommt. Das Mikrofon misst nur die Lautstärke, aufgenommen wird nichts.')),
     h('h3',{},'Förderbedarf'),h('p',{},'Auf der Schülerkarte oder unter Menü, „Schüler“, „Förderbedarf“ trägst du Kürzel wie L oder G ein. Dort steht auch, wie viele Kopien du von welcher Fassung brauchst. Auf dem Sitzplan stehen die Kürzel nur, wenn „Daten“ an ist.'),
-    h('h3',{},'Klassentier'),h('p',{},'Im Menü einschalten, dann sitzt ein Orang-Utan neben dem Pult. Zieh ihn auf einen Platz, dort bleibt er, bis du ihn weitergibst. Antippen zeigt, wer ihn schon hatte und wer ihn nach der letzten Stunde verdient hätte.'),
+    h('h3',{},'Klassentier'),h('p',{},'Unter Menü, „Einstellungen“ einschalten, dann sitzt ein Orang-Utan neben dem Pult. Zieh ihn auf einen Platz, dort bleibt er, bis du ihn weitergibst. Antippen zeigt, wer ihn schon hatte und wer ihn nach der letzten Stunde verdient hätte.'),
     h('h3',{},'Sonderplatz'),h('p',{},'Ein Einzeltisch, an den du jemanden für den Rest der Stunde setzt. Der feste Platz bleibt erhalten, in der nächsten Stunde gilt wieder der normale Plan.'),
     h('h3',{},'Lupe oben'),h('p',{},'Namen eintippen, dann leuchtet der Platz auf. Findet die App den Namen in einer anderen Klasse, zeigt sie das unter dem Suchfeld.'),
-    h('h3',{},'Junge/Mädchen abwechselnd'),h('p',{},'Ist der Schalter an, setzt die App bei Vorschlägen streng abwechselnd. Nur rote und gekoppelte Paare gehen vor. Geht es nicht auf, zeigt eine rote Klammer, wo zwei nebeneinander sitzen.'),
+    h('h3',{},'Junge/Mädchen abwechselnd'),h('p',{},'Der Schalter liegt beim Umsetzen unter „Mehr“ und ist beim Öffnen der App immer aus. Ist er an, setzt die App bei Vorschlägen streng abwechselnd. Verbindungen zählen dann nicht. Nur Spannungen zwischen einem Jungen und einem Mädchen (rote Linien) gehen vor. Geht es nicht auf, zeigt eine rote Klammer, wo zwei nebeneinander sitzen.'),
     h('h3',{},'Laufwege'),h('p',{},'Die Prüfung hilft beim Stellen der Tische. Sie ersetzt nicht die Vorgaben deiner Schule zu Fluchtwegen und Brandschutz.'),
     h('h3',{},'Notenvorschlag'),h('p',{},'Punkte = Plus minus Minus minus fehlende Hausaufgaben. Wer in der Klasse die meisten Punkte hat, bekommt die 1. Die 6 liegt bei 0 Punkten oder beim tiefsten Stand, falls jemand im Minus ist. Dazwischen wird gleichmäßig verteilt. Es bleibt ein Vorschlag.'),
     h('h3',{},'Daten sicher halten'),h('p',{},'Alles liegt nur auf diesem Gerät und wird sofort gespeichert. Wird die App vom Home-Bildschirm gelöscht, sind die Daten weg. Deshalb einmal pro Woche unter Menü, Sicherung eine Kopie nach OneDrive legen.')],{w:720});
@@ -3357,7 +3453,7 @@ function mSchueler(sid){
     if(!S.data)return h('div',{class:'big'},fotos[sid]?h('img',{class:'foto',src:fotos[sid],alt:''}):null,h('div',{class:'row',style:'justify-content:center'},h('button',{class:'btn strong',on:{click:()=>{S.data=true;neu();}}},ic('auge',20),'Daten anzeigen'),wo));
     const q=(t,k,a)=>h('button',{class:'btn','aria-label':NAMEN[k],on:{click:()=>{addEv(sid,k);neu();}}},a||t);
     const ls=lessonsOf(c.id,ep).slice(-24),z=(k,t)=>h('span',{class:'z '+k},t),T={'+':['p','+'],'-':['m','−'],o:['o','○'],H:['h','H']};
-    const notiz=h('textarea',{lang:'de',placeholder:'Neue Beobachtung, z. B. für das Elterngespräch','aria-label':'Neue Notiz'}),nk=ep.id+'|'+sid;
+    const notiz=h('textarea',{lang:'de',placeholder:'Neue Beobachtung, z. B. für das Elterngespräch. Diktieren geht mit dem Mikrofon auf der Tastatur.','aria-label':'Neue Notiz'}),nk=ep.id+'|'+sid;
     return[h('div',{class:'karte'},
       h('div',{style:'display:flex;flex-direction:column;gap:12px;align-items:center'},fotoFeld(s),h('div',{class:'leise'},c.name+(weg?', fehlt heute':'')),(q=>q>=STILL?h('div',{class:'stilltext'},ic('still',20),'Seit '+q+' Stunden nicht gemeldet'):null)(still(c)[sid])),
       h('div',{},
@@ -3365,7 +3461,7 @@ function mSchueler(sid){
           h('div',{},h('input',{type:'text',value:db.finals[nk]||'','aria-label':'Meine Note',placeholder:'–',style:'width:76px;font-size:26px;text-align:center;padding:2px;min-height:41px;font-family:var(--fh)',on:{change:e=>{db.finals[nk]=e.target.value.trim();save();}}}),'Meine Note')),
         h('div',{class:'zahl',style:'margin-top:14px'},[[x.p,'Plus'],[x.m,'Minus'],[x.o,'Kreis'],[x.h,'ohne HA'],[x.u,'Daumen hoch'],[x.d,'Daumen runter'],[x.fehl,'gefehlt']].map(([a,b])=>h('div',{},h('b',{style:'font-size:24px'},a),b))),
         h('h3',{},'Heute eintragen'),h('div',{class:'quick'},q('+','+'),q('−','-'),q('○','o'),q('H','H'),q('','u',ic('hoch',24)),q('','d',ic('runter',24)),h('button',{class:'btn',style:'font-size:calc(16px*var(--fs))','aria-pressed':String(!!weg),on:{click:()=>{toggleAbs(sid);neu();}}},weg?'Fehlt heute':'Fehlt'),c.id===db.set.cid&&plan(c.id)?h('button',{class:'btn',style:'font-size:calc(16px*var(--fs))','aria-pressed':String(amSonder(sid,l)!==undefined),on:{click:()=>{sonderplatz(sid);neu();}}},'Sonderplatz'):null))),
-      h('h3',{},'Braucht einen Platz'),bedKnoepfe(s),c.id===db.set.cid&&plan()?(n=>h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn small','aria-pressed':n?'true':null,on:{click:()=>{alleZu();zielSperren(sid);}}},ic('schloss',18),'Plätze sperren'),h('span',{class:'leise'},n?mehr(n,'Platz ist','Plätze sind')+' in „'+room().name+'“ für '+kurz(s,c)+' gesperrt.':'Hier legst du fest, wo '+kurz(s,c)+' nicht sitzen soll.')))(tabuVon(plan(),sid).length):null,
+      h('h3',{},'Soll sitzen'),bedKnoepfe(s),c.id===db.set.cid&&plan()&&tischWahl(plan()).length?h('div',{class:'row',style:'gap:8px;margin-top:10px'},h('span',{class:'leise'},'In „'+room().name+'“ an:'),tischKnoepfe(sid,neu,' small')):null,c.id===db.set.cid&&plan()?(n=>h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn small','aria-pressed':n?'true':null,on:{click:()=>{alleZu();zielSperren(sid);}}},ic('schloss',18),'Plätze sperren'),h('span',{class:'leise'},n?mehr(n,'Platz ist','Plätze sind')+' in „'+room().name+'“ für '+kurz(s,c)+' gesperrt.':'Hier legst du fest, wo '+kurz(s,c)+' nicht sitzen soll.')))(tabuVon(plan(),sid).length):null,
       h('h3',{},'Förderbedarf'),fbKnoepfe(s),h('p',{class:'leise',style:'margin:6px 0 0'},(s.fb&&s.fb.length?fbText(s)+'. ':'')+'Die Kopierliste für die Klasse steht unter Menü, „Schüler“, „Förderbedarf“.'),
       (c.wechsel||[]).some(e=>e.zuege.some(z=>z.s===sid))?[h('h3',{},'Umgesetzt'),[...c.wechsel].reverse().filter(e=>e.zuege.some(z=>z.s===sid)).slice(0,8).map(e=>wechselZeile(e,c,sid))]:null,
       h('h3',{},'Verlauf: '+ep.name),kurve(c,s,ep),
@@ -3373,7 +3469,7 @@ function mSchueler(sid){
       (l=>l.length?[h('h3',{},'Nachbarn bisher'),h('div',{class:'nbl'},l.slice(0,12).map(q=>{const f=q.n>=3&&q.u-q.d>=2?'gut':q.n>=3&&q.d-q.u>=2?'schlecht':'';return h('div',{class:'nbz '+f},h('b',{},kurz(stu(q.s,c),c)),h('span',{},mehr(q.n,'Stunde','Stunden')),q.u?h('span',{class:'dafuer'},ic('hoch',18),q.u):'',q.d?h('span',{class:'dagegen'},ic('runter',18),q.d):'',f?h('span',{},f==='gut'?'lief gut':'lief schlecht'):'');})),h('p',{class:'leise'},'Gezählt werden die Daumen, die '+kurz(s,c)+' in diesen Stunden bekommen hat.')]:null)(nbListe(c,sid)),
       h('h3',{},'Notizen'),
       db.notes.filter(k=>k.s===sid).sort((a,b)=>b.t-a.t).map(k=>h('div',{class:'li'},h('div',{class:'g'},k.txt,h('small',{},dLang(isoOf(new Date(k.t))))),h('button',{class:'x','aria-label':'Notiz löschen',on:{click:async()=>{if(await frage('Notiz löschen?',k.txt,'Löschen','Abbrechen',true)){db.notes=db.notes.filter(y=>y.id!==k.id);save();neu();}}}},ic('muell',20)))),
-      h('div',{style:'display:flex;gap:10px;align-items:flex-end;margin-top:10px'},notiz,h('button',{class:'btn strong',on:{click:()=>{const t=notiz.value.trim();if(!t)return notiz.focus();db.notes.push({id:uid(),s:sid,t:+now(),txt:t});save();neu();}}},'Notieren'),h('button',{class:'btn',on:{click:()=>{notiz.focus();toast('Jetzt auf der Tastatur auf das Mikrofon tippen');}}},ic('mikro',20),'Diktieren')),
+      h('div',{style:'display:flex;gap:10px;align-items:flex-end;margin-top:10px'},notiz,h('button',{class:'btn strong',on:{click:()=>{const t=notiz.value.trim();if(!t)return notiz.focus();db.notes.push({id:uid(),s:sid,t:+now(),txt:t});save();neu();}}},'Notieren')),
       h('div',{class:'row',style:'margin-top:22px'},wo,h('button',{class:'btn',on:{click:()=>pdfBericht(sid)}},ic('teilen',20),'Bericht als PDF'),h('button',{class:'btn',on:{click:()=>mName(sid)}},ic('stift',20),'Name ändern'),h('button',{class:'btn',on:{click:()=>{alleZu();if(c.id!==db.set.cid)waehle(c.id,null,true);mNetz(sid);}}},ic('netz',20),'Im Netz zeigen'),deskOf(sid)?h('button',{class:'btn','aria-pressed':String(isFix(sid)),on:{click:()=>{schalteFix([sid]);neu();}}},ic('schloss',20),isFix(sid)?'Platz lösen':'Platz festhalten'):null)];
   },{w:880});
 }
@@ -3448,7 +3544,7 @@ function alleTeil(c,cid){return[
       S.undo=[];MODS.length=0;malFenster();{const k=db.classes.find(x=>!x.alt)||db.classes[0];if(k)waehle(k.id);else{db.set.cid=null;setMode('');}}save();}}},ic('muell',20),'Klasse löschen'))];
 }
 function loescheSchueler(c,sid){
-  for(const T of[db.plans,db.entwurf||{}])for(const k in T)if(T[k]&&T[k].tabu)delete T[k].tabu[sid];
+  for(const T of[db.plans,db.entwurf||{}])for(const k in T)if(T[k]){if(T[k].tabu)delete T[k].tabu[sid];if(T[k].an)delete T[k].an[sid];}
   c.students=c.students.filter(s=>s.id!==sid);c.rels=c.rels.filter(r=>r.a!==sid&&r.b!==sid);if(c.tier){if(c.tier.wer===sid)c.tier.wer=null;c.tier.hist=(c.tier.hist||[]).filter(x=>x.s!==sid);}c.gruppen=(c.gruppen||[]).map(g=>({...g,m:g.m.filter(x=>x!==sid),ohne:(g.ohne||[]).filter(k=>!k.split('|').includes(sid))}));c.wuensche=(c.wuensche||[]).filter(r=>r.a!==sid&&r.b!==sid);c.wechsel=(c.wechsel||[]).map(e=>({...e,haupt:e.haupt.filter(x=>x!==sid),zuege:e.zuege.filter(z=>z.s!==sid).map(z=>({s:z.s,vor:z.vor.filter(x=>x!==sid),nach:z.nach.filter(x=>x!==sid)})),weg:e.haupt.length===1&&e.haupt[0]===sid})).filter(e=>e.zuege.length&&!e.weg);db.notes=db.notes.filter(n=>n.s!==sid);
   for(const l of db.lessons)if(l.cid===c.id){l.ev=l.ev.filter(e=>e.s!==sid);l.abs=l.abs.filter(a=>a!==sid);if(l.sonder)for(const d in l.sonder)if(l.sonder[d]===sid)delete l.sonder[d];}
   c.nb=(c.nb||[]).map(x=>{const o={...x.o};delete o[sid];return{...x,o,p:x.p.filter(q=>!q.split('|').includes(sid))};});for(const l of db.lessons)if(l.heute)for(const d in l.heute)if(l.heute[d]===sid)delete l.heute[d];for(const k in db.entwurf)if(k.startsWith(c.id+'|')){const e=db.entwurf[k];for(const d in e.seats)if(e.seats[d]===sid)delete e.seats[d];e.fix=(e.fix||[]).filter(s=>s!==sid);}
@@ -3822,7 +3918,7 @@ function beispiel(){
 /* ===== Start ===== */
 /* Daten aus Version 1 übernehmen */
 function pflege(){
-  delete db.set.style;for(const r of db.rooms)waende(r);for(const c of db.classes){c.wuensche=c.wuensche||[];c.wechsel=c.wechsel||[];c.gruppen=c.gruppen||[];gruppenSync(c);erkenneG(c);}
+  delete db.set.style;for(const r of db.rooms)waende(r);for(const c of db.classes){c.wuensche=c.wuensche||[];c.wechsel=c.wechsel||[];c.gruppen=c.gruppen||[];for(const g of c.gruppen)delete g.stark;if(c.jm)c.jm=false;gruppenSync(c);erkenneG(c);}
 }
 function los(){entwurfPruefen();zoomWeg();render();renderBann();automatisch();}
 async function start(){
