@@ -23,11 +23,11 @@ const toWorld=(cx,cy)=>{const b=$('#stage').getBoundingClientRect();let x=(cx-b.
 const toStage=p=>{let v=vp(p);if(V.d)v=pro(v.x,v.y,V.d.h);return{x:v.x*V.k+V.ox,y:v.y*V.k+V.oy};};
 /* ===== Der Raum: Boden, Wände und Blick ===== */
 /* Von oben mit Wänden, schräg vom Pult aus oder flach ohne Wände. Beim Tischestellen ist der Plan flach, damit jeder Griff genau sitzt; Wände und Möbel stellt man direkt im Raum. */
-const BLICKE={oben:0,schraeg:42},TISCHH=44,PULTH=58,WANDH=190,augeFuer=w=>2300-11*w;
+const BLICKE={oben:0,schraeg:42},TISCHH=44,PULTH=58,WANDH=190,augeFuer=w=>2300+w*14;
 const BOEDEN=[['holz','Holzboden'],['dielen','Dielen'],['stein','Steinboden'],['fliesen','Fliesen'],['tafel','Tafelgrün'],['comic','Großes Karo'],['karo','Kleines Karo'],['ruhig','Ohne Muster'],['labor','Laborboden']],BODM={labor:[240,240],holz:[620,336],dielen:[560,384],stein:[300,300],fliesen:[224,224],tafel:[900,700]};
 /* Der Boden gehört zum Raum. Ohne eigene Wahl gilt, was früher für alle eingestellt war, sonst Holz oder Laborboden. */
 const bodenArt=()=>(room()||{}).boden||(istLabor()?db.set.bodenL||(GLAS()||db.set.raum3&&db.set.raum3!=='flach'?'labor':db.set.raster===false?'ruhig':'karo'):db.set.boden||(GLAS()?'holz':db.set.raster===false?'ruhig':'karo')),raumArt=()=>db.set.raum3||(GLAS()?'oben':'flach');
-const raumTab=()=>S.mode==='tische'&&!!S.rtab&&S.rtab!=='tische'&&!S.aus&&!(room()||{}).zu;
+const raumTab=()=>S.mode==='tische'&&!!S.rtab&&S.rtab!=='tische'&&!S.aus&&(S.rtab==='raum'||!(room()||{}).zu);
 const blick3=()=>{const p=plan(),w=BLICKE[raumArt()];if(!room()||!p||S.aus)return null;if(S.mode==='tische')return raumTab()?w||0:null;return w===undefined||!p.desks.length?null:w;};
 /* Punkt im Raum auf den Bildschirm und zurück; V.d ist nur gesetzt, solange der Raum räumlich gezeigt oder gedreht wird */
 function pro(x,y,z){const d=V.d,a=x-d.cx,b=y-d.cy,X=a*d.dc-b*d.ds,Y=a*d.ds+b*d.dc,f=d.A/(d.A-Y*d.s-z*d.c);return{x:X*f,y:(Y*d.c-z*d.s)*f,f};}
@@ -36,7 +36,7 @@ function proZu(sx,sy,z){const d=V.d,A=d.A,Y=(sy*(A-z*d.c)+A*z*d.s)/(A*d.c+sy*d.s
 let WQ=1;
 const scharf3=()=>V.d&&!V.d.flach&&V.k>1.15?2:1;
 function weltLage(q){
-  WQ=q||1;const s=$('#world').style,r=$('#sicht').style,k=V.k/WQ,d=V.d;s.zoom=WQ===1?'':WQ;s.setProperty('--vw',(d?d.dw:0)+'deg');
+  WQ=q||1;const s=$('#world').style,r=$('#sicht').style,k=V.k/WQ,d=V.d;s.zoom=WQ===1?'':WQ;s.setProperty('--vw',(d?d.dw:0)+'deg');s.setProperty('--vk',(d&&!d.flach?d.w:0)+'deg');
   if(d&&!d.flach){r.perspective=d.A*V.k+'px';r.perspectiveOrigin=`${V.ox}px ${V.oy}px`;s.transform=`translate(${V.ox/WQ}px,${V.oy/WQ}px) scale3d(${k},${k},${k}) rotateX(${d.w}deg) rotateZ(${d.dw}deg) translate(${-d.cx}px,${-d.cy}px)`;}
   else{r.perspective=r.perspectiveOrigin='';s.transform=`translate(${V.ox/WQ}px,${V.oy/WQ}px) scale(${k})`+(d?` rotate(${d.dw}deg) translate(${-d.cx}px,${-d.cy}px)`:'');}
 }
@@ -55,6 +55,8 @@ const LABORG={
   brenner:()=>`<path d="M22 2c7 8 6 15 0 18-6-3-7-10 0-18z" fill="#6cb6ff" stroke="#2f7fd6"/><path d="M18 20h8v20h-8z" fill="#c9d3dc"/><path d="M15 28h14v5H15z" fill="#93a4b2"/><path d="M8 48c0-5 5-8 14-8s14 3 14 8z" fill="#5f7384"/>`,
   mikro:()=>`<path d="M8 48h28v-5H8z" fill="#5f7384"/><path d="M26 14c10 4 12 20 2 29h-8c10-4 12-15 4-21z" fill="#dfe7ee"/><path d="M14 4l8-3 8 21-8 3z" fill="#fff"/><path d="M9 31h16v4H9z" fill="#93a4b2"/>`};
 const laborBild=(k,c)=>svg(`<svg aria-hidden="true" viewBox="0 0 44 50" fill="none" stroke="#2d4a60" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round">${LABORG[k](c)}</svg>`);
+/* Wasserhahn, steht hinter dem Becken */
+const hahnBild=()=>svg('<svg aria-hidden="true" viewBox="0 0 28 40" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M14 38V15c0-13 -11-12-10-1v3" stroke="#5d7380" stroke-width="6"/><path d="M14 37V15c0-12 -10-11-10-1v2" stroke="#c8d6dd" stroke-width="2.400"/><path d="M9 38h10M17 24h7" stroke="#5d7380" stroke-width="5"/></svg>');
 /* Glasschrank von vorn: drei Böden mit Flaschen und Gläsern, unten zwei Türen */
 const schrankBild=()=>{const F=['#ff9d8c','#8cc4ff','#ffd84d','#93d8a4','#c9a8f0','#ffc07a'];let o='',n=0;for(const y of[36,64,92])for(let i=0;i<8;i++){const x=16+i*22.500+(i>3?4:0),c=F[(n*n+3*i+y)%6],a=(n++*5+i)%3;o+=a===0?`<path d="M${x} ${y-19}h7v6l5 10a2 2 0 0 1-2 3H${x-3}a2 2 0 0 1-2-3l5-10z" fill="${c}"/>`:a===1?`<path d="M${x-2} ${y-14}h11v14H${x-2}z" fill="${c}"/><path d="M${x} ${y-18}h7v4H${x}z" fill="#5f7384"/>`:`<path d="M${x-3} ${y-11}h13v11H${x-3}z" fill="${c}"/>`;}
   return svg(`<svg aria-hidden="true" viewBox="0 0 200 150" preserveAspectRatio="none"><path class="lk" d="M0 0h200v150H0z"/><path class="lg" d="M7 8h90v88H7zM103 8h90v88h-90z"/>${o}<path class="lb" d="M7 36h90v3H7zM103 36h90v3h-90zM7 64h90v3H7zM103 64h90v3h-90zM7 92h90v4H7zM103 92h90v4h-90z"/><path d="M20 12L50 12 16 80 12 80 12 30zM116 12l30 0-34 68-4 0 0-50z" fill="#fff" opacity=".28"/><path class="lt" d="M7 102h90v42H7zM103 102h90v42h-90z"/><path d="M84 118v10M116 118v10" stroke="#5f7384" stroke-width="4" stroke-linecap="round"/></svg>`);};
@@ -79,7 +81,7 @@ const DBILD={
   buecher:()=>`<path d="M0 0h180v112H0z" fill="#c99a66"/><path d="M8 8h164v28H8zM8 42h164v28H8zM8 76h164v28H8z" fill="#8a6238"/>${buchReihe(10,170,36,25,1)}${buchReihe(10,118,70,25,4)}<path d="M126 70V52h38v18z" fill="#dfe8f2"/>${buchReihe(10,170,104,25,7)}`,
   schrank:()=>`<path d="M0 0h150v146H0z" fill="#d9b483"/><path d="M6 6h66v134H6zM78 6h66v134H78z" fill="#e6c79c" stroke="#b98a55" stroke-width="3"/><path d="M64 66v16M86 66v16" stroke="#7a5a35" stroke-width="5" stroke-linecap="round"/>`,
   wasch:()=>`<path d="M0 0h92v58H0z" fill="#eef4f6"/><path d="M6 10h38v42H6zM48 10h38v42H48z" fill="#fff" stroke="#b9cbd2" stroke-width="2"/><path d="M38 26v10M54 26v10" stroke="#7d8f9a" stroke-width="4" stroke-linecap="round"/>`,
-  bank:()=>{let o='<path d="M0 0h600v64H0z" fill="#8fb0b9"/><path d="M0 0h600v7H0z" fill="var(--lab,#2a9aa3)"/><path d="M0 57h600v7H0z" fill="#5b7078"/>';for(let i=0;i<8;i++)o+=`<path d="M${6+i*74} 12h68v40h-68z" fill="var(--bt)" stroke="var(--kors)" stroke-width="2.500"/><path d="M${30+i*74} 20h20" stroke="#7d8f9a" stroke-width="4" stroke-linecap="round"/>`;return o;},
+  bank:()=>{let o='<path d="M0 0h600v64H0z" fill="var(--bt)"/><path d="M0 9h600v7H0z" fill="var(--kors)" opacity=".7"/>';for(let i=1;i<8;i++)o+=`<path d="M${i*75} 9V56" stroke="var(--kors)" stroke-width="${i%2?1.6:3}"/>`;for(let i=0;i<8;i++)o+=`<path d="M${22+i*75} 24h31" stroke="#7d8f9a" stroke-width="4" stroke-linecap="round"/>`;return o+'<path d="M0 0h600v9H0z" fill="var(--lab,#2a9aa3)"/><path d="M0 55h600v9H0z" fill="#5b7078"/>';},
   sofa:()=>`<path d="M0 0h176v30H0z" fill="#5f8fd0"/><path d="M8 4h76v22H8zM92 4h76v22H92z" fill="#79a6e2"/>`};
 const PFLANZE='<path d="M20 62h30l-5 28H25z" fill="#d8744a"/><path d="M17 58h36v9H17z" fill="#e8895d"/><g fill="#4f9b63"><path d="M35 60C10 54 4 36 8 26c14 2 25 14 27 34z"/><path d="M35 60c25-6 31-24 27-34-14 2-25 14-27 34z"/></g><g fill="#69b67c"><path d="M35 60C20 44 20 20 30 6c10 10 14 34 5 54z"/><path d="M35 60c-8-14-20-22-29-20 4 14 14 22 29 20zM35 60c8-14 20-22 29-20-4 14-14 22-29 20z"/></g>',
   PFLOBEN='<circle cx="35" cy="35" r="15" fill="#b85f3a"/><g fill="#4f9b63">'+[0,60,120,180,240,300].map(w=>`<path d="M35 35c-9-8-9-24 0-33 9 9 9 25 0 33z" transform="rotate(${w} 35 35)"/>`).join('')+'</g><g fill="#7cc48d">'+[30,90,150,210,270,330].map(w=>`<path d="M35 35c-6-6-6-17 0-23 6 6 6 17 0 23z" transform="rotate(${w} 35 35)"/>`).join('')+'</g>',
@@ -111,7 +113,7 @@ function lookSetz(r,lab){r.labor=lab;grundAus(r);}
 function grundAus(r,alles){const eigen=alles?[]:(r.deko||[]).filter(x=>!x.a);r.wand=waende(r).filter(t=>!t.a);delete r.deko;if(!r.digi&&!r.wand.some(t=>t.t==='tafel'))r.wand.push({id:uid(),t:'tafel',s:2,f:.5});if(eigen.length){festmachen(r);r.deko.push(...eigen);}}
 /* Lage von allem im Raum. Q ist das Rechteck der Wände im Raum, K dasselbe so, wie es auf dem Bildschirm liegt. Im Unterricht rücken die Wände eng um die Tische, Möbel an der Wand rücken mit. */
 function raumLage(p,r){
-  const W=wand(r),ganz=S.mode==='tische',m=W.s?W.s/149:1,E=einr(r),dreh=gedreht()?2:0,box=[];let Q={x0:W.x0,y0:W.y0,x1:W.x1,y1:W.y1};
+  const W=wand(r),ganz=S.mode==='tische'&&S.rtab!=='raum',m=W.s?W.s/149:1,E=einr(r),dreh=gedreht()?2:0,box=[];let Q={x0:W.x0,y0:W.y0,x1:W.x1,y1:W.y1};
   for(const d of p.desks){const{dw,dh}=dm(d,p),[a,b]=rotp(0,-((quer(d)?dw:dh)/2+34),(d.r||0)+(d.q||0)),P=[...ecken(d,p),{x:d.x+a,y:d.y+b}];box.push({x0:Math.min(...P.map(q=>q.x))-6,x1:Math.max(...P.map(q=>q.x))+6,y0:Math.min(...P.map(q=>q.y))-6,y1:Math.max(...P.map(q=>q.y))+6});}
   const u=pultVon(r),ub=huelle([u],{dw:u.w,dh:u.h});box.push(ub);
   const M=E.d.filter(d=>DEKO[d.t]&&!DEKO[d.t].w).map(d=>{const g=DEKO[d.t],b=g.b*m,t=g.t*m,k=Math.abs(norm(d.r||0)),q=Math.abs(k-90)<30,ex=(q?t:b)/2,ey=(q?b:t)/2;return{d,g,b,t,h:g.h*(m<1?.6+.4*m:1),ex,ey,hx:g.h?d.x-ex-W.x0<24?-1:W.x1-d.x-ex<24?1:0:0,hy:g.h?d.y-ey-W.y0<24?-1:W.y1-d.y-ey<24?1:0:0};});
@@ -181,7 +183,7 @@ function malRaum(p,r){
     platte=(k,x,y,r0,b,t,z,...i)=>teile.push(flaeche(k,x,y,b,t,`translateZ(${z}px) rotate(${r0}deg) translate(${-b/2}px,${-t/2}px)`,...i)),
     kiste=(k,v,b,t,hoch,vorn,lehn,...oben)=>{schatten(v.x,v.y,b,t,v.r);seiten(k,v.x,v.y,v.r,b,t,hoch,null,vorn,lehn);platte(k+'d',v.x,v.y,v.r,b,t,hoch,...oben);},
     /* Aufrecht stehende Gegenstände: in der Schrägsicht stehen sie mit Schatten auf ihrer Fläche, von oben liegen sie flach */
-    steht=(bild,x,y,z,b,hh)=>{if(w3)teile.push(flaeche('fleck3',x-b*.42,y-b*.17,b*.84,b*.34,`translateZ(${z+.7}px) ${zurueck}`));teile.push(flaeche('geraet3',x-b/2,y-hh+(w3?0:hh/2),b,hh,`translateZ(${z+(w3?.5:1.5)}px) ${zurueck} rotateX(${w3?-74:0}deg)`,bild));};
+    steht=(bild,x,y,z,b,hh,gerade)=>{if(w3)teile.push(flaeche('fleck3',x-b*.42,y-b*.17,b*.84,b*.34,`translateZ(${z+.7}px) ${zurueck}`));teile.push(flaeche('geraet3',x-b/2,y-hh+(w3?0:hh/2),b,hh,`translateZ(${z+(w3?.5:1.5)}px) ${zurueck} rotateX(${w3?gerade?'calc(var(--vk,42deg)*-1)':'-74deg':'0deg'})`,bild));};
   for(const q of alle){
     const{d,v,dw,dh}=q,e=w.querySelector(`.desk[data-id="${d.id}"]`),leer=!e||!e.querySelector('.tag'),weg3=!leer&&e.classList.contains('weg'),k=d.sonder?' so':leer||weg3?' le':e.classList.contains('gm')?' gm':e.classList.contains('gw')?' gw':'';
     schatten(v.x,v.y,dw-6,dh-6,v.r,leer?' le':'');seiten((lab?'korpus3':'bein3')+(leer?' le':''),v.x,v.y,v.r,dw-8,dh-8,TISCHH,q);
@@ -212,9 +214,10 @@ function malRaum(p,r){
     else if(k==='pflanze'){if(zu_)continue;schatten(v.x,v.y,34,34,0,' rund');if(w3)steht(dingBild(k),v.x,v.y+8,0,66,hh);else teile.push(flaeche('geraet3',v.x-33,v.y-33,66,66,'translateZ(60px)',sv(70,70,PFLOBEN)));}
     else if(k==='globus'){schatten(v.x,v.y,30,30,0,' rund');steht(dingBild(k),v.x,v.y+(w3?6:0),w3?0:50,46,hh);}
     else if(k==='sofa'){const[a,c]=rotp(0,-t/2+9,v.r);kiste('sofa3',v,b,t,27,oben);seiten('sofa3',v.x+a,v.y+c,v.r,b,18,hh);platte('sofa3d',v.x+a,v.y+c,v.r,b,18,hh);}
-    else if(k==='bank'){kiste('bank3',v,b,t,hh,oben,0,...[.24,.7].map(f=>h('i',{class:'becken3',style:`left:${f*100}%`},h('b',{}))));
-      [['kolben','#5fb0ff',.07],['gestell','',.15],['brenner','',.4],['becher','#ffb45e',.49],['mikro','',.57],['kolben','#7ed08f',.84],['becher','#c9a8f0',.93]].forEach(([n,c,f])=>{const[x,y]=rotp((f-.5)*b,2,v.r);steht(laborBild(n,c),v.x+x,v.y+y+(w3?10:0),hh,40,45);});}
-    else if(k==='wasch')kiste('schrank3',v,b,t,hh,oben,0,h('i',{class:'becken3',style:'left:50%'},h('b',{})));
+    else if(k==='bank'){const q=Math.abs(Math.sin(v.r*Math.PI/180))>.7;kiste('bank3',v,b,t,hh,oben,0,...[.27,.735].map(f=>h('i',{class:'becken3',style:`left:${f*100}%`})));
+      const auf=(bild,f,y,br,ho)=>{const[x,g]=rotp((f-.5)*b,y,v.r);steht(bild,v.x+x,v.y+g+(w3&&q?6:0),hh,br,ho,q);};for(const f of[.27,.735])auf(hahnBild(),f,-t/2+9,24,34);
+      [['kolben','#5fb0ff',.055],['gestell','',.155],['brenner','',.4],['becher','#ffb45e',.5],['mikro','',.605],['kolben','#7ed08f',.865],['becher','#c9a8f0',.955]].forEach(([n,c,f])=>auf(laborBild(n,c),f,-2,34,39));}
+    else if(k==='wasch'){kiste('schrank3',v,b,t,hh,oben,0,h('i',{class:'becken3',style:'left:50%'}));const[x,g]=rotp(0,-t/2+8,v.r);steht(hahnBild(),v.x+x,v.y+g+(w3?4:0),hh,24,34,Math.abs(Math.sin(v.r*Math.PI/180))>.7);}
     else kiste(k==='glas'?'schrank3':'holz3',v,b,t,hh,zu_?null:oben);
     ding('d:'+d.id,kasten4(v,Math.max(b,36),Math.max(t,36),hh));}
   w.prepend(...teile);
@@ -295,8 +298,7 @@ function raumArtBild(k){
   const TS=[[33,31,12,6],[45,31,12,6],[64,31,12,6],[76,31,12,6],[27,43,14,8],[41,43,14,8],[65,43,14,8],[79,43,14,8]].map(([x,y,b,t])=>`<rect x="${x}" y="${y}" width="${b}" height="${t}" rx="2.500" fill="#fff" stroke="#9aa9bd" stroke-width=".8"/>`).join('');
   const art=(a,b,c)=>`<path d="M26 8h68v18H26z" fill="${a}"/><path d="M26 8L6 34v40L26 26zM94 8l20 26v40L94 26z" fill="${b}"/><path d="M26 26h68l20 48H6z" fill="${c}"/>`,A={klasse:art('#efe9dd','#e2dac9','#ecd9b9')+'<path d="M46 11h26v9H46z" fill="#e0c294" stroke="#b98a55"/>'+TS+'<path d="M42 60h36l2 8H40z" fill="#26355f"/>',labor:art('#eef6f7','#d9e9eb','#e1edf0')+'<path d="M29 6h18v22H29zM73 6h18v22H73z" fill="#fff" stroke="#6d8b95"/><path d="M32 12h12M32 18h12M76 12h12M76 18h12" stroke="#8cc4ff" stroke-width="3"/><path d="M96 30l8 0 9 40-10 0z" fill="#fff" stroke="#6d8b95"/>'+TS+'<path d="M42 60h36l2 8H40z" fill="#17616b"/>'};return A[k];
 }
-/* Raum ändern: einen anderen Raum für dieses Fach nehmen. „Statt“ zieht den Stundenplan mit, „zusätzlich“ lässt beide Räume stehen. */
-const raumKnopf=()=>S.entwurf?'':btn('Raum: '+(room().name.length>18?room().name.slice(0,17)+'…':room().name),mRaumAendern,'',{ic:'haus',label:'Raum ändern, jetzt '+room().name});
+/* Einen anderen Raum für dieses Fach nehmen. „Statt“ zieht den Stundenplan mit, „zusätzlich“ lässt beide Räume stehen. */
 function raumNehmen(id,statt){
   const c=cls(),f=fachJetzt(c),a=room(),r=room(id),alt=a.id,mo=S.mode,tab=S.rtab,U0=U.w,war=raumDabei(c,r),k=c.id+'|'+id,sn={cells:clone(db.tt.cells),fx:clone(c.fx||[]),raeume:c.raeume?clone(c.raeume):null,ohne:clone(c.ohne||{}),rz:clone(c.rz||{}),raum:c.raum,p:db.plans[k]?clone(db.plans[k]):null,fach:db.set.fach};let std=0,mit='';
   if(!war){
@@ -310,23 +312,23 @@ function raumNehmen(id,statt){
   if(!war)undoPush('Raum geändert',()=>{const q=cls(c.id);db.tt.cells=sn.cells;Object.assign(q,{fx:sn.fx,ohne:sn.ohne,rz:sn.rz,raum:sn.raum});if(sn.raeume)q.raeume=sn.raeume;else delete q.raeume;if(sn.p)db.plans[k]=sn.p;else delete db.plans[k];db.set.rid=alt;db.set.fach=sn.fach;});
   toast(war?uName(c,f)+' im Raum „'+r.name+'“':uName(c,f)+' ist jetzt '+(statt?'':'auch ')+'im Raum „'+r.name+'“.'+(std?' Der Stundenplan ist angepasst.':'')+mit,!war);
 }
-function mRaumAendern(){
-  const c=cls(),f=fachJetzt(c),a=room();let w=null;const kach=(r,k)=>svg(`<svg aria-hidden="true" viewBox="0 0 120 80">${raumArtBild(k)}</svg>`);
+function mRaumAendern(wahl){
+  const c=cls(),f=fachJetzt(c),a=room();let w=typeof wahl==='string'?wahl:null;const kach=(r,k)=>svg(`<svg aria-hidden="true" viewBox="0 0 120 80">${raumArtBild(k)}</svg>`);
   fenster('Raum ändern',()=>{
     if(w){const r=room(w);return[h('p',{},'Wie soll '+uName(c,f)+' den Raum „'+r.name+'“ nutzen?'),h('div',{class:'wahlz'},
-      h('button',{class:'li tap',on:{click:()=>{alleZu();raumNehmen(w,true);}}},h('div',{class:'g'},h('b',{},'Statt „'+a.name+'“'),h('small',{},'Der Stundenplan wird angepasst, „'+a.name+'“ verschwindet oben.')),ic('pfeil',20)),
+      h('button',{class:'li tap',on:{click:()=>{alleZu();uebergang(()=>raumNehmen(w,true));}}},h('div',{class:'g'},h('b',{},'Statt „'+a.name+'“'),h('small',{},'Der Stundenplan wird angepasst, „'+a.name+'“ verschwindet oben.')),ic('pfeil',20)),
       h('button',{class:'li tap',on:{click:()=>{const r_=w;alleZu();raumNehmen(r_,false);if(planVoll())mStunden(c,f,r_);}}},h('div',{class:'g'},h('b',{},'Zusätzlich zu „'+a.name+'“'),h('small',{},'Beide Räume stehen dann oben zur Auswahl.')),ic('pfeil',20))),
       h('div',{class:'row',style:'margin-top:16px'},h('button',{class:'btn',on:{click:()=>{w=null;neu();}}},'Anderen Raum wählen'))];}
     return[h('p',{},uName(c,f)+' ist gerade im Raum „'+a.name+'“. Tipp einen anderen an.'),
       h('div',{class:'rwahl vorlw'},db.rooms.map(r=>{const da=r===a,eig=raumDabei(c,r),K=raumKlassen(r);return h('button',{'aria-pressed':String(da),on:{click:()=>{if(da)return zu();if(eig){alleZu();return raumNehmen(r.id);}w=r.id;neu();}}},kach(r,istLabor(r)?'labor':'klasse'),r.name,h('small',{},da?'Hier bist du gerade':eig?'Gehört zu '+uName(c,f):K.length?'Dort: '+K.slice(0,2).join(', ')+(K.length>2?' …':''):'Noch frei'));}),
         h('button',{on:{click:()=>mRaumNeu(id=>{w=id;})}},svg('<svg aria-hidden="true" viewBox="0 0 120 80"><rect x="2" y="2" width="116" height="76" rx="8" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="7 6" opacity=".5"/><path d="M60 26v28M46 40h28" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>'),'Neuer Raum',h('small',{},'Name eingeben'))),
-      h('h3',{},'„'+a.name+'“ selbst ändern'),h('div',{class:'row'},h('button',{class:'btn',on:{click:mRaumbild}},ic('bild',20),'Klassenraum oder Labor, Boden'),h('button',{class:'btn',on:{click:mRaeume}},ic('stift',20),'Umbenennen'))];},{w:720});
+      ];},{w:720});
 }
 function mRaumbild(){
   const bild={oben:'<path d="M10 6h100v68H10z" fill="#efe9dd"/><path d="M20 15h80v52H20z" fill="#ecd9b9"/>#<rect x="44" y="58" width="32" height="8" rx="2" fill="#26355f"/>',schraeg:'<path d="M26 8h68v18H26z" fill="#efe9dd"/><path d="M26 8L6 34v40L26 26zM94 8l20 26v40L94 26z" fill="#e2dac9"/><path d="M26 26h68l20 48H6z" fill="#ecd9b9"/>#<path d="M42 60h36l2 8H40z" fill="#26355f"/>',flach:'<rect width="120" height="80" fill="#e3ecf6"/>#<rect x="44" y="62" width="32" height="8" rx="4" fill="#26355f"/>'};
   const tisch=(x,y,b=15,t=11)=>`<rect x="${x}" y="${y}" width="${b}" height="${t}" rx="2.500" fill="#fff" stroke="#9aa9bd" stroke-width=".8"/>`,T={oben:[[28,24],[43,24],[78,24],[63,24],[28,40],[43,40],[63,40],[78,40]].map(q=>tisch(...q)).join(''),schraeg:[[33,31,12,6],[45,31,12,6],[64,31,12,6],[76,31,12,6],[27,43,14,8],[41,43,14,8],[65,43,14,8],[79,43,14,8]].map(q=>tisch(...q)).join('')};T.flach=[[22,16],[38,16],[68,16],[84,16],[22,38],[38,38],[68,38],[84,38]].map(q=>tisch(...q)).join('');
   fenster('Raum gestalten',()=>[room()?[h('h3',{style:'margin-top:0'},'„'+room().name+'“ sieht aus wie'),h('div',{class:'rwahl'},[['klasse','Klassenraum'],['labor','Labor']].map(([k,t])=>h('button',{'aria-pressed':String(istLabor()===(k==='labor')),on:{click:()=>{const lab=k==='labor';if(istLabor()===lab)return;const t=raumTrennen(lab);undoPlan('Aussehen');lookSetz(room(),lab);save();render();neu();if(t)toast('„'+room().name+'“ ist jetzt ein eigener Raum.'+t,true);}}},svg(`<svg aria-hidden="true" viewBox="0 0 120 80">${raumArtBild(k)}</svg>`),t)))]:null,h('h3',{},'Blick in den Raum'),h('div',{class:'rwahl'},[['oben','Von oben'],['schraeg','Vom Pult aus'],['flach','Flach, ohne Wände']].map(([k,t])=>h('button',{'aria-pressed':String(raumArt()===k),on:{click:()=>{blickSetz(k);neu();}}},svg(`<svg aria-hidden="true" viewBox="0 0 120 80">${bild[k].replace('#<',T[k]+'<')}</svg>`),t))),
-    h('p',{class:'leise',style:'margin-top:8px'},'Zwischen „Von oben“ und „Vom Pult aus“ wechselst du auch mit dem Knopf links oben im Raum. Mit drei Fingern drehst du die Sicht. Möbel und Deko stellst du unter „Sitzordnung“, „Tische“ auf.'),
+    h('p',{class:'leise',style:'margin-top:8px'},'Zwischen „Von oben“ und „Vom Pult aus“ wechselst du auch mit dem Knopf links oben im Raum. Mit drei Fingern drehst du die Sicht. Möbel und Deko stellst du unter „Sitzordnung“, „Räume“ auf.'),
     h('h3',{},room()?'Boden in „'+room().name+'“':'Boden'),h('div',{class:'rwahl'},(istLabor()?[BOEDEN[BOEDEN.length-1],...BOEDEN.slice(0,-1)]:BOEDEN).map(([k,t])=>h('button',{'aria-pressed':String(bodenArt()===k),on:{click:()=>{const t=raumTeilt().length?raumTrennen():'';if(room())room().boden=k;else db.set.boden=k;save();render();neu();if(t)toast('„'+room().name+'“ ist jetzt ein eigener Raum.'+t,true);}}},h('i',{class:'bodm','data-b':k}),t))),
     h('div',{class:'row',style:'margin-top:18px'},h('button',{class:'btn strong',on:{click:zu}},'Fertig'))],{w:680});
 }
@@ -507,11 +509,11 @@ function kasten(p,r=room()){ // alles, was im Unterricht zu sehen sein muss
   return{x0:Math.min(B.x0-kopf*.6,...P.map(a=>a.x0)),y0:Math.min(B.y0-kopf,...P.map(a=>a.y0-4)),x1:Math.max(B.x1+kopf*.6,...P.map(a=>a.x1)),y1:Math.max(B.y1+kopf,...P.map(a=>a.y1))};
 }
 function rahmen(p,r=room()){ // Rechteck der Wände: beim Tischestellen der ganze Raum, im Unterricht eng um die Tische
-  if(S.mode==='tische')return wand(r);
+  if(S.mode==='tische'&&S.rtab!=='raum')return wand(r);
   const k=kasten(p,r),m=waende(r).length?15:0;return{x0:k.x0-m,y0:k.y0-m,x1:k.x1+m,y1:k.y1+m,s:0};
 }
 function zoom(){
-  const st=$('#stage'),b=st.getBoundingClientRect(),p=sichtPlan(plan()),r=room();if(!b.width)return;
+  const st=$('#stage'),b={width:st.offsetWidth,height:st.offsetHeight},p=sichtPlan(plan()),r=room();if(!b.width)return;
   let{x0,y0,x1,y1}=p&&p.desks.length?rahmen(p,r):{x0:0,y0:0,x1:WW,y1:WH};const m=waende(r||{}).length||S.mode==='tische'?(S.mode==='tische'?18:9):4;
   x0-=m;y0-=m;x1+=m;y1+=m;if(gedreht())[x0,x1,y0,y1]=[WW-x1,WW-x0,WH-y1,WH-y0];
   const w3=blick3(),dw=U.w||0,dr={dw,dc:Math.cos(dw*Math.PI/180),ds:Math.sin(dw*Math.PI/180)};V.d=null;
@@ -520,10 +522,10 @@ function zoom(){
   const bar=$('#bar'),neben=!bar.hidden&&bar.classList.contains('neben'),rechts=neben?bar.offsetWidth+10:0,unten=bar.hidden||neben?6:bar.offsetHeight+14,hh=b.height-unten-6,w=b.width-12-rechts;
   const k=Math.min(w/(x1-x0),hh/(y1-y0),1.5),ox=6+(w-(x1-x0)*k)/2-x0*k,oy=6+(hh-(y1-y0)*k)/2-y0*k;
   if(U.z===1){U.x=0;U.y=0;}
-  else{const L=(x0*k+ox)*U.z,R=(x1*k+ox)*U.z,T=(y0*k+oy)*U.z,B=(y1*k+oy)*U.z,H=b.height-unten;U.x=R-L>w?clamp(U.x,w-R-30,30-L):(w+12-R-L)/2;U.y=B-T>H?clamp(U.y,H-B-30,30-T):(H-B-T)/2;}
+  else if(!S.frei){const L=(x0*k+ox)*U.z,R=(x1*k+ox)*U.z,T=(y0*k+oy)*U.z,B=(y1*k+oy)*U.z,H=b.height-unten;U.x=R-L>w?clamp(U.x,w-R-30,30-L):(w+12-R-L)/2;U.y=B-T>H?clamp(U.y,H-B-30,30-T):(H-B-T)/2;}
   V.k=k*U.z;V.ox=ox*U.z+U.x;V.oy=oy*U.z+U.y;
   st.style.setProperty('--tb',(bar.hidden||neben?12:bar.offsetHeight+16)+'px');st.style.setProperty('--tr',rechts+8+'px');
-  weltLage(V.d&&WQ);clearTimeout(S.zs);if(V.d&&scharf3()!==WQ)S.zs=setTimeout(()=>weltLage(scharf3()),220);$('#world').style.setProperty('--xs',Math.max(1,.7/V.k).toFixed(3));$('#ganz').hidden=Math.abs(U.z-1)<=.02&&!dw;if(S.mode==='tische')dingMark();
+  weltLage(V.d&&WQ);clearTimeout(S.zs);if(V.d&&scharf3()!==WQ)S.zs=setTimeout(()=>weltLage(scharf3()),220);$('#world').style.setProperty('--xs',Math.max(1,.7/V.k).toFixed(3));$('#ganz').hidden=Math.abs(U.z-1)<=.02&&!dw;if(S.mode==='tische')dingMark();if(S.fak)fakOrt();
   const bm=(!V.d||V.d.flach)&&BODM[bodenArt()]||stil()==='drauf'&&bodenArt()==='karo'&&[118,118];if(bm){st.style.backgroundSize=`${bm[0]*V.k}px ${bm[1]*V.k}px`;st.style.backgroundPosition=`${V.ox}px ${V.oy}px`;}else{st.style.backgroundSize='';st.style.backgroundPosition='';}
 }
 /* Ist neben dem Plan mehr Platz als darunter? Dann stehen die Knöpfe von „Umsetzen“ rechts. */
@@ -536,8 +538,8 @@ function barNeben(p=plan()){
 }
 /* Doppeltipp auf einen Tisch: sanft heranzoomen, noch einmal führt zurück zur Übersicht */
 function zoomFahrt(z,x,y){
-  const a={...U};cancelAnimationFrame(S.zf);if(ruhig.matches){Object.assign(U,{z,x,y});return zoom();}
-  const t0=performance.now(),lauf=t=>{const f=clamp((t-t0)/340,0,1),e=f<.5?4*f*f*f:1-Math.pow(-2*f+2,3)/2;U.z=a.z+(z-a.z)*e;U.x=a.x+(x-a.x)*e;U.y=a.y+(y-a.y)*e;if(f>=1&&z===1){U.z=1;U.x=U.y=0;}zoom();if(f<1)S.zf=requestAnimationFrame(lauf);};S.zf=requestAnimationFrame(lauf);
+  const a={...U};cancelAnimationFrame(S.zf);if(ruhig.matches){Object.assign(U,{z,x,y});if(!S.fak)S.frei=false;return zoom();}
+  const t0=performance.now(),lauf=t=>{const f=clamp((t-t0)/340,0,1),e=f<.5?4*f*f*f:1-Math.pow(-2*f+2,3)/2;U.z=a.z+(z-a.z)*e;U.x=a.x+(x-a.x)*e;U.y=a.y+(y-a.y)*e;if(f>=1&&z===1){U.z=1;U.x=U.y=0;}if(f>=1&&!S.fak)S.frei=false;zoom();if(f<1)S.zf=requestAnimationFrame(lauf);};S.zf=requestAnimationFrame(lauf);
 }
 function zoomTisch(d){
   const p=plan(),t=gruppe(p,d),b=$('#stage').getBoundingClientRect(),bar=$('#bar'),unten=bar.hidden?6:bar.offsetHeight+14;let K=huelle(t.length>8?[d]:t,p);if(t.length<2||t.length>8){const w=p.dw*1.25;K={x0:K.x0-w,x1:K.x1+w,y0:K.y0-p.dh*.3,y1:K.y1+p.dh*.3};}
@@ -547,7 +549,7 @@ function zoomTisch(d){
 }
 const zoomZurueck=()=>zoomFahrt(db.set.z||1,0,0);
 /* Größer als „alles zu sehen“ gilt nur für den Moment. Kleiner gezogen bleibt der Plan so, bis man „Alles zeigen“ antippt. */
-const ZMIN=.3,ZMAX=5,zoomWeg=ganz=>{U.z=!ganz&&db.set.z||1;U.x=U.y=0;U.w=0;S.dreh3=false;cancelAnimationFrame(S.wf);};
+const ZMIN=.3,ZMAX=5,zoomWeg=ganz=>{U.z=!ganz&&db.set.z||1;U.x=U.y=0;U.w=0;S.dreh3=false;S.fak=null;S.frei=false;cancelAnimationFrame(S.wf);cancelAnimationFrame(S.zf);};
 function zoomMerk(){if(Math.abs(U.z-1)<=.02){U.z=1;zoom();}if(S.mode==='tische')return;const z=U.z<1?U.z:null;if(z!==(db.set.z||null)){db.set.z=z;save();}}
 function zeichen(ev){
   const z={'+':0,'-':0,o:0,H:0};for(const e of ev)if(e.k in z)z[e.k]++;
@@ -576,7 +578,7 @@ function renderDesk(d,p,c,st,l,seats){
   const sq=q+Math.round((d.q||0)/90),seite=['top','right','bottom','left'][((sq%4)+4)%4],opp=s&&kg?`padding-${seite}:${ks+5}px;`:'';
   const inn=h('div',{class:'in',style:`width:${iw}px;height:${ih}px;left:${(W-iw)/2}px;top:${(H-ih)/2}px;transform:rotate(${-q*90}deg);${opp}`});
   if(s){
-    const name=S.lern?(S.lern.zeig===sid?kurz(s,c):'?'):kurz(s,c),hin=S.ziel&&!S.ziel.wahl&&!d.sonder?S.ziel.map[d.id]:null,hier=S.mehr&&!S.sug&&S.mehrV&&S.mode==='sitz'&&!S.bildNur?S.mehrV.nach[d.id]:null,mk=hier?h('span',{class:'hins'},h('span',{class:'hin hier'},kurz(stu(hier,c),c)+' hierher')):hin?hinText(hin,iw-(opp&&(seite==='left'||seite==='right')?ks+5:0),ih-(opp&&(seite==='top'||seite==='bottom')?ks+5:0)-30):zeig&&!weg&&!fort?zeichen(ev):null,status=hin?'':weg?'fehlt':fort?'am Sonderplatz':S.mode==='anw'&&S.anw==='H'&&zeig&&hatH(sid,l)?'ohne HA':'';
+    const name=S.lern?(S.lern.zeig===sid?kurz(s,c):'?'):kurz(s,c),hin=S.ziel&&!S.ziel.wahl&&!d.sonder?S.ziel.map[d.id]:null,hier=S.mehr&&!S.sug&&S.mehrV&&S.mode==='sitz'&&!S.bildNur?S.mehrV.nach[d.id]:null,mk=hier?h('span',{class:'hins'},h('span',{class:'hin hier'},kurz(stu(hier,c),c)+' hierher')):hin?hinText(hin,iw-(opp&&(seite==='left'||seite==='right')?ks+5:0),ih-(opp&&(seite==='top'||seite==='bottom')?ks+5:0)-30):!weg&&!fort&&!S.lern&&!S.zeigen&&!S.sug&&(zeig||markenAn()&&(!S.mode||S.mode==='anw'))?zeichen(markenVon(sid,c).map(q=>q.e)):null,status=hin?'':weg?'fehlt':fort?'am Sonderplatz':S.mode==='anw'&&S.anw==='H'&&zeig&&hatH(sid,l)?'ohne HA':'';
     const gross=(S.zeigen||S.lern||S.mode==='umzug')&&!zeig&&!(f&&!drauf)&&!status&&!(S.ziel&&!S.ziel.wahl),breit=iw-(opp&&(seite==='left'||seite==='right')?ks+5:0),hoch=ih-(opp&&(seite==='top'||seite==='bottom')?ks+5:0),klein=breit<70,fs=klein?clamp(Math.min((breit-11)/(name.length*(drauf||GLAS()?.56:.46)),hoch*.34),8,13):clamp(Math.min((breit-16)/(name.length*(drauf||GLAS()?.56:.44)),hoch*.34),11,gross?30:drauf||GLAS()?19:22);if(klein)inn.classList.add('klein');
     if(gross)inn.classList.add('gross');
     const dran=!l||!zeig||weg||ev.some(k=>'+-o'.includes(k.k));
@@ -693,7 +695,7 @@ function render(){
 
   if(S.mode==='sitz'&&S.data&&(c.students.some(s=>s.bed)||p.tabu||p.an)){const q=ohneS(p),E=lagen(q);S.wo=Object.fromEntries(q.desks.map((d,i)=>[d.id,E[i]]));}else S.wo=null;
   for(const d of p.desks)if(!(S.zeigen&&d.sonder))w.append(renderDesk(d,p,c,st,l,seats));
-  if(S.mehr&&!S.sug&&S.mehrV&&S.mode==='sitz')w.append(mehrPfeile(p));
+  if(S.mehr&&!S.sug&&S.mehrV&&S.mode==='sitz'&&db.set.pfeile!==false)w.append(mehrPfeile(p));
   malNummern(p);if(S.sug)sugMal(w,p,c,seats);
   if(S.mode==='bez'){w.append(renderLinien(p,c,seats));namenOben(w);xeSetzen(w);
     /* X auf jeder Linie: antippen löscht die Beziehung */
@@ -702,7 +704,7 @@ function render(){
   if(S.mode==='sitz'&&c.jm&&!(S.ziel&&!S.ziel.wahl))w.append(jmLinien(c,p,seats));
   malTier(w,p,c,r);malMasse(p,r);malMoebelFlach(p,r);malRaum(p,r);zoom();weltLage(scharf3());wandern(p,c,seats);
   if(S.mode==='umzug')umzMal(w,p,c);if(S.dreh)w.append(malDreh(p,S.dreh));if(S.mode==='tische'&&S.sel&&!r.zu&&!S.aus&&!raumTab())knopf(p);
-  if(S.such)zeigFund();
+  if(S.such)zeigFund();malKreis();
 }
 /* Namen wandern sichtbar vom alten zum neuen Platz, bei jeder Änderung der Sitzordnung */
 const ruhig=matchMedia('(prefers-reduced-motion: reduce)');
@@ -884,8 +886,8 @@ function reiterHoch(e){
 function kopfBau(){
   if(TZ&&TZ.an)return;
   const c=cls();
-  $('#such').hidden=!(c&&c.students.length)||!!S.lern;$('#ctabs').replaceChildren(h('button',{class:'tab haus','aria-label':'Titelseite',on:{click:startAuf}},ic('haus',22)),...reiter().map(({c:k,f,id})=>{const da=k.id===db.set.cid&&gleichF(f,fachJetzt(k));return h('button',{class:'tab','data-u':id,'aria-pressed':String(da),on:{click:()=>da?mKlasse(k.id):waehle(k.id,null,true,f)}},k.name,faecher(k).length>1||!faecher(k).some(x=>gleichF(x,f))?h('small',{},' '+(fachZeig(f)||'ohne Fach')):null);}),h('button',{class:'tab','aria-label':'Neue Klasse',on:{click:neueKlasse}},'+'));
-  $('#rtabs').replaceChildren(...(c?raeumeFuer(c).map((r,i,A)=>h('button',{class:'tab'+(A.length>1&&!S.entwurf?' mitx':''),'aria-pressed':String(r.id===db.set.rid),on:{click:()=>{if(r.id!==db.set.rid)waehle(c.id,r.id,true,fachJetzt());else mRaumAendern();}}},r.name,A.length>1&&!S.entwurf?h('i',{class:'tabx',role:'button','aria-label':r.name+' bei '+uName(c)+' entfernen',on:{click:e=>{e.stopPropagation();raumRaus(r);}}},ic('zu',14)):null)):[]),c&&entw()&&!S.entwurf?h('button',{class:'tab etab',on:{click:entwurfAuf}},ic('stift',16),'Entwurf '+(entw().ab?abText(entw(),true):'')):'');
+  $('#such').hidden=!(c&&c.students.length)||!!S.lern;$('#ctabs').replaceChildren(h('button',{class:'tab haus','aria-label':'Übersicht',on:{click:()=>uebergang(startAuf,{von:'#stage',nach:'.thero'})}},ic('haus',22)),...reiter().map(({c:k,f,id})=>{const da=k.id===db.set.cid&&gleichF(f,fachJetzt(k));return h('button',{class:'tab','data-u':id,'aria-pressed':String(da),on:{click:()=>da?mKlasse(k.id):uebergang(()=>waehle(k.id,null,true,f))}},k.name,faecher(k).length>1||!faecher(k).some(x=>gleichF(x,f))?h('small',{},' '+(fachZeig(f)||'ohne Fach')):null);}),h('button',{class:'tab','aria-label':'Neue Klasse',on:{click:neueKlasse}},'+'));
+  $('#rtabs').replaceChildren(...(c?raeumeFuer(c).map((r,i,A)=>h('button',{class:'tab'+(A.length>1&&!S.entwurf?' mitx':''),'aria-pressed':String(r.id===db.set.rid),on:{click:()=>{if(r.id!==db.set.rid)uebergang(()=>waehle(c.id,r.id,true,fachJetzt()));else if(!S.entwurf&&!istRaumTab())uebergang(()=>modus('tische','raum'));}}},r.name,A.length>1&&!S.entwurf?h('i',{class:'tabx',role:'button','aria-label':r.name+' bei '+uName(c)+' entfernen',on:{click:e=>{e.stopPropagation();raumRaus(r);}}},ic('zu',14)):null)):[]),c&&entw()&&!S.entwurf?h('button',{class:'tab etab',on:{click:entwurfAuf}},ic('stift',16),'Entwurf '+(entw().ab?abText(entw(),true):'')):'');
   const m=$('#mid');m.replaceChildren();if(!c)return;
   const e=curEpoch(),t=today();
   if(e){const a=+dOf(e.from),b=+dOf(e.to),f=clamp((+dOf(t)-a)/(b-a),0,1);
@@ -898,10 +900,10 @@ function renderRail(){
   renderEntwurf();const c=cls(),p=plan(),ok=!!(c&&p&&p.desks.length&&c.students.length),m=S.mode;
   const b=(icon,text,fn,o={})=>h('button',{class:'rb'+(o.k?' '+o.k:''),'aria-pressed':o.an===undefined?null:String(o.an),disabled:o.aus,on:{click:fn}},o.sw?h('span',{class:'sw'}):ic(icon,24),h('span',{},text));
   const daten=b('auge','Daten',datenUm,{an:S.data,sw:true,k:'data',aus:!ok}),zur=b('zurueck','Zurück',undo,{aus:!S.undo.length&&!(S.sug&&S.sug.weg&&S.sug.weg.length)}),gr=c&&(c.gruppen||[]).length?b('gruppe','Gruppen',gruppenZeigen,{an:!!starke(c).length,aus:!ok}):'',luecke=h('div',{class:'gap'}),menu=b('menu','Menü',mMenue),steht=!!(c&&p&&p.desks.length);
-  const teil=(x,icon,text,aus)=>b(icon,text,()=>setMode(x),{an:m===x||x==='sitz'&&m==='umzug',aus});
-  $('#rail').classList.toggle('planend',imPlanen());if(imPlanen())$('#rail').replaceChildren(daten,teil('sitz','tausch','Umsetzen',!ok),teil('bez','link','Beziehung',!ok),teil('tische',room()&&room().zu?'schloss':'tisch','Tische',!steht),
-    gr,h('hr',{}),zur,luecke,b('hut','Unterricht',()=>S.entwurf?entwurfZu():setMode(''),{k:'plan'}),menu);
-  else $('#rail').replaceChildren(daten,b('fehlt','Fehlt',()=>setMode(m==='anw'?'':'anw'),{an:m==='anw',aus:!ok}),b('wurf','Wer?',losen,{aus:!ok}),gr,b('kurs','Kurs\u00adliste',()=>mDabei(),{k:'kursl',an:!!(c&&ohneIn(c).length)||undefined,aus:!(c&&c.students.length)}),h('hr',{}),zur,luecke,b('stift','Sitz\u00adordnung',planen,{aus:!steht,k:'plan'}),menu);
+  const teil=(x,icon,text,aus)=>b(icon,text,()=>uebergang(()=>modus(x)),{an:m===x||x==='sitz'&&m==='umzug',aus}),raum=istRaumTab();
+  $('#rail').classList.toggle('planend',imPlanen());if(imPlanen())$('#rail').replaceChildren(daten,teil('sitz','tausch','Umsetzen',!ok),teil('bez','link','Beziehung',!ok),b(room()&&room().zu?'schloss':'tisch','Tische',()=>uebergang(()=>modus('tische','tische'),{flach:true}),{an:m==='tische'&&!raum,aus:!steht}),S.entwurf?'':b('haus','Räume',()=>uebergang(()=>modus('tische','raum')),{an:raum,aus:!c||!room()||!p}),
+    gr,h('hr',{}),zur,luecke,b('hut','Unterricht',()=>uebergang(()=>S.entwurf?entwurfZu():setMode('')),{k:'plan'}),menu);
+  else $('#rail').replaceChildren(daten,b('fehlt','Fehlt',()=>uebergang(()=>setMode(m==='anw'?'':'anw')),{an:m==='anw',aus:!ok}),b('wurf','Wer?',losen,{aus:!ok}),gr,b('kurs','Kurs\u00adliste',()=>mDabei(),{k:'kursl',an:!!(c&&ohneIn(c).length)||undefined,aus:!(c&&c.students.length)}),h('hr',{}),zur,luecke,b('stift','Sitz\u00adordnung',()=>uebergang(planen),{aus:!steht,k:'plan'}),menu);
 }
 const wannTag=x=>x.d===0?'heute':x.d===1?'morgen':x.d<7?'am '+TAGL[dOf(x.iso).getDay()]:'am '+dKurz(x.iso);
 function planDrehen(){db.set.flip=!db.set.flip;save();render();toast(db.set.flip?'Blick von hinten zum Pult':'Blick vom Pult in die Klasse');}
@@ -910,7 +912,7 @@ const imPlanen=()=>!!S.entwurf||['sitz','bez','tische','umzug'].includes(S.mode)
 const planen=()=>{const c=cls(),p=plan();if(p&&p.desks.length)setMode(c.students.length?'sitz':'tische');};
 function setMode(m){
   $('#toast').hidden=true;
-  if(m==='tische'||S.mode==='tische')zoomWeg(m==='tische');
+  if(m==='tische'||S.mode==='tische'||S.fak)zoomWeg(m==='tische');
   if((S.mode==='sitz'||S.mode==='tische')&&m!==S.mode&&S.dirty){standMerken();S.dirty=false;save();}
   if(m==='bez'&&S.bf==='keine')S.bf='alle';if(m!==S.mode)S.auf=false;S.anw='abs';S.mode=m;if(m!=='tische')S.rtab='tische';S.sel=null;S.vers=null;S.ziel=null;S.sug=null;S.lern=null;S.pick=null;S.aus=null;S.grund=null;S.mehr=null;S.tausch=null;S.mark=null;S.dreh=null;S.umz=m==='umzug'?{art:'alle',wege:false,wer:null}:null;umzStopp();S.ausNeu=S.wege=S.form=false;zuPop();render();
 }
@@ -946,7 +948,7 @@ function barRand(){const b=$('#bar');b.classList.toggle('mehru',b.scrollTop+b.cl
 function renderBar(){barBau();const b=$('#bar');if(!b._h){b._h=1;b.addEventListener('scroll',barRand,{passive:true});}barRand();}
 function barBau(){
   const b=$('#bar'),c=cls(),p=plan();b.replaceChildren();b.className='';b.hidden=true;$('#stage').classList.toggle('edit',S.mode==='tische'&&!!room()&&!room().zu);if(!c||!p)return;
-  const fertig=()=>btn('Fertig',()=>setMode(''),'strong'),ohne=sorted(raumKl(c)).filter(s=>!deskOf(s.id,p));
+  const fertig=()=>btn('Fertig',()=>uebergang(()=>setMode('')),'strong'),ohne=sorted(raumKl(c)).filter(s=>!deskOf(s.id,p));
   if(S.sug){b.classList.toggle('neben',barNeben(p));b.classList.add('vor');return barVorschlag(b,c,p);}
   if(S.lern)return barLernen(b,c);
   b.classList.toggle('neben',barNeben(p));
@@ -968,7 +970,7 @@ function barBau(){
       const jm=c.jm?jmPaare(c,p,p.seats).length:0;
       b.append(h('div',{class:'txt breit'},ohne.length?'Zieh die Namen auf freie Plätze oder lass alle automatisch setzen.':db.set.direkt?'Direkt schieben ist an: Zieh jemanden auf einen Platz oder tipp erst den Schüler und dann den Platz an. Es gilt sofort.':'Tipp jemanden an, dann zeigt die App passende Plätze.',jm?h('div',{class:'dagegen'},'An '+mehr(jm,'Stelle','Stellen')+(jmGetrennt(c)?' sitzen Junge und Mädchen zusammen.':' sitzen zwei Jungen oder zwei Mädchen nebeneinander.')):null,starke(c).length?h('div',{class:'legende',...(S.data?{}:{style:'visibility:hidden','aria-hidden':'true'})},starke(c).map(g=>h('span',{},h('i',{style:'background:'+GF[g.f]}),g.name))):null));
       /* Oben nur, was man ständig braucht: erst setzen, dann „Fertig“, ganz am Ende „Zurück“. Der Rest liegt hinter „Mehr“. */
-      b.append(ohne.length?btn('Alle setzen',alleSetzen,'strong'):'',btn('Plätze vorschlagen',vorschlagen,'',{ic:'tausch'}),btn('Direkt schieben',()=>{db.set.direkt=!db.set.direkt;save();render();},'',{an:!!db.set.direkt}),btn('Gruppen markieren',markStart,'',{ic:'gruppe'}),mehrKnopf(),h('i',{class:'luecke'}),btn('Fertig',()=>setMode(''),ohne.length?'':'strong'));
+      b.append(ohne.length?btn('Alle setzen',alleSetzen,'strong'):'',btn('Plätze vorschlagen',vorschlagen,'',{ic:'tausch'}),btn('Direkt schieben',()=>{db.set.direkt=!db.set.direkt;save();render();},'',{an:!!db.set.direkt}),btn('Gruppen markieren',markStart,'',{ic:'gruppe'}),mehrKnopf(),h('i',{class:'luecke'}),btn('Fertig',()=>uebergang(()=>setMode('')),ohne.length?'':'strong'));
       if(S.auf)b.append(h('div',{class:'mehrz'},block_('Setzen',btn('Mehrere trennen oder zusammensetzen',()=>mehrStart()),btn('Kursliste',()=>mDabei(),'',{an:!!ohneIn(c).length})),block_('Junge/Mädchen',btn('Abwechselnd',()=>jmSchalter(true),'',{an:c.jm===true,label:'Junge/Mädchen abwechselnd'}),btn('Getrennt',()=>jmSchalter('getrennt'),'',{an:c.jm==='getrennt',label:'Junge/Mädchen getrennt'}),btn('Zwei Seiten',()=>jmSchalter('seiten'),'',{an:jmSeiten(c),label:'Mädchen auf eine Seite, Jungen auf die andere'}),jmSeiten(c)?btn('Seiten tauschen',seitenTausch,'',{ic:'tausch'}):''),
         block_('Pläne',btn('Frühere Pläne',mFrueher),S.entwurf?'':btn('Entwurf',entwurfAuf)),
         block_('Ansicht',btn('Drehen',planDrehen,'',{ic:'dreh',an:!!db.set.flip}),S.entwurf?'':btn('Umzug',umzugZeigen,'',{aus:!umzugJetzt(),label:'Umzug zeigen'}))));
@@ -977,22 +979,22 @@ function barBau(){
     }
   }else if(S.mode==='tische')barTische(b,p,room(),fertig);
   else if(S.mode==='umzug')barUmzug(b,c,p);
-  else if(S.vers&&!S.mode){const l=aktiv();b.append(ic('tausch',24),txt(h('b',{},kurz(stu(S.vers))+' versetzen: '),'Tipp auf den neuen Platz. Wer dort sitzt, tauscht mit.'+(l&&l.rid===db.set.rid?' Es gilt nur für diese Stunde.':'')),btn('Abbrechen',()=>{S.vers=null;render();}));}
+  else if(S.vers&&!S.mode){const l=aktiv();b.append(ic('tausch',24),txt(h('b',{},kurz(stu(S.vers))+' versetzen: '),'Tipp auf den neuen Platz. Wer dort sitzt, tauscht mit.'+(l&&l.rid===db.set.rid?' Es gilt nur für diese Stunde.':'')),l?btn(amSonder(S.vers,l)!==undefined?'Fester Platz':'Sonderplatz',()=>{const q=S.vers;S.vers=null;sonderplatz(q);},'',{ic:'ecke'}):'',btn('Abbrechen',()=>{S.vers=null;render();}));}
   else if(!S.entwurf&&aktiv()&&heuteSitz(p)!==p.seats){const w=heuteSitz(p);b.append(txt(h('b',{},'Nur diese Stunde: '),mehr(wechsel(p,w),'Schüler sitzt','Schüler sitzen')+' anders. Danach gilt wieder der feste Platz.'),btn('Feste Plätze',heuteWeg));}
   else if(ohne.length&&c.students.length)b.append(txt(mehr(ohne.length,'Schüler hat','Schüler haben')+' noch keinen Platz.'),btn('Plätze verteilen',()=>setMode('sitz'),'strong'));
   b.hidden=!b.children.length;
 }
 const TB={1:'<rect x="19" y="9" width="22" height="19" rx="2"/>',4:'<path d="M11 2H49V34H11ZM30 2V34M11 18H49"/>',6:'<path d="M2 2H58V34H2ZM20.700 2V34M39.300 2V34M2 18H58"/>',s:'<rect x="17" y="10" width="26" height="18" rx="4" stroke-dasharray="4 3"/><path d="M30 14v10M25 19h10" stroke-width="1.700"/>',tafel:'<rect x="3" y="11" width="54" height="13" rx="2"/><path d="M12 17.500h26" stroke-width="1.700"/>',fenster:'<path d="M5 12H55V23H5ZM30 12V23M5 17.500H55"/>',digi:'<rect x="5" y="6" width="50" height="19" rx="2"/><path d="M18 25l-4 8M42 25l4 8M12 12h20"/>',tuer:'<path d="M13 30V5M13 5A25 25 0 0 1 38 30M3 30H13M38 30H56"/>'};
 function barTische(b,p,r,fertig){
-  if(r.zu){b.append(ic('schloss',26),txt(h('b',{},r.name+' ist abgeschlossen.'),' Die Tische lassen sich nicht verschieben.'),nummern(p).length?btn('Tische beschriften',()=>mTischNamen(null),'',{ic:'stift'}):'',raumKnopf(),btn('Aufschließen',()=>{r.zu=false;save();render();},'strong'),btn('Fertig',()=>setMode('')));return;}
+  if(!S.rtab)S.rtab='tische';if(S.rtab==='raum'&&!S.aus)return barRaum(b,p,r,fertig);
+  if(r.zu){const raum=S.rtab!=='tische';b.append(...(raum?[raumTabs(b,p,fertig)]:[]),ic('schloss',26),txt(h('b',{},r.name+' ist abgeschlossen.'),raum?' Wände und Möbel lassen sich nicht ändern.':' Die Tische lassen sich nicht verschieben.'),!raum&&nummern(p).length?btn('Tische beschriften',()=>mTischNamen(null),'',{ic:'stift'}):'',btn('Aufschließen',()=>{r.zu=false;save();render();},'strong'),raum?'':btn('Fertig',()=>uebergang(()=>setMode(''))));if(raum)b.className='stellen';return;}
   if(S.aus)return barAusrichten(b,p,r);
   b.className='stellen'+(barNeben(p)?' neben':'');if(S.wege)S.wegeErg=wege(p,r);
-  if(!S.rtab)S.rtab='tische';const teilt=raumTeilt(),reiter3=h('div',{class:'zeile rtabz'},h('div',{class:'seg',role:'group','aria-label':'Was stellst du auf?'},[['tische','Tische','tisch'],['wand','Wände','bild'],['moebel','Möbel und Deko','deko']].map(([k,t,i])=>h('button',{class:'btn small','aria-pressed':String(S.rtab===k),on:{click:()=>{if(S.rtab===k)return;S.rtab=k;S.sel=null;S.auf=S.wege=S.form=false;zoomWeg(true);render();}}},ic(i,18),t))),
-    teilt.length?h('span',{class:'teiltz'},'Gilt auch für '+teilt.map(x=>uName(cls(),x)).join(' und ')+'.',h('button',{class:'btn small',on:{click:()=>{const t=raumTrennen();render();toast('„'+room().name+'“ ist jetzt ein eigener Raum.'+t,true);}}},'Trennen')):null,h('i',{class:'luecke'}),raumKnopf(),fertig());
+  const reiter3=raumTabs(b,p,fertig);
   if(raumTab()){
     const L=S.rtab==='wand'?['tafel','digi','fenster','tuer','pinn','karte','poster','bilder','uhr','wimpel','regalw','haken','pse']:['pflanze','buecher','schrank','teppich','sofa','globus','glas','bank','wasch'];
     b.append(reiter3,h('div',{class:'palette dpal'},L.map(k=>h('button',{class:'pal','data-neu':k,on:{click:e=>{if(e.detail===0)neuesDing(k);}}},dingIcon(k),k==='digi'?'Digitaltafel':dingName(k)))),
-      h('div',{class:'zeile'},btn('Boden und Labor',()=>mRaumbild(),'',{ic:'bild'}),btn('Grundausstattung',()=>{undoPlan('Grundausstattung');grundAus(room(),true);S.sel=null;S.dirty=true;save();render();toast('Die Grundausstattung steht wieder',true);},'',{ic:'zurueck'}),btn('Alles löschen',mRaumLeer,'',{ic:'muell'}),h('span',{class:'txt tipp'},S.rtab==='wand'?'Zieh etwas an eine Wand. Antippen zum Verschieben oder Löschen, mit drei Fingern drehst du den Raum.':'Zieh etwas in den Raum. An der Wand stellt es sich von selbst gerade.')));
+      h('div',{class:'zeile'},btn('Grundausstattung',()=>{undoPlan('Grundausstattung');grundAus(room(),true);S.sel=null;S.dirty=true;save();render();toast('Die Grundausstattung steht wieder',true);},'',{ic:'zurueck'}),btn('Alles löschen',mRaumLeer,'',{ic:'muell'}),h('span',{class:'txt tipp'},S.rtab==='wand'?'Zieh etwas an eine Wand. Antippen zum Verschieben oder Löschen, mit drei Fingern drehst du den Raum.':'Zieh etwas in den Raum. An der Wand stellt es sich von selbst gerade.')));
     return;
   }
   const teil=(k,t)=>h('button',{class:'pal','data-neu':k,on:{click:e=>{if(e.detail===0)neuesTeil(k);}}},svg(`<svg aria-hidden="true" viewBox="0 0 60 36" width="60" height="36" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linejoin="round" stroke-linecap="round">${TB[k]}</svg>`),t);
@@ -1078,7 +1080,7 @@ function abbruch(){ // laufende Ein-Finger-Aktion beenden, ohne etwas einzutrage
 /* Zweiter Tipp auf denselben Platz innerhalb einer knappen halben Sekunde? Gerechnet wird mit der Zeit des Fingers, nicht mit der des Rechnens dazwischen. */
 function doppelt(d,t){const x=S.dt;S.dt={id:d.id,t};if(x&&x.id===d.id&&t-x.t<480){S.dt=null;return true;}return false;}
 function runter(e){
-  if(e.target.closest('#planv'))return planUm();if(e.target.closest('#plano,#obent,#bar,#toast,#ban,.pop,#leer,#ganz,#blicke,#tdel,#dingw'))return;
+  if(e.target.closest('#planv'))return planUm();if(e.target.closest('#plano,#obent,#bar,#toast,#ban,.pop,#fkreis,#leer,#ganz,#blicke,#tdel,#dingw'))return;
   if(e.pointerType==='mouse'&&e.button>0)return;
   if(e.pointerType==='touch'&&([...P.values()].some(q=>q.t==='pen')||Date.now()-stiftZeit<350))return; // Handballen neben dem Stift
   if(e.pointerType==='pen'){stiftZeit=Date.now();if([...P.values()].some(q=>q.t==='touch')){abbruch();P.clear();Z=Zwei=null;warte=false;}
@@ -1089,7 +1091,7 @@ function runter(e){
   const pt=stagePt(e),d=deskAt(e.clientX,e.clientY),pan=()=>{Z={art:'pan',x:e.clientX,y:e.clientY,U0:{...U}};},r=room();
   if(S.zeigen)return pan();
   if(S.mode==='tische'){
-    if(r.zu||S.aus)return pan();
+    if(r.zu||S.aus||S.rtab==='raum')return pan();
     if(raumTab()){const k=dingAn(pt.x,pt.y);if(!k){if(S.sel){S.sel=null;dingMark();}return pan();}S.sel=k;dingMark();const o=dingObj(k),hoch=dingHoehe(k);Z={art:'ding',k,q:k==='pult'?pultVon(r):k==='digi'?digiVon(r):{...o},a:bodenPkt(e.clientX,e.clientY,hoch),hoch,wx:e.clientX,wy:e.clientY,weg:false};return;}
     const knob=e.target.closest('#knob'),wd=e.target.closest('[data-wand]'),pu=e.target.closest('[data-pult]'),w=toWorld(e.clientX,e.clientY);
     if(knob){if(S.sel==='pult'||S.sel==='digi'){Z={art:'pknob',k:S.sel,m:S.sel==='pult'?pultVon(r):digiVon(r)};}else{const g=p.desks.filter(q=>q.g===S.sel).map(q=>({...q}));Z={art:'knob',g,m:mitte(g)};}return;}
@@ -1243,7 +1245,8 @@ function hoch(e){
       else if(!ab&&d&&!d.sonder){setzeAuf(z.sid,d);if(istZu(d,p)||istTabu(z.sid,d,p))return;}else if(!ab&&d&&d.sonder)sonderplatz(z.sid,d);else if(!ab&&aufLeiste&&deskOf(z.sid)&&!gesperrt(z.sid)){undoPlan('Platz geräumt');delete p.seats[deskOf(z.sid).id];S.dirty=true;save();}
       render();
     }else if(z.art==='leer'&&!ab&&!z.weg){if(S.mode==='sitz')popLeer(z.d);else tippe(z.d,()=>z.d.sonder?mSonder(z.d):mWerSitzt(z.d));}
-    else if(z.art==='finger'&&!ab&&!z.weg){const s=sitzt(z.d);tippe(z.d,()=>s?mSchueler(s):z.d.sonder?mSonder(z.d):mWerSitzt(z.d));}
+    else if(z.art==='finger'&&!ab&&!z.weg){const s=sitzt(z.d);if(s){S.tip=null;tippSchueler(s);}else tippe(z.d,()=>z.d.sonder?mSonder(z.d):mWerSitzt(z.d));}
+    else if(z.art==='pan'&&!ab&&!z.weg&&S.fak)kreisZu();
     else if(z.art==='pan'&&!ab&&!z.weg&&S.mode===''&&U.z>1.02){const j=Date.now();if(S.panT&&j-S.panT<380){S.panT=0;zoomZurueck();}else S.panT=j;}
     return;
   }
@@ -1252,7 +1255,7 @@ function hoch(e){
   const s=G.cur;G.cur=null;
   if(ab){if(G.pfad)G.pfad.remove();G.strokes=[];G.desk=null;inkWeg();return;}
   if(!G.pfad){
-    if(!G.strokes.length){const sid=sitzt(G.desk),q=G.desk;G.desk=null;tippe(q,()=>mSchueler(sid));}
+    if(!G.strokes.length){const sid=sitzt(G.desk),q=G.desk;G.desk=null;S.tip=null;tippSchueler(sid);}
     else G.t=setTimeout(fertigZeichen,420);
     return;
   }
@@ -1299,7 +1302,7 @@ function fertigZeichen(){
   const k=erkenne(s),sid=sitzt(d);
   if(!k){$('#ink').classList.add('nein');setTimeout(()=>{if(!G.cur&&!G.strokes.length)inkWeg();},500);toast('Nicht erkannt. Zeichne +, −, ○ oder H noch einmal.');return;}
   inkWeg();const m=toStage(d);addEv(sid,k);
-  if(S.data)blitz(m,{'+':'+','-':'−',o:'○',H:'H'}[k],{'+':'#15713a','-':'#c02a14',o:'#1a1a1a',H:'#c02a14'}[k]);else blitz(m,'✓','#1a1a1a');
+  if(markenAn())blitz(m,{'+':'+','-':'−',o:'○',H:'H'}[k],{'+':'#15713a','-':'#c02a14',o:'#1a1a1a',H:'#c02a14'}[k]);else blitz(m,'✓','#1a1a1a');
 }
 function blitz(m,t,farb){const f=h('div',{class:'flash',style:`left:${m.x}px;top:${m.y-10}px;color:${farb};text-shadow:0 0 6px #fff`},t);$('#stage').append(f);setTimeout(()=>f.remove(),760);}
 function toastKnopf(text,label,fn){toast(text);$('#toast').append(h('button',{on:{click:()=>{$('#toast').hidden=true;fn();}}},label));clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').hidden=true,9000);}
@@ -1323,16 +1326,7 @@ function pop(pt,...k){
   const b=st.getBoundingClientRect(),w=e.offsetWidth,hh=e.offsetHeight;
   e.style.left=clamp(pt.x-w/2,6,b.width-w-6)+'px';e.style.top=clamp(pt.y-hh-20,6,b.height-hh-6)+'px';
 }
-/* Schnellwahl-Rad: Finger auf dem Platz halten, in die Richtung wischen, loslassen. Ohne Wischen bleibt es offen und man tippt. */
-const RADW=[['+','p','Plus'],['ecke','','Sonderplatz'],['hoch','up','gut'],['mikro','','Notiz'],['-','m','Minus'],['H','h','ohne HA'],['runter','dn','nicht gut'],['fehlt','','fehlt']];
-function radAuf(d,cx,cy){
-  const sid=sitzt(d);if(!sid){Z=null;return;}zuPop();const l=aktiv(),weg=l&&l.abs.includes(sid),so=amSonder(sid,l)!==undefined,b=$('#stage').getBoundingClientRect(),m=toStage(d),R=94,o=$('#bar').hidden?0:$('#bar').offsetHeight+10;
-  const x=clamp(m.x,R+42,b.width-R-42),y=clamp(m.y,R+42,Math.max(R+42,b.height-R-42-o)),e=h('div',{class:'pop rad',style:`left:${x}px;top:${y}px`},h('button',{class:'radm','aria-label':kurz(stu(sid))+' versetzen',on:{click:()=>versetzStart(sid)}},h('b',{},kurz(stu(sid))),ic('tausch',22),h('span',{},'Versetzen')));
-  const ein=k=>()=>{zuPop();addEv(sid,k);const q=ortVon(sid);if(q)blitz(toStage(q),S.data?{'+':'+','-':'−',H:'H'}[k]||'✓':'✓','#1a1a1a');},tun=[ein('+'),()=>{zuPop();sonderplatz(sid);},ein('u'),()=>{zuPop();mNotiz(sid);},ein('-'),ein('H'),ein('d'),()=>{zuPop();toggleAbs(sid);}];
-  RADW.forEach(([z,k,t],i)=>{const w=i*Math.PI/4-Math.PI/2,txt_=i===7&&weg?'ist da':i===1&&so?'fester Platz':t;e.append(h('button',{class:'rk '+k,'data-i':i,style:`left:${Math.cos(w)*R}px;top:${Math.sin(w)*R}px`,on:{click:tun[i]}},z.length>1?ic(z,26):h('b',{},z==='-'?'−':z),h('span',{},txt_)));});
-  $('#stage').append(e);Z={art:'rad',x:cx,y:cy,tun,wahl:-1};
-}
-function versetzStart(sid){zuPop();if(imEntwurf())return;S.vers=sid;$('#toast').hidden=true;render();}
+function versetzStart(sid){zuPop();if(imEntwurf())return;kreisZu();S.vers=sid;$('#toast').hidden=true;render();}
 function versetzen(q){
   const sid=S.vers,c=cls(),p=plan(),l=aktiv(),von=ortVon(sid),n=kurz(stu(sid));S.vers=null;if(!von||von.id===q.id)return render();
   if(q.sonder){sonderplatz(sid,q);return;}if(istZu(q,p)){render();return zuHinweis(q);}
@@ -1798,11 +1792,12 @@ function barVorschlag(b,c,p){
   const X=S.sug,arten=[...new Set(X.list.map(x=>x.name))],hier=X.list.map((x,i)=>i).filter(i=>X.list[i].name===v.name),nr=hier.indexOf(X.i),geh=d=>{X.i=hier[(nr+d+hier.length)%hier.length];(X.stand=X.stand||{})[v.name]=X.i;render();},viele=X.list.length>arten.length,anders_=X.neu?btn('Anders rechnen',()=>rechnen(X.neu)):'';
   if(X.setz&&X.wer){b.append(txt('Tipp den Platz an, auf dem ',h('b',{},kurz(stu(X.wer,c),c)),' sitzen soll. Sitzt dort jemand, tauschen beide.'),btn('Abbrechen',()=>{X.setz=false;render();}));b.hidden=false;return;}
   const hn=Object.keys(v.hand||{});
+  const pfl=w?btn('Pfeile',()=>{db.set.pfeile=db.set.pfeile===false;save();render();},'',{ic:'weg',an:db.set.pfeile!==false,label:db.set.pfeile===false?'Pfeile zeigen':'Pfeile ausblenden'}):'';
   b.append(...arten.map(n=>btn(n,()=>{X.i=(X.stand||{})[n]??X.list.findIndex(x=>x.name===n);render();},'',{an:n===v.name})),
     hier.length>1?h('span',{class:'blaett',role:'group','aria-label':'Vorschläge durchblättern'},h('button',{class:'btn','aria-label':'Voriger Vorschlag',on:{click:()=>geh(-1)}},ic('links',22)),h('b',{'aria-live':'polite'},(nr+1)+' von '+hier.length),h('button',{class:'btn','aria-label':'Nächster Vorschlag',on:{click:()=>geh(1)}},ic('pfeil',22))):'',
-    h('div',{class:'txt breit'},h('b',{},w?mehr(w,'Schüler wechselt','Schüler wechseln')+' den Platz. ':'Es ändert sich nichts, besser geht es nicht. '),hn.length?h('span',{},'Blau: '+namenL(idSort(hn,c),c)+(hn.length>1?' sitzen':' sitzt')+', wo du willst. '):w?h('span',{class:'leise'},'Blass steht, wer vorher dort saß. Antippen zeigt einen Weg, Ziehen setzt jemanden um. '):'',S.sug.heute?'Nur für diese Stunde. '+(k=>k?mehr(k,'Gruppe bleibt','Gruppen bleiben')+' kleiner als drei. ':'Danach sind es in jeder Gruppe mindestens drei. ')(S.sug.klein(v.seats)):'',fo?fokusText(c,p,v.seats,fo,S.sug.art)+' '+(w>fo.length?'Blau sind deine Gewählten, Gelb rutscht mit. ':''):'',satz([...bilanz(c,p,v.seats),...(fixListe(p).length?['festgehalten bleiben '+namenL(fixListe(p),c)]:[])])),
+    h('div',{class:'txt breit'},h('b',{},w?mehr(w,'Schüler wechselt','Schüler wechseln')+' den Platz. ':'Es ändert sich nichts, besser geht es nicht. '),hn.length?h('span',{},'Blau: '+namenL(idSort(hn,c),c)+(hn.length>1?' sitzen':' sitzt')+', wo du willst. '):w?h('span',{class:'leise'},(db.set.pfeile===false?'Antippen zeigt, woher jemand kommt':'Blass steht, wer vorher dort saß. Antippen zeigt einen Weg')+', Ziehen setzt jemanden um. '):'',S.sug.heute?'Nur für diese Stunde. '+(k=>k?mehr(k,'Gruppe bleibt','Gruppen bleiben')+' kleiner als drei. ':'Danach sind es in jeder Gruppe mindestens drei. ')(S.sug.klein(v.seats)):'',fo?fokusText(c,p,v.seats,fo,S.sug.art)+' '+(w>fo.length?'Blau sind deine Gewählten, Gelb rutscht mit. ':''):'',satz([...bilanz(c,p,v.seats),...(fixListe(p).length?['festgehalten bleiben '+namenL(fixListe(p),c)]:[])])),
     X.wer?btn(kurz(stu(X.wer,c),c)+' woanders hin',()=>{X.setz=true;$('#toast').hidden=true;render();},'',{ic:'tausch'}):'',hn.length&&X.neu===rechneVorschlag?btn('Rest anpassen',()=>rechnen(sugRest),'',{ic:'tausch'}):'',
-    fo&&S.sug.art!=='neu'&&S.sug.art!=='hand'?btn('Für später merken',()=>{S.sug.merk=!S.sug.merk;render();},'',{an:!!S.sug.merk}):'',X.neu===rechneVorschlag&&S.sugAuf&&(c.gruppen||[]).length?block_('An einen Tisch',...c.gruppen.map(g=>h('button',{class:'btn','aria-pressed':String(!!g.tisch),on:{click:()=>sugGruppe(g)}},h('i',{class:'gpunkt',style:'background:'+GF[g.f]}),g.name))):'',S.sug.neu===rechneVorschlag&&S.sugAuf?btn('Neue Nachbarn',()=>{c.neuNb=c.neuNb===false;save();rechnen(rechneVorschlag);},'',{an:c.neuNb!==false}):'',!viele||S.sugAuf?anders_:'',btn(S.sugAuf?'Weniger':'Mehr',()=>{S.sugAuf=!S.sugAuf;render();},'',{ic:'mehr',an:!!S.sugAuf}),btn(fo?'Auswahl ändern':'Abbrechen',()=>{S.sug=null;render();}),btn('Übernehmen',()=>sugNehmen(v.seats),'strong',{aus:!w}));
+    fo&&S.sug.art!=='neu'&&S.sug.art!=='hand'?btn('Für später merken',()=>{S.sug.merk=!S.sug.merk;render();},'',{an:!!S.sug.merk}):'',X.neu===rechneVorschlag&&S.sugAuf&&(c.gruppen||[]).length?block_('An einen Tisch',...c.gruppen.map(g=>h('button',{class:'btn','aria-pressed':String(!!g.tisch),on:{click:()=>sugGruppe(g)}},h('i',{class:'gpunkt',style:'background:'+GF[g.f]}),g.name))):'',S.sug.neu===rechneVorschlag&&S.sugAuf?btn('Neue Nachbarn',()=>{c.neuNb=c.neuNb===false;save();rechnen(rechneVorschlag);},'',{an:c.neuNb!==false}):'',!viele||S.sugAuf?anders_:'',pfl,btn(S.sugAuf?'Weniger':'Mehr',()=>{S.sugAuf=!S.sugAuf;render();},'',{ic:'mehr',an:!!S.sugAuf}),btn(fo?'Auswahl ändern':'Abbrechen',()=>{S.sug=null;render();}),btn('Übernehmen',()=>sugNehmen(v.seats),'strong',{aus:!w}));
   b.hidden=false;
 }
 /* ----- Nachbarn-Gedächtnis: jede Stunde weiß, welche Sitzordnung galt. Gleiche Sitzordnungen werden nur einmal gespeichert. ----- */
@@ -1888,8 +1883,10 @@ function sugMal(w,p,c,seats){
   const zug=Object.keys(neu).filter(s=>alt[s]&&alt[s]!==neu[s]&&stu(s,c)),wer=zug.includes(S.sug.wer)?S.sug.wer:null;if(!zug.length)return;
   const farbe=s=>{const x=stu(s,c),an=db.set.gfarbe!==false;return an&&x.g==='m'?'#1f6fe0':an&&x.g==='w'?'#d92f86':'#44525c';},hoehe=d=>quer(d)&&vp(d).r%180?p.dw:p.dh,unten=d=>{const v=vp(d);return{x:v.x,y:v.y+hoehe(d)*.17};},oben=d=>{const v=vp(d);return{x:v.x,y:v.y-hoehe(d)*.12};};
   const pfeil=(s,dick)=>{const a=unten(alt[s]),b=oben(neu[s]),L=Math.hypot(b.x-a.x,b.y-a.y)||1,ux=(b.x-a.x)/L,uy=(b.y-a.y)/L,bg=Math.min(60,L*.14),mx=(a.x+b.x)/2-uy*bg,my=(a.y+b.y)/2+ux*bg,wx=b.x-mx,wy=b.y-my,W=Math.hypot(wx,wy)||1,cx=wx/W,cy=wy/W,g=dick*3.4,D=`M${a.x} ${a.y}Q${mx} ${my} ${b.x} ${b.y}M${b.x-cx*g-cy*g*.62} ${b.y-cy*g+cx*g*.62}L${b.x} ${b.y}L${b.x-cx*g+cy*g*.62} ${b.y-cy*g-cx*g*.62}`;return`<g opacity="${wer?s===wer?.95:.1:.4}"><path d="${D}" stroke="${farbe(s)}" stroke-width="${dick}"/></g>`;};
-  w.append(svg(`<svg class="zlin sugpf" width="${WW}" height="${WH}" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${zug.map(s=>pfeil(s,s===wer?8:5)).join('')}</svg>`));namenOben(w);
-  for(const s of zug){const q=unten(alt[s]);w.append(h('div',{class:'geist'+(wer?s===wer?' an':' weg':''),style:`left:${q.x}px;top:${q.y}px;--f:${farbe(s)}`,title:kurz(stu(s,c),c)+' saß vorher hier'},kurz(stu(s,c),c)));}
+  /* Pfeile aus: Nur der Weg des Angetippten bleibt zu sehen */
+  const zeigt=db.set.pfeile===false?zug.filter(s=>s===wer):zug;if(!zeigt.length)return;
+  w.append(svg(`<svg class="zlin sugpf" width="${WW}" height="${WH}" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${zeigt.map(s=>pfeil(s,s===wer?8:5)).join('')}</svg>`));namenOben(w);
+  for(const s of zeigt){const q=unten(alt[s]);w.append(h('div',{class:'geist'+(wer?s===wer?' an':' weg':''),style:`left:${q.x}px;top:${q.y}px;--f:${farbe(s)}`,title:kurz(stu(s,c),c)+' saß vorher hier'},kurz(stu(s,c),c)));}
 }
 function sugTipp(d){
   const x=S.sug,seats=x.list[x.i].seats,vorher=plan().seats,wo=(q,s)=>Object.keys(q).find(k=>q[k]===s),neu=seats[d.id],alt=vorher[d.id],zieht=s=>s&&wo(vorher,s)&&wo(seats,s)&&wo(vorher,s)!==wo(seats,s);
@@ -1921,7 +1918,7 @@ function mehrPfeile(p){
 function barMehr(b,c){
   const l=S.mehr,n=l.length,v=S.mehrV&&S.mehrV.ids.length===l.filter(s=>deskOf(s)).length&&S.mehrV.ids.every(s=>l.includes(s))?S.mehrV:null,p=plan(),zug=v?Object.entries(v.nach).map(([d,s])=>kurz(stu(s))+(p.seats[d]?' auf den Platz von '+kurz(stu(p.seats[d])):' auf den freien Platz')):[];
   b.append(h('div',{class:'txt breit'},n?[h('b',{},(n===1?'1 gewählt: ':n+' gewählt: ')+namenL(l,c)+'. '),n<2&&!v?'Tipp noch mindestens einen an.':v?(zug.length?(v.hand?'Du setzt: ':'So würde ich sie setzen: ')+zug.join(', ')+'. ':v.hand||v.art==='hand'?'Sie bleiben sitzen. ':'Besser als jetzt geht es nicht. ')+(n>1&&v.art!=='hand'?fokusText(c,p,v.seats,v.ids,v.art)+' ':'')+(v.alle?'Alle anderen werden passend drumherum gesetzt, '+mehr(wechsel(p,v.seats),'Wechsel','Wechsel')+' insgesamt.':'Du kannst sie auch selbst auf Plätze ziehen.'):'Ich rechne …']:'Hier setzt du mehrere auf einmal um, zum Beispiel drei, die weit auseinander sollen. Tipp sie an und wähl dann, was passieren soll. Noch einmal tippen nimmt jemanden wieder heraus.'),
-    ...[['weit','Ganz weit auseinander',2],['nah','Ganz nah beieinander',2],['neu','Nur neue Plätze',1]].map(([k,t,m])=>btn(t,()=>mehrRechne(k),'',{aus:n<m,an:n>=m&&!S.mehrOrt&&(S.mehrArt||'weit')===k})),btn('Alle anderen drumherum',()=>{S.mehrAlle=!S.mehrAlle;S.mehrV=null;render();mehrRechne();},'',{aus:n<1,an:!!S.mehrAlle}),v?btn('Vorschau ansehen',()=>rechneFokus(v.art,v)):'',v?btn('Übernehmen',()=>{const x=S.mehrV;S.mehr=null;S.mehrV=null;uebernehmen(x.seats,x.ids,x.alle?'klasse':'einzeln','');},'strong',{aus:!wechsel(p,v.seats)}):'',btn(n&&l.every(s=>isFix(s))?'Plätze lösen':'Plätze festhalten',()=>{const x=[...S.mehr];S.mehr=null;S.mehrV=null;schalteFix(x);},'',{aus:n<1,ic:'schloss'}),btn('Abbrechen',()=>{S.mehr=null;S.mehrV=null;render();}));
+    ...[['weit','Ganz weit auseinander',2],['nah','Ganz nah beieinander',2],['neu','Nur neue Plätze',1]].map(([k,t,m])=>btn(t,()=>mehrRechne(k),'',{aus:n<m,an:n>=m&&!S.mehrOrt&&(S.mehrArt||'weit')===k})),btn('Alle anderen drumherum',()=>{S.mehrAlle=!S.mehrAlle;S.mehrV=null;render();mehrRechne();},'',{aus:n<1,an:!!S.mehrAlle}),v&&zug.length?btn('Pfeile',()=>{db.set.pfeile=db.set.pfeile===false;save();render();},'',{ic:'weg',an:db.set.pfeile!==false,label:db.set.pfeile===false?'Pfeile zeigen':'Pfeile ausblenden'}):'',v?btn('Vorschau ansehen',()=>rechneFokus(v.art,v)):'',v?btn('Übernehmen',()=>{const x=S.mehrV;S.mehr=null;S.mehrV=null;uebernehmen(x.seats,x.ids,x.alle?'klasse':'einzeln','');},'strong',{aus:!wechsel(p,v.seats)}):'',btn(n&&l.every(s=>isFix(s))?'Plätze lösen':'Plätze festhalten',()=>{const x=[...S.mehr];S.mehr=null;S.mehrV=null;schalteFix(x);},'',{aus:n<1,ic:'schloss'}),btn('Abbrechen',()=>{S.mehr=null;S.mehrV=null;render();}));
 }
 /* Wie gut ist die gewünschte Lage erfüllt? Zählt viel mehr als Freundschaften und Wünsche, aber weniger als „nie zusammen“ und Junge/Mädchen */
 function fokusKosten(R,ids,art,start){
@@ -2493,7 +2490,7 @@ function mNetz(sid){
     else if(t&&!farbig){relsUndo(c,'Beziehungen eingetragen');const vor=S.undo.length;jederMitJedem(c,l,t);meld={t:N(l)+': jeder mit jedem „'+GART[t]+'“',k:vor,farbe:()=>{if(S.undo.length===vor)undo();verknuepfe(t,l);}};}
     else{const g=gruppeNeu(c,l,t);meld={t:g.name+' mit '+mehr(l.length,'Schüler','Schülern')+(t?': jeder mit jedem „'+GART[t]+'“':' markiert'),k:S.undo.length,g:g.id};}
     ordne_();neu();};
-  fenster('Netz der Klasse '+c.name,()=>{
+  const plaetze=platzOrte();fenster('Netz der Klasse '+c.name,()=>{
     if(!S.data)return h('div',{class:'big'},h('p',{},'Die Beziehungen sind ausgeblendet.'),h('button',{class:'btn strong',on:{click:()=>{S.data=true;neu();}}},ic('auge',20),'Daten anzeigen'));
     if(c.students.length<2)return h('p',{},'Trag zuerst mindestens zwei Schüler ein.');
     if(sig()!==gsig)ordne_();
@@ -2545,7 +2542,8 @@ function mNetz(sid){
       bild,h('div',{class:'row nzeig'},h('span',{},'Zeigen:'),[['gut','Grüne'],['rot','Rote'],['wunsch','Wünsche']].map(([k,t])=>h('button',{class:'btn small','aria-pressed':String(zeig[k]),on:{click:()=>{zeig[k]=!zeig[k];neu();}}},t)),
         GR_.map(x=>h('span',{class:'gchip'},h('button',{class:'btn small','aria-pressed':String(!x.aus),'aria-label':'Gruppe '+x.name+(x.aus?' einblenden':' ausblenden'),on:{click:()=>{x.aus=!x.aus;save();neu();}}},h('i',{class:'gpunkt',style:'background:'+GF[x.f]}),x.name,x.tisch?ic('tisch',16):null),h('button',{class:'x','aria-label':x.name+' bearbeiten',on:{click:()=>mGruppe(c,x.id)}},ic('stift',18)))),
         h('button',{class:'btn small quiet',on:{click:()=>{L=netzLage(c,B,H);wer=null;meld=null;neu();}}},'Neu anordnen'),h('button',{class:'btn small quiet',on:{click:()=>mPaare(c.id)}},ic('liste',18),'Als Liste')),h('div',{class:'ninfo'},info)];
-  },{w:hoch?780:1160,voll:true});
+  },{w:hoch?780:1160,voll:true,still:true,vor:()=>{const o=netzOrte();setTimeout(()=>{if(!MODS.length)namenFlug(o,platzOrte(),false);},30);}});
+  namenFlug(plaetze,netzOrte(),true);
 }
 /* ===== Entwurf: in Ruhe eine neue Sitzordnung bauen, die alte gilt weiter =====
    Der Entwurf ist eine vollständige Kopie des Plans. Solange er offen ist, arbeiten alle Werkzeuge auf der Kopie. */
@@ -2929,7 +2927,7 @@ function alleTeil(c,cid){return[
       h('button',{class:'x','aria-label':ganz(s)+' löschen',on:{click:async()=>{if(!await frage(ganz(s)+' löschen?','Einträge, Notizen und Foto gehen mit. Alles bleibt 30 Tage im Papierkorb und lässt sich zurückholen.','Löschen','Abbrechen',true))return;const x=inKorb('Schüler',ganz(s),()=>loescheSchueler(c,s.id),{sids:[s.id],wo:c.name,cid:c.id});neu();render();korbToast(x);}}},ic('muell',20)))),
     (S.korb||[]).some(x=>x.cid===cid)?h('div',{class:'row',style:'margin-top:12px'},h('button',{class:'btn small',on:{click:()=>mKorb(cid)}},ic('muell',18),'Papierkorb dieser Klasse ('+S.korb.filter(x=>x.cid===cid).length+')')):null,
     h('h3',{},'Name der Klasse'),h('div',{style:'max-width:320px'},feld('Name','text',c.name,v=>{if(v.trim()){c.name=v.trim();save();neu();render();}})),
-    (()=>{const u=c.id===db.set.cid&&!c.alt&&reiter().find(x=>x.c===c&&gleichF(x.f,fachJetzt(c)));if(!u||reiter().length<2)return null;const R=reiter().map(x=>x.id),i=R.indexOf(u.id);return[h('h3',{},'Platz in der Leiste oben'),h('div',{class:'row'},h('button',{class:'btn small',disabled:i<1,on:{click:()=>{reiterRuecke(u.id,-1);neu();}}},ic('links',18),'Nach links'),h('button',{class:'btn small',disabled:i>R.length-2,on:{click:()=>{reiterRuecke(u.id,1);neu();}}},'Nach rechts'),h('button',{class:'btn small',on:{click:()=>{reiheSetz(reiter().sort((a,b)=>a.c.name.localeCompare(b.c.name,'de',{numeric:true})||fachZeig(a.f).localeCompare(fachZeig(b.f),'de')).map(x=>x.id),'Nach Namen sortiert');neu();}}},'Alle nach Namen')),h('p',{class:'leise',style:'margin:8px 0 0'},'Schneller geht es oben: '+uName(c)+' kurz halten und schieben. Die Titelseite übernimmt die Reihenfolge.')];})(),
+    (()=>{const u=c.id===db.set.cid&&!c.alt&&reiter().find(x=>x.c===c&&gleichF(x.f,fachJetzt(c)));if(!u||reiter().length<2)return null;const R=reiter().map(x=>x.id),i=R.indexOf(u.id);return[h('h3',{},'Platz in der Leiste oben'),h('div',{class:'row'},h('button',{class:'btn small',disabled:i<1,on:{click:()=>{reiterRuecke(u.id,-1);neu();}}},ic('links',18),'Nach links'),h('button',{class:'btn small',disabled:i>R.length-2,on:{click:()=>{reiterRuecke(u.id,1);neu();}}},'Nach rechts'),h('button',{class:'btn small',on:{click:()=>{reiheSetz(reiter().sort((a,b)=>a.c.name.localeCompare(b.c.name,'de',{numeric:true})||fachZeig(a.f).localeCompare(fachZeig(b.f),'de')).map(x=>x.id),'Nach Namen sortiert');neu();}}},'Alle nach Namen')),h('p',{class:'leise',style:'margin:8px 0 0'},'Schneller geht es oben: '+uName(c)+' kurz halten und schieben. Die Übersicht übernimmt die Reihenfolge.')];})(),
     fachTeil(c),
     h('div',{class:'row',style:'margin-top:24px'},h('button',{class:'btn warn',on:{click:async()=>{if(!await frage('Klasse '+c.name+' löschen?','Alle Schüler, Stunden, Noten und Sitzpläne dieser Klasse gehen mit. Alles bleibt 30 Tage im Papierkorb und lässt sich zurückholen.','Klasse löschen','Abbrechen',true))return;
       const weg_=inKorb('Klasse',c.name,()=>{for(const s of [...c.students])loescheSchueler(c,s.id);db.classes=db.classes.filter(x=>x!==c);db.lessons=db.lessons.filter(l=>l.cid!==cid);db.termine=(db.termine||[]).filter(t=>t.c!==cid);for(const T of['plans','entwurf'])for(const k in db[T])if(k.startsWith(cid+'|'))delete db[T][k];for(const k in db.tt.cells)if(db.tt.cells[k].c===cid)delete db.tt.cells[k];},{sids:c.students.map(s=>s.id),wo:mehr(c.students.length,'Schüler','Schüler'),cid});
@@ -3233,6 +3231,6 @@ function mRaeume(){
       auswahl([['frei','normaler Raum'],['raster','feste Reihen']],r.typ,v=>{r.typ=v;save();},'Art'),
       auswahl([['klasse','Klassenraum'],['labor','Labor']],istLabor(r)?'labor':'klasse',v=>{lookSetz(r,v==='labor');save();render();},'Aussehen'),
       cls()?h('button',{class:'btn small',disabled:da,on:{click:()=>{alleZu();waehle(cls().id,r.id,true,fachJetzt());}}},da?'Offen':'Öffnen'):null,
-      h('button',{class:'x','aria-label':r.name+' löschen',disabled:db.rooms.length<2,on:{click:async()=>{if(!await frage(r.name+' löschen?','Die Sitzpläne aller Klassen in diesem Raum gehen mit. Alles bleibt 30 Tage im Papierkorb und lässt sich zurückholen.','Raum löschen','Abbrechen',true))return;const weg_=inKorb('Raum',r.name,()=>{db.rooms=db.rooms.filter(x=>x!==r);for(const T of['plans','entwurf'])for(const k in db[T])if(k.endsWith('|'+r.id))delete db[T][k];for(const c of db.classes){if(c.raum===r.id)c.raum=null;if(c.ohne)delete c.ohne[r.id];for(const k of Object.keys(c.raeume||{}))if(k===r.id||k.endsWith('|'+r.id))delete c.raeume[k];for(const x of c.fx||[])if(x.r===r.id)delete x.r;}for(const k in db.tt.cells)if(db.tt.cells[k].r===r.id)db.tt.cells[k].r=(cls(db.tt.cells[k].c)||{}).raum||db.rooms[0].id;});const u_=S.undo.pop();if(db.set.rid===r.id)db.set.rid=db.rooms[0].id;S.undo=u_?[u_]:[];save();setMode('');neu();korbToast(weg_);}}},ic('muell',20)));}),
+      h('button',{class:'x','aria-label':r.name+' löschen',disabled:db.rooms.length<2,on:{click:()=>raumLoeschen(r)}},ic('muell',20)));}),
     h('div',{class:'row',style:'margin-top:16px'},h('button',{class:'btn strong',on:{click:()=>mRaumNeu(id=>{const c=cls();if(c){c.raeume={...c.raeume,[fk(fachJetzt(c))+'|'+id]:true};save();}})}},ic('plus',20),'Raum dazu'),cls()&&room()?h('button',{class:'btn',on:{click:mVorlagen}},ic('stapel',20),'Vorlagen für '+room().name):null)],{w:900});
 }

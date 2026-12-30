@@ -9,7 +9,7 @@ function pflege(){
   delete db.set.style;db.set.direkt=false;for(const r of db.rooms)waende(r);for(const c of db.classes){c.wuensche=c.wuensche||[];c.wechsel=c.wechsel||[];c.gruppen=c.gruppen||[];for(const g of c.gruppen)delete g.stark;if(c.jm)c.jm=false;gruppenSync(c);erkenneG(c);tierRaeume(c);}
   fachAbgleich();fachStunden();
 }
-function los(){entwurfPruefen();zoomWeg();render();renderBann();if(S.startNeu){S.startNeu=false;if(db.set.start!==false&&!aktiv())startAuf();}else if(S.start&&!MODS.length)malStart();automatisch();}
+function los(){entwurfPruefen();zoomWeg();render();renderBann();if(S.startNeu){S.startNeu=false;if(db.set.start!==false&&!aktiv()){startAuf();if(db.set.start==='dash'&&unterrichte().length){S.dash=true;malStart();}}}else if(S.start&&!MODS.length)malStart();automatisch();}
 async function start(){
   const st=$('#stage');
   st.addEventListener('pointerdown',runter);st.addEventListener('pointermove',zieh);st.addEventListener('pointerup',hoch);st.addEventListener('pointercancel',hoch);

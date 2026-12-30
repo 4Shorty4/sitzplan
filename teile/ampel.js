@@ -1,34 +1,60 @@
 'use strict';
-/* Lärmampel: Lautstärke, Uhr und Arbeitsauftrag im Vollbild. */
-/* ===== Ampel im Vollbild für den Beamer: Lautstärke, Zeit und Arbeitsauftrag =====
+/* Lärmampel: Lautstärke, Arbeitsphase, Uhr und Arbeitsauftrag im Vollbild. */
+/* ===== Ampel im Vollbild für den Beamer =====
    Das Mikrofon misst nur, wie laut es ist. Es wird nichts aufgenommen, nichts gespeichert und nichts verschickt. */
-const TA={an:false,pegel:0,mittel:0,farbe:'',seit:0,ctx:null,strom:null,mess:null,uhr:null,ende:0,rest:0,laeuft:false,wach:null,fehler:''};
+const TA={an:false,pegel:0,mittel:0,farbe:'',seit:0,ctx:null,strom:null,mess:null,uhr:null,ende:0,rest:0,laeuft:false,wach:null,fehler:'',
+  ruheSeit:0,block:0,letzt:0,sterne:0,verl:[],vz:0,rotSeit:0,gongZ:0,stumm:0,probe:null,meld:''};
 /* immer dasselbe Objekt zurückgeben, sonst gehen Eingaben in eine alte Kopie */
-const tafelSet=()=>{const d=db.set.tafel=db.set.tafel||{},V={text:'',g:45,r:62,min:10,thema:'ampel',schritt:60};for(const k in V)if(d[k]===undefined)d[k]=V[k];return d;};
+const tafelSet=()=>{const d=db.set.tafel=db.set.tafel||{},V={text:'',g:45,r:62,min:10,thema:'ampel',schritt:60,grund:12,gong:false};for(const k in V)if(d[k]===undefined)d[k]=V[k];return d;};
 const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+/* Arbeitsphasen: wie weit über der Grundlautstärke des Raums Gelb und Rot beginnen */
+const PHASEN=[['still','Stille',12,26,'Niemand spricht.'],['leise','Flüstern',22,38,'Nur dein Nachbar hört dich.'],['partner','Zu zweit',33,50,'Nur ihr beide hört euch.'],['gruppe','Gruppe',46,63,'Nur euer Tisch hört euch.']];
+const PHB={still:'<circle cx="24" cy="15" r="8"/><path d="M9 40c0-9 6-14 15-14s15 5 15 14"/>',leise:'<circle cx="17" cy="16" r="7.500"/><path d="M4 40c0-9 5-13 13-13s13 4 13 13"/><path d="M33 12c2.500 2.500 2.500 6.500 0 9"/>',partner:'<circle cx="14" cy="17" r="7"/><circle cx="34" cy="17" r="7"/><path d="M3 40c0-8 4-12 11-12 4 0 7 1.500 9 4M25 32c2-2.500 5-4 9-4 7 0 11 4 11 12"/>',gruppe:'<circle cx="24" cy="12" r="6"/><circle cx="9.500" cy="20" r="5"/><circle cx="38.500" cy="20" r="5"/><path d="M12 40c0-10 4-16 12-16s12 6 12 16M2 38c0-6 2-9 7.500-9M46 38c0-6-2-9-7.500-9"/>'};
+function phaseSetz(k){const t=tafelSet(),p=PHASEN.find(x=>x[0]===k);if(!p)return;t.phase=k;t.g=clamp(t.grund+p[2],8,84);t.r=clamp(t.grund+p[3],t.g+8,97);save();malTafel();}
 function tafelAuf(){
   S.tafelT=!!S.start;S.plano=false;startZu();
-  if(S.entwurf)entwurfZu();setMode('');zuPop();const t=tafelSet();if(!TA.laeuft&&!TA.rest)TA.rest=t.min*6e4;$('#tafel').hidden=false;S.tafel=true;S.tafelEin=false;malTafel();
+  if(S.entwurf)entwurfZu();setMode('');zuPop();const t=tafelSet();if(!TA.laeuft&&!TA.rest)TA.rest=t.min*6e4;Object.assign(TA,{ruheSeit:0,block:0,sterne:0,verl:[],vz:0,probe:null,meld:''});$('#tafel').hidden=false;S.tafel=true;S.tafelEin=false;malTafel();
   if(navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{if(S.tafel)TA.wach=w;else w.release();}).catch(()=>{});
 }
 function tafelZu(){mikroAus();cancelAnimationFrame(THS.raf);if(TA.wach){TA.wach.release().catch(()=>{});TA.wach=null;}S.tafel=false;const e=$('#tafel');e.hidden=true;e.replaceChildren();render();renderBann();if(S.tafelT){S.tafelT=false;startAuf();}}
 async function mikroAn(){
   TA.fehler='';const K=window.AudioContext||window.webkitAudioContext;if(!K||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){TA.fehler='Auf diesem Gerät ist kein Mikrofon erreichbar.';return malTafel();}
-  let ctx;try{ctx=new K();const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});if(!S.tafel){st.getTracks().forEach(x=>x.stop());ctx.close();return;}
+  tonBereit();let ctx;try{ctx=new K();const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});if(!S.tafel){st.getTracks().forEach(x=>x.stop());ctx.close();return;}
     if(ctx.state!=='running')await ctx.resume();const a=ctx.createAnalyser();a.fftSize=2048;ctx.createMediaStreamSource(st).connect(a);const buf=new Float32Array(a.fftSize);
-    Object.assign(TA,{an:true,ctx,strom:st,pegel:0,mittel:0,farbe:'g',seit:Date.now()});TA.mess=setInterval(()=>{a.getFloatTimeDomainData(buf);let q=0;for(const x of buf)q+=x*x;messen(Math.sqrt(q/buf.length));},70);
+    Object.assign(TA,{an:true,ctx,strom:st,pegel:0,mittel:0,farbe:'g',seit:Date.now(),ruheSeit:Date.now(),letzt:Date.now()});TA.mess=setInterval(()=>{a.getFloatTimeDomainData(buf);let q=0;for(const x of buf)q+=x*x;messen(Math.sqrt(q/buf.length));},70);
   }catch(e){if(ctx)ctx.close().catch(()=>{});TA.fehler=e&&e.name==='NotAllowedError'?'Die App darf das Mikrofon nicht benutzen. Tipp noch einmal auf die Ampel und dann auf „Erlauben“.':'Das Mikrofon lässt sich gerade nicht öffnen.';}
   malTafel();
 }
-function mikroAus(){clearInterval(TA.mess);if(TA.strom)TA.strom.getTracks().forEach(x=>x.stop());if(TA.ctx)TA.ctx.close().catch(()=>{});Object.assign(TA,{an:false,mess:null,strom:null,ctx:null,farbe:'',pegel:0});}
+function mikroAus(){clearInterval(TA.mess);if(TA.strom)TA.strom.getTracks().forEach(x=>x.stop());if(TA.ctx)TA.ctx.close().catch(()=>{});Object.assign(TA,{an:false,mess:null,strom:null,ctx:null,farbe:'',pegel:0,ruheSeit:0,block:0,probe:null});}
 /* Lautstärke auf 0 bis 100. Laut wird schnell erkannt, leiser werden dauert etwas, damit die Ampel nicht flackert */
 function messen(rms){
+  const j=Date.now();if(j<TA.stumm)return; // der eigene Gong zählt nicht mit
   const t=tafelSet(),v=clamp((20*Math.log10(Math.max(rms,1e-6))+62)/52*100,0,100);TA.pegel+=(v-TA.pegel)*(v>TA.pegel?.3:.07);TA.mittel+=(TA.pegel-TA.mittel)*.02;
-  const soll=TA.pegel>=t.r?'r':TA.pegel>=t.g?'y':'g',R={g:0,y:1,r:2},j=Date.now();
+  if(TA.probe){TA.probe.w.push(v);if(j-TA.probe.t>3000){const w=TA.probe.w.sort((a,b)=>a-b);TA.probe=null;t.grund=clamp(Math.round(w[Math.floor(w.length*.7)]),4,48);TA.meld='Angepasst. So leise wie eben ist jetzt der Ausgangspunkt für alle Phasen.';TA.farbe='g';TA.pegel=t.grund;return phaseSetz(t.phase||'leise');}return zeigPegel();}
+  const soll=TA.pegel>=t.r?'r':TA.pegel>=t.g?'y':'g',R={g:0,y:1,r:2};
   if(soll===TA.farbe)TA.seit=j;else if(j-TA.seit>(R[soll]>R[TA.farbe]?700:1800)){TA.farbe=soll==='g'&&TA.farbe==='r'?'y':soll;TA.seit=j;}
-  themaTick();zeigPegel();
+  taBilanz(j);themaTick();zeigPegel();
 }
-function zeigPegel(){const e=$('#tafel');for(const k of['r','y','g']){const l=$('.lampe.'+k,e);if(l)l.classList.toggle('an',TA.an&&TA.farbe===k);}const b=$('.pegel b',e);if(b)b.style.width=TA.pegel+'%';const w=$('.awort',e);if(w)w.textContent=TA.an?{g:'Gut so',y:'Etwas leiser',r:'Zu laut'}[TA.farbe]:'';}
+/* Ruhezeit, Sterne, Bestzeit und die letzten fünf Minuten. Sterne werden nie wieder weggenommen. */
+const STERNZ=12e4,bestVon=()=>((tafelSet().best||{})[db.set.cid]||0);
+function taBilanz(j){
+  const t=tafelSet(),dt=Math.min(1000,j-(TA.letzt||j));TA.letzt=j;
+  if(TA.farbe==='r'){TA.ruheSeit=0;TA.block=0;TA.rotSeit=TA.rotSeit||j;if(t.gong&&j-TA.rotSeit>4000&&j-TA.gongZ>2e4){TA.gongZ=j;TA.stumm=j+1700;gong(true);}}
+  else{TA.rotSeit=0;TA.ruheSeit=TA.ruheSeit||j;TA.block+=dt;if(TA.block>=STERNZ&&TA.sterne<5){TA.block-=STERNZ;TA.sterne++;TA.neu=j;}
+    const s=Math.floor((j-TA.ruheSeit)/1000);if(s>bestVon()&&db.set.cid){(t.best=t.best||{})[db.set.cid]=s;if(s%15===0)save();}}
+  if(j-TA.vz>=2000){TA.vz=j;TA.verl.push({v:TA.pegel,f:TA.farbe});if(TA.verl.length>150)TA.verl.shift();}
+}
+const STERNB=an=>`<path d="M12 2.600l2.900 5.900 6.500.9-4.700 4.600 1.100 6.500L12 17.400l-5.800 3.100 1.100-6.500L2.600 9.400l6.500-.9z" class="${an?'an':''}"/>`;
+function taBilanzZeig(e){
+  const r=$('.truhe',e);if(!r)return;const s=TA.an&&TA.ruheSeit?Math.floor((Date.now()-TA.ruheSeit)/1000):0,z=x=>Math.floor(x/60)+':'+pad(x%60),k=s+'|'+TA.sterne+'|'+TA.verl.length+'|'+TA.vz;if(r.dataset.k===k)return;r.dataset.k=k;
+  r.textContent=z(s);$('.tbest',e).textContent=z(bestVon());$$('.tstern path',e).forEach((p,i)=>p.classList.toggle('an',i<TA.sterne));$('.tstern',e).setAttribute('aria-label',TA.sterne+' von 5 Sternen');
+  const n=TA.verl.length,v=$('.tverl path',e.parentNode?e:document),L=TA.verl,A=k=>L.map((q,i)=>q.f===k?`M${(150-n+i)*2+1} 40V${(40-Math.max(3,q.v*.38)).toFixed(1)}`:'').join('');if(v)['g','y','r'].forEach(k=>$('.tverl .v'+k,e).setAttribute('d',A(k)||'M0 0'));
+  $('.tanteil',e).textContent=n>14?Math.round(L.filter(q=>q.f==='g').length/n*100)+' % leise':'';
+}
+function zeigPegel(){
+  const e=$('#tafel');for(const k of['r','y','g']){const l=$('.lampe.'+k,e);if(l){const an=TA.an&&!TA.probe&&TA.farbe===k;l.classList.toggle('an',an);const g=l.closest('.lg_');if(g)g.classList.toggle('an',an);}}
+  const b=$('.pegel b',e);if(b)b.style.width=TA.pegel+'%';const w=$('.awort',e),x=TA.probe?'Bitte ganz leise … '+Math.max(1,Math.ceil((3000-Date.now()+TA.probe.t)/1000)):TA.an?{g:'Gut so',y:'Etwas leiser',r:'Zu laut'}[TA.farbe]:'';if(w&&w.textContent!==x)w.textContent=x;taBilanzZeig(e);
+}
 /* ----- Zeit ----- */
 function uhrAn(){if(TA.rest<=0)TA.rest=tafelSet().min*6e4;TA.laeuft=true;TA.ende=Date.now()+TA.rest;TA.um=false;clearInterval(TA.uhr);TA.uhr=setInterval(uhrTick,200);tonBereit();malTafel();}
 function uhrAus(){TA.rest=Math.max(0,TA.ende-Date.now());TA.laeuft=false;clearInterval(TA.uhr);malTafel();}
@@ -40,37 +66,66 @@ function uhrTick(){
 }
 let tonC=null;
 function tonBereit(){try{const K=window.AudioContext||window.webkitAudioContext;tonC=tonC||new K();if(tonC.state!=='running')tonC.resume();}catch(e){}}
-function gong(){if(!tonC)return;try{for(const[t0,f]of[[0,659],[.5,523],[1,392]]){const o=tonC.createOscillator(),g=tonC.createGain(),t=tonC.currentTime+t0;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+1.6);o.connect(g).connect(tonC.destination);o.start(t);o.stop(t+1.7);}}catch(e){}}
+/* sanft: ein einzelner, leiser Ton für „zu laut“, sonst der Dreiklang am Ende der Zeit */
+function gong(sanft){if(!tonC)return;try{for(const[t0,f]of sanft?[[0,523],[.02,784]]:[[0,659],[.5,523],[1,392]]){const o=tonC.createOscillator(),g=tonC.createGain(),t=tonC.currentTime+t0;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(sanft?.16:.5,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+1.6);o.connect(g).connect(tonC.destination);o.start(t);o.stop(t+1.7);}}catch(e){}}
 /* ----- Bild ----- */
+/* Die Ampel mit Gesichtern: lächelt, schaut, staunt */
+const LGES={g:'<path d="M-20 6Q0 28 20 6"/>',y:'<path d="M-15 14H15"/>',r:'<ellipse cx="0" cy="15" rx="9" ry="11"/>'};
+const ampelBild=()=>`<svg viewBox="0 0 220 440" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><defs><linearGradient id="ag" x1="0" x2="1"><stop offset="0" stop-color="#4a566e"/><stop offset=".18" stop-color="#2d374c"/><stop offset=".85" stop-color="#1f2738"/><stop offset="1" stop-color="#141a28"/></linearGradient></defs><rect x="24" y="8" width="172" height="424" rx="76" fill="url(#ag)"/><rect x="30" y="14" width="160" height="412" rx="70" stroke="#fff" stroke-opacity=".12" stroke-width="3"/>${[['r',88],['y',220],['g',352]].map(([k,y])=>`<g class="lg_ ${k}${TA.an&&TA.farbe===k?' an':''}" transform="translate(110 ${y})"><circle r="63" fill="#0d1220" opacity=".55"/><circle class="lampe ${k}${TA.an&&TA.farbe===k?' an':''}" r="56"/><g class="lges" stroke-width="7"><circle cx="-18" cy="-10" r="5.500"/><circle cx="18" cy="-10" r="5.500"/>${LGES[k]}</g><path d="M-36 -22Q-26 -42 -4 -45" stroke="#fff" stroke-width="7" opacity=".4"/></g>`).join('')}</svg>`;
 function malTafel(){
-  const e=$('#tafel');if(!S.tafel)return;const t=tafelSet(),L=(k,y)=>`<circle class="lampe ${k}${TA.an&&TA.farbe===k?' an':''}" cx="110" cy="${y}" r="52"/><path d="M${78} ${y-24}Q${88} ${y-42} ${108} ${y-44}" stroke="#fff" stroke-width="6" opacity=".55"/>`;
-  const ampel=h('button',{class:'ampel','aria-label':TA.an?'Ampel ausschalten':'Ampel einschalten',on:{click:()=>{if(TA.an){mikroAus();malTafel();}else mikroAn();}}},svg(`<svg viewBox="0 0 220 440" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${skizze(28,14,164,392,'ampel')}" fill="#2b3036" stroke="#1a1a1a" stroke-width="6"/><path d="M92 406L88 434M128 406L132 434M66 434H154" stroke="#1a1a1a" stroke-width="7"/>${L('r',84)}${L('y',210)}${L('g',336)}</svg>`));
+  const e=$('#tafel');if(!S.tafel)return;const t=tafelSet(),th=thema(),B=hatBild()?themaBild(th):null,klick=()=>{TA.meld='';if(TA.an){mikroAus();malTafel();}else{THS.z=Date.now();mikroAn();}},wort=TA.an?'Ampel ausschalten':'Ampel einschalten';
   const feld=h('textarea',{class:'auftrag',placeholder:'Arbeitsauftrag hier antippen und schreiben','aria-label':'Arbeitsauftrag',lang:'de',value:t.text,style:'font-size:'+auftragGr(t.text),on:{input:x=>{t.text=x.target.value;x.target.style.fontSize=auftragGr(t.text);save();}}});
-  const kn=(x,fn,k='',o={})=>h('button',{class:'btn '+k,'aria-label':o.label,'aria-pressed':o.an===undefined?null:String(o.an),on:{click:fn}},x),th=thema(),B=th==='ampel'?null:themaBild(th),klick=()=>{if(TA.an){mikroAus();malTafel();}else{THS.z=Date.now();mikroAn();}};
-  e.className=B?'thema '+th:'';e.dataset.z=TA.an?TA.farbe:'';if(B&&th==='verkehr')B.buehne.addEventListener('click',x=>{if(x.target.closest('.figur'))klick();});
-  /* bei Urwald und Weltraum: kleine liegende Ampel unter dem Bild */
-  const klein=B&&th!=='verkehr'?h('button',{class:'ampelk','aria-label':TA.an?'Ampel ausschalten':'Ampel einschalten',on:{click:klick}},svg(`<svg viewBox="0 0 330 120" aria-hidden="true"><rect x="4" y="4" width="322" height="112" rx="56" fill="#2b3036" stroke="#1a1a1a" stroke-width="7"/>${[['r',62],['y',165],['g',268]].map(([k,x])=>`<circle class="lampe ${k}${TA.an&&TA.farbe===k?' an':''}" cx="${x}" cy="60" r="38"/>`).join('')}</svg>`)):null;
-  const links=B?h('div',{class:'tlinks'},B.buehne,th==='verkehr'?h('div',{class:'thhinten fahrbahn','aria-hidden':'true'},svg('<svg viewBox="0 0 1600 1000" preserveAspectRatio="xMinYMid slice"><g class="strasse"></g></svg>')):null,h('div',{class:'fakt',role:'status'}),h('div',{class:'thfuss'},klein,h('div',{class:'thstand'},h('div',{class:'awort'},''),h('div',{class:'thzahl'},document.createTextNode('')),h('div',{class:'thbalken'},h('b',{}))),TA.fehler?h('p',{class:'tfehl'},TA.fehler):TA.an?null:h('p',{class:'tinfo'},'Ampel antippen, dann geht es los. Aufgenommen wird nichts.'),TA.an||S.tafelEin?h('div',{class:'pegel'},h('b',{}),h('i',{class:'y',style:`left:${t.g}%`}),h('i',{class:'r',style:`left:${t.r}%`})):null)):null;
-  e.replaceChildren(...(B?[B.hinten]:[]),h('div',{class:'tkopf'},h('div',{class:'seg thwahl',role:'group','aria-label':'Aussehen der Ampel'},Object.entries(THEMEN).map(([k,x])=>kn(x.n,()=>{t.thema=k;save();THS.fakt=null;Object.assign(THS,{n:0,max:0});malTafel();},'',{an:th===k}))),h('i',{style:'flex:1'}),kn('Grenzen',()=>{S.tafelEin=!S.tafelEin;malTafel();},'',{an:!!S.tafelEin}),kn(S.tafelT?'Titelseite':'Zurück zum Sitzplan',tafelZu,'strong')),
-    links||h('div',{class:'tlinks'},ampel,h('div',{class:'awort'},''),TA.an||S.tafelEin?h('div',{class:'pegel'},h('b',{}),h('i',{class:'y',style:`left:${t.g}%`}),h('i',{class:'r',style:`left:${t.r}%`})):null,TA.fehler?h('p',{class:'tfehl'},TA.fehler):TA.an?null:h('p',{class:'tinfo'},'Ampel antippen, dann misst sie die Lautstärke. Aufgenommen wird nichts.')),
-    h('div',{class:'trechts'},S.tafelEin?tafelGrenzen(t):[feld,
+  const kn=(x,fn,k='',o={})=>h('button',{class:'btn '+k,'aria-label':o.label,'aria-pressed':o.an===undefined?null:String(o.an),on:{click:fn}},x);
+  e.className=B?'thema '+th:th==='baelle'?'baelle':'';e.dataset.z=TA.an?TA.farbe:'';if(B&&th==='verkehr')B.buehne.addEventListener('click',x=>{if(x.target.closest('.figur'))klick();});
+  const pegel=()=>TA.an||S.tafelEin?h('div',{class:'pegel',style:`--g:${t.g}%;--r:${t.r}%`},h('b',{}),h('i',{class:'y',style:`left:${t.g}%`}),h('i',{class:'r',style:`left:${t.r}%`})):null;
+  const hin=x=>TA.fehler?h('p',{class:'tfehl'},TA.fehler):TA.meld?h('p',{class:'tinfo'},TA.meld):TA.an?null:h('p',{class:'tinfo'},x);
+  /* bei Urwald, Weltraum und Bällen: kleine liegende Ampel unter dem Bild */
+  const klein=th!=='ampel'&&th!=='verkehr'?h('button',{class:'ampelk','aria-label':wort,on:{click:klick}},svg(`<svg viewBox="0 0 330 120" aria-hidden="true"><rect x="4" y="4" width="322" height="112" rx="56" fill="#232c3f"/>${[['r',62],['y',165],['g',268]].map(([k,x])=>`<circle class="lampe ${k}${TA.an&&TA.farbe===k?' an':''}" cx="${x}" cy="60" r="38"/>`).join('')}</svg>`)):null;
+  const links=th==='ampel'?h('div',{class:'tlinks'},h('button',{class:'ampel','aria-label':wort,on:{click:klick}},svg(ampelBild())),h('div',{class:'awort'},''),pegel(),hin('Ampel antippen, dann misst sie die Lautstärke. Aufgenommen wird nichts.'))
+    :h('div',{class:'tlinks'},B?B.buehne:h('canvas',{class:'balf',role:'img','aria-label':'Bälle, die tanzen, solange es leise ist'}),th==='verkehr'?h('div',{class:'thhinten fahrbahn','aria-hidden':'true'},svg('<svg viewBox="0 0 1600 1000" preserveAspectRatio="xMinYMid slice"><g class="strasse"></g></svg>')):null,h('div',{class:'fakt',role:'status'}),
+      h('div',{class:'thfuss'},klein,h('div',{class:'thstand'},h('div',{class:'awort'},''),B?h('div',{class:'thzahl'},document.createTextNode('')):h('div',{class:'thz_'},'Ist es leise, tanzen die Bälle.'),B?h('div',{class:'thbalken'},h('b',{})):null),hin('Ampel antippen, dann geht es los. Aufgenommen wird nichts.'),pegel()));
+  const phase=PHASEN.find(p=>p[0]===t.phase&&t.g===clamp(t.grund+p[2],8,84));
+  const ph=h('div',{class:'tph',role:'group','aria-label':'Wie arbeitet ihr gerade?'},PHASEN.map(([k,n])=>h('button',{'aria-pressed':String(!!phase&&phase[0]===k),on:{click:()=>phaseSetz(k)}},svg(`<svg viewBox="0 0 48 44" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PHB[k]}</svg>`),h('span',{},n))));
+  const bil=h('div',{class:'tbil'},h('div',{},h('small',{},'Ruhig seit'),h('b',{class:'truhe'},'0:00')),h('div',{},h('small',{},'Bestzeit'),h('b',{class:'tbest'},'0:00')),h('div',{class:'tst_'},h('small',{},'Je 2 ruhige Minuten'),svg(`<svg class="tstern" viewBox="0 0 132 24" role="img">${[0,1,2,3,4].map(i=>`<g transform="translate(${i*27} 0)">${STERNB(false)}</g>`).join('')}</svg>`)),
+    h('div',{class:'tverl'},h('small',{},'Letzte 5 Minuten ',h('span',{class:'tanteil'})),svg('<svg viewBox="0 0 300 40" preserveAspectRatio="none" fill="none" stroke-width="1.700" aria-hidden="true"><path class="vg"/><path class="vy"/><path class="vr"/></svg>')));
+  e.replaceChildren(...(B?[B.hinten]:[]),h('div',{class:'tkopf'},h('div',{class:'seg thwahl',role:'group','aria-label':'Aussehen der Ampel'},Object.entries(THEMEN).map(([k,x])=>kn(x.n,()=>{if(th===k)return;uebergang(()=>{t.thema=k;save();THS.fakt=null;Object.assign(THS,{n:0,max:0});malTafel();});},'',{an:th===k}))),h('i',{style:'flex:1'}),kn('Einstellen',()=>{S.tafelEin=!S.tafelEin;TA.meld='';malTafel();},'',{an:!!S.tafelEin}),kn(S.tafelT?'Übersicht':'Zurück zum Sitzplan',()=>uebergang(tafelZu,{von:'#tafel',nach:S.tafelT?'.tkl':'#obent'}),'strong')),
+    links,
+    h('div',{class:'trechts'},S.tafelEin?tafelGrenzen(t):[h('div',{class:'tpz'},ph,h('p',{class:'tphx'},phase?phase[4]:'Tipp an, wie ihr gerade arbeitet.')),feld,
       h('div',{class:'tzeit'+(TA.um?' um':'')},h('div',{class:'zeitz'},TA.um?'Zeit ist um':mmss(TA.laeuft?TA.ende-Date.now():TA.rest)),h('div',{class:'row zkn zgross'},kn('− 1',()=>uhrPlus(-1),'',{label:'Eine Minute weniger'}),TA.laeuft?kn('Pause',uhrAus,'strong zstart'):kn(TA.um?'Noch einmal':'Start',uhrAn,'strong zstart'),kn('+ 1',()=>uhrPlus(1),'',{label:'Eine Minute mehr'})),h('div',{class:'zbalken'},h('b',{style:`width:${TA.um?0:clamp((TA.laeuft?TA.ende-Date.now():TA.rest)/(t.min*6e4)*100,0,100)}%`})),
-        h('div',{class:'row zkn'},TA.laeuft?null:[5,10,15,20].map(m=>kn(m+' min',()=>uhrNeu(m),'',{an:t.min===m&&!TA.um})),kn('Zurücksetzen',()=>uhrNeu())))]));
-  zeigPegel();if(B){themaZeig();if(th==='verkehr')verkehrStart();}if(TA.laeuft)uhrTick();
+        h('div',{class:'row zkn'},TA.laeuft?null:[5,10,15,20].map(m=>kn(m+' min',()=>uhrNeu(m),'',{an:t.min===m&&!TA.um})),kn('Zurücksetzen',()=>uhrNeu()))),bil]));
+  zeigPegel();if(B){themaZeig();if(th==='verkehr')verkehrStart();}else if(th==='baelle')baelleStart();if(TA.laeuft)uhrTick();
 }
-const auftragGr=x=>{const n=Math.max(x.length,x.split('\n').length*22);return`clamp(26px,${n<30?6.2:n<70?4.8:n<150?3.6:2.6}vw,88px)`;};
+const auftragGr=x=>{const n=Math.max(x.length,x.split('\n').length*22);return`clamp(26px,${n<30?5:n<70?4:n<150?3.2:2.4}vw,80px)`;};
 function tafelGrenzen(t){
-  const schieb=(k,txt)=>h('label',{class:'grenze '+k},h('span',{},txt),h('input',{type:'range',min:5,max:98,value:t[k],'aria-label':txt,on:{input:x=>{t[k]=+x.target.value;if(t.g>t.r-6){if(k==='g')t.r=Math.min(98,t.g+6);else t.g=Math.max(5,t.r-6);}save();$('.pegel i.y').style.left=t.g+'%';$('.pegel i.r').style.left=t.r+'%';const a=$$('#tafel .grenze input');a[0].value=t.g;a[1].value=t.r;}}}));
-  const V=[['Stillarbeit',30,46],['Partnerarbeit',45,62],['Gruppenarbeit',58,75]];
-  return h('div',{class:'grenzen'},h('h2',{},'Wie laut darf es sein?'),h('div',{class:'row'},V.map(([n,g,r])=>h('button',{class:'btn','aria-pressed':String(t.g===g&&t.r===r),on:{click:()=>{t.g=g;t.r=r;save();malTafel();}}},n))),schieb('g','Ab hier Gelb'),schieb('r','Ab hier Rot'),
-    thema()==='ampel'?null:[h('h2',{style:'font-size:22px'},'Wie schnell kommt etwas dazu?'),h('div',{class:'row'},[[30,'alle 30 Sekunden'],[60,'jede Minute'],[120,'alle 2 Minuten'],[180,'alle 3 Minuten']].map(([s,x])=>h('button',{class:'btn','aria-pressed':String(t.schritt===s),on:{click:()=>{t.schritt=s;save();malTafel();}}},x)),h('button',{class:'btn',on:{click:()=>{S.tafelEin=false;themaNeu();}}},'Von vorn beginnen'))],
-    TA.an?h('button',{class:'btn',on:{click:()=>{t.g=clamp(Math.round(TA.mittel+8),8,86);t.r=clamp(t.g+16,14,98);save();malTafel();}}},'So laut wie jetzt ist in Ordnung'):null,h('p',{class:'leise'},'Der Balken unter der Ampel zeigt, wie laut es gerade ist. Jedes Gerät hört etwas anders, darum stell die Grenzen am besten einmal im Klassenraum ein.'),h('button',{class:'btn strong',on:{click:()=>{S.tafelEin=false;malTafel();}}},'Fertig'));
+  const schieb=(k,txt)=>h('label',{class:'grenze '+k},h('span',{},txt),h('input',{type:'range',min:5,max:98,value:t[k],'aria-label':txt,on:{input:x=>{t[k]=+x.target.value;if(t.g>t.r-6){if(k==='g')t.r=Math.min(98,t.g+6);else t.g=Math.max(5,t.r-6);}save();const q=$('.pegel');q.style.setProperty('--g',t.g+'%');q.style.setProperty('--r',t.r+'%');$('.pegel i.y').style.left=t.g+'%';$('.pegel i.r').style.left=t.r+'%';const a=$$('#tafel .grenze input');a[0].value=t.g;a[1].value=t.r;}}}));
+  return h('div',{class:'grenzen'},h('h2',{},'An den Raum anpassen'),h('div',{class:'row'},h('button',{class:'btn strong',disabled:!!TA.probe,on:{click:()=>{const los=()=>{if(!TA.an)return;TA.meld='';TA.probe={t:Date.now(),w:[]};malTafel();};if(TA.an)los();else mikroAn().then(los);}}},TA.probe?'Ich höre zu …':'3 Sekunden zuhören')),h('p',{class:'leise'},'Am besten, wenn alle leise sitzen. Lüfter und Straße zählen dann nicht mehr mit, und alle vier Phasen passen zu diesem Raum.'),
+    h('h2',{},'Von Hand'),schieb('g','Ab hier Gelb'),schieb('r','Ab hier Rot'),
+    h('h2',{},'Gong'),h('div',{class:'row'},[[false,'Aus'],[true,'Leiser Ton, wenn es länger zu laut ist']].map(([k,x])=>h('button',{class:'btn','aria-pressed':String(!!t.gong===k),on:{click:()=>{t.gong=k;save();tonBereit();if(k)gong(true);malTafel();}}},x))),
+    hatBild()?[h('h2',{},'Wie schnell kommt etwas dazu?'),h('div',{class:'row'},[[30,'alle 30 Sekunden'],[60,'jede Minute'],[120,'alle 2 Minuten'],[180,'alle 3 Minuten']].map(([s,x])=>h('button',{class:'btn','aria-pressed':String(t.schritt===s),on:{click:()=>{t.schritt=s;save();malTafel();}}},x)),h('button',{class:'btn',on:{click:()=>{S.tafelEin=false;themaNeu();}}},'Von vorn beginnen'))]:null,
+    h('div',{class:'row'},h('button',{class:'btn strong',on:{click:()=>{S.tafelEin=false;malTafel();}}},'Fertig')));
+}
+/* ----- Bälle: Ist es leise, tanzen sie. Wird es laut, bleiben sie liegen und schauen traurig. Lärm löst auch hier nichts Lustiges aus. ----- */
+const BAL={L:[],b:0,a:0};
+function baelleStart(){
+  const cv=$('#tafel .balf');if(!cv)return;cancelAnimationFrame(THS.raf);const F=['#ff9db8','#8cc4ff','#ffd84d','#93d8a4','#c9a8f0','#ffb27a','#7fd8d4'],x=cv.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1);let z0=0,p=0;
+  const mass=()=>{const b=cv.clientWidth,a=cv.clientHeight;if(b===BAL.b&&a===BAL.a&&cv.width)return;cv.width=b*dpr;cv.height=a*dpr;const n=26,g=Math.sqrt(b*a);if(BAL.L.length!==n||BAL.b!==b)BAL.L=Array.from({length:n},(_,i)=>{const r=g*(.036+((i*7)%5)*.0075);return{r,x:r+Math.random()*(b-2*r),y:a-r-Math.random()*a*.4,vx:0,vy:0,f:F[i%7],l:0};});BAL.b=b;BAL.a=a;};
+  const mal=t=>{if(!S.tafel||thema()!=='baelle'||!cv.isConnected)return;mass();const dt=Math.min(.033,z0?(t-z0)/1000:.016);z0=t;const wach=TA.an&&!TA.probe,rot=wach&&TA.farbe==='r';p+=((wach?{g:.62,y:.22,r:0}[TA.farbe]||0:0)-p)*.05;const{L,b,a}=BAL,G=a*2.6;
+    for(const q of L){q.vy+=G*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=.995;if(q.x<q.r){q.x=q.r;q.vx=Math.abs(q.vx)*.7;}if(q.x>b-q.r){q.x=b-q.r;q.vx=-Math.abs(q.vx)*.7;}if(q.y<q.r){q.y=q.r;q.vy=Math.abs(q.vy)*.4;}
+      if(q.y>a-q.r){q.y=a-q.r;q.vy=q.vy>40?-q.vy*.42:0;q.vx*=.9;}
+      if(!ruhig.matches&&p>.08&&Math.abs(q.vy)<60&&Math.random()<p*dt*1.6){q.vy=-Math.sqrt(2*G*a*.62*p)*(.5+Math.random()*.5);q.vx+=(Math.random()-.5)*b*.3*p;}q.l+=((wach?1:0)-q.l)*.1;}
+    for(let k=0;k<3;k++)for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const A=L[i],B=L[j],dx=B.x-A.x,dy=B.y-A.y,d=Math.hypot(dx,dy)||1,o=A.r+B.r-d;if(o<=0)continue;const nx=dx/d,ny=dy/d;A.x-=nx*o/2;A.y-=ny*o/2;B.x+=nx*o/2;B.y+=ny*o/2;const v=(B.vx-A.vx)*nx+(B.vy-A.vy)*ny;if(v<0){A.vx+=v*nx*.6;A.vy+=v*ny*.6;B.vx-=v*nx*.6;B.vy-=v*ny*.6;}}
+    for(const q of L){q.x=clamp(q.x,q.r,b-q.r);q.y=clamp(q.y,q.r,a-q.r);}
+    x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,b,a);
+    for(const q of L){const g=x.createRadialGradient(q.x-q.r*.35,q.y-q.r*.4,q.r*.1,q.x,q.y,q.r);g.addColorStop(0,'#fff');g.addColorStop(.35,q.f);g.addColorStop(1,q.f);x.fillStyle=g;x.beginPath();x.arc(q.x,q.y,q.r,0,7);x.fill();
+      x.strokeStyle=x.fillStyle='#1d2640';x.lineWidth=Math.max(1.6,q.r*.07);x.lineCap='round';const ax=q.r*.3,ay=q.y-q.r*.05;for(const n of[-1,1]){x.beginPath();if(q.l>.5){x.arc(q.x+n*ax,ay,q.r*.1,0,7);x.fill();}else{x.arc(q.x+n*ax,ay-q.r*.06,q.r*.13,.35,2.8);x.stroke();}}
+      x.beginPath();if(rot)x.arc(q.x,q.y+q.r*.5,q.r*.19,3.6,5.8);else x.arc(q.x,q.y+q.r*.18,q.r*.2,.5,2.64);x.stroke();}
+    THS.raf=requestAnimationFrame(mal);};THS.raf=requestAnimationFrame(mal);
 }
 /* ===== Themen für die Ampel: Verkehr, Urwald, Weltraum =====
    Ist es ruhig, wächst etwas: ein Tier, ein Haus, ein Planet mehr. Bei Gelb steht es still. Erst wenn es lange zu laut ist,
    geht langsam wieder etwas verloren, aber nie mehr als die Hälfte. Laut sein löst absichtlich nichts Lustiges aus. */
 const THN=8;
-const THEMEN={ampel:{n:'Klassisch'},verkehr:{n:'Verkehr',was:n=>'Eure Stadt wächst: '+n+' von 8',ziel:'Die Stadt ist fertig!'},urwald:{n:'Urwald',was:n=>n+' von 8 Tieren sind da',ziel:'Alle Tiere sind da!'},all:{n:'Weltraum',was:n=>n?'Station '+n+' von 8 erreicht':'Unterwegs zum Mond',ziel:'Ihr seid am Ziel!'}};
+const THEMEN={ampel:{n:'Klassisch'},baelle:{n:'Bälle'},verkehr:{n:'Verkehr',was:n=>'Eure Stadt wächst: '+n+' von 8',ziel:'Die Stadt ist fertig!'},urwald:{n:'Urwald',was:n=>n+' von 8 Tieren sind da',ziel:'Alle Tiere sind da!'},all:{n:'Weltraum',was:n=>n?'Station '+n+' von 8 erreicht':'Unterwegs zum Mond',ziel:'Ihr seid am Ziel!'}};
 const RAND=760,TL='stroke="#1a1a1a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"';
 /* ----- Orang-Utan: schläft bei Grün, mahnt bei Gelb, hält sich bei Rot die Ohren zu. Zugleich das Klassentier. ----- */
 function orangKopf(z){
@@ -156,11 +211,11 @@ function szene(th){
 }
 /* ----- Ablauf ----- */
 const THS={n:0,max:0,z:0,rotSeit:0,gast:0,fakt:null,raf:0,wagen:[]};
-const thema=()=>{const t=tafelSet().thema;return THEMEN[t]?t:'ampel';};
+const thema=()=>{const t=tafelSet().thema;return THEMEN[t]?t:'ampel';},hatBild=()=>!['ampel','baelle'].includes(thema());
 function themaNeu(){Object.assign(THS,{n:0,max:0,z:Date.now(),rotSeit:0,fakt:null,voll:false});if(S.tafel)malTafel();}
 /* läuft bei jeder Messung mit: grün wächst, gelb wartet, langes Rot nimmt langsam wieder weg */
 function themaTick(){
-  if(thema()==='ampel')return;const j=Date.now(),dt=Math.min(1,(j-(THS.z||j))/1000);THS.z=j;const s=(tafelSet().schritt||60),alt=Math.floor(THS.n);
+  if(!hatBild())return;const j=Date.now(),dt=Math.min(1,(j-(THS.z||j))/1000);THS.z=j;const s=(tafelSet().schritt||60),alt=Math.floor(THS.n);
   if(TA.farbe==='g'){THS.rotSeit=0;THS.n=Math.min(THN,THS.n+dt/s);THS.max=Math.max(THS.max,THS.n);}
   else if(TA.farbe==='r'){THS.rotSeit=THS.rotSeit||j;if(j-THS.rotSeit>5000)THS.n=Math.max(Math.floor(THS.max/2),THS.n-dt/s*1.5);}else THS.rotSeit=0;
   const neu=Math.floor(THS.n);if(neu>alt)themaDa(neu-1);
@@ -175,7 +230,7 @@ function themaGast(){
   else{const l=$$('.ding.da .tierg',e);if(l.length&&!ruhig.matches)l[Math.random()*l.length|0].animate([{transform:'none'},{transform:'translateY(-22px) rotate(-5deg)'},{transform:'none'},{transform:'translateY(-12px) rotate(4deg)'},{transform:'none'}],{duration:1100,easing:'ease-in-out'});}
 }
 function themaZeig(){
-  const e=$('#tafel'),th=thema();if(!S.tafel||th==='ampel')return;const zst=TA.an?TA.farbe:'',n=Math.floor(THS.n+1e-6),q=$('.szene',e);if(!q)return;
+  const e=$('#tafel'),th=thema();if(!S.tafel||!hatBild())return;const zst=TA.an?TA.farbe:'',n=Math.floor(THS.n+1e-6),q=$('.szene',e);if(!q)return;
   if(q.dataset.z!==zst){q.dataset.z=zst;e.dataset.z=zst;$('.figur',e).innerHTML=szene(th).figur(zst);}
   $$('.ding',e).forEach((d,i)=>{const da=i<n;if(d.classList.contains('da')!==da)d.classList.toggle('da',da);});$$('.wuchs',e).forEach((d,i)=>d.classList.toggle('da',i<Math.ceil(THS.n+1)));
   if(th==='all')allZeig(e,n);

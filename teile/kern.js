@@ -1,7 +1,7 @@
 'use strict';
 /* Gemeinsame Grundlage: Daten, Speichern, Fenster, Import, Sicherung, Drucken. Alle Bereiche greifen hierauf zu. */
 /* ===== Helfer ===== */
-const VERSION='3.21';
+const VERSION='3.22';
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 function h(tag,props,...kids){
@@ -220,7 +220,7 @@ const fachWahl=(c,f,fn)=>{const A=faecherAlle(c);return A.length<2?null:h('div',
 /* ----- Fächer und Räume einer Klasse ----- */
 function fachTeil(c){
   const X=c.fx||[],T=ttVon(c),um=async(x,v)=>{v=v.trim();if(!v||v===x.f)return neu();const y=X.find(q=>q!==x&&gleichF(q.f,v));if(y&&!await frage('Mit „'+fachZeig(y.f)+'“ zusammenlegen?','Alle Stunden und Noten von „'+(fachZeig(x.f)||'ohne Fach')+'“ zählen dann zu „'+fachZeig(y.f)+'“. Das lässt sich nicht rückgängig machen.','Zusammenlegen','Abbrechen'))return neu();fachUm(c,x.f,v);save();neu();render();};
-  return[h('h3',{},'Fächer und Räume'),h('p',{class:'leise',style:'margin:-4px 0 8px'},'Jedes Fach hat ein eigenes Feld auf der Titelseite, eigene Stunden und eine eigene Note. Die Schüler sind in allen Fächern dieselben.'),
+  return[h('h3',{},'Fächer und Räume'),h('p',{class:'leise',style:'margin:-4px 0 8px'},'Jedes Fach hat ein eigenes Feld in der Übersicht, eigene Stunden und eine eigene Note. Die Schüler sind in allen Fächern dieselben.'),
     X.map(x=>{const imPlan=T.filter(z=>gleichF(zFach(z,c),x.f)),R=[...new Set(imPlan.map(z=>(room(z.r)||{}).name).filter(Boolean))],n=db.lessons.filter(l=>l.cid===c.id&&stdFach(l,c,x.f)).length;return h('div',{class:'li fachz'},h('button',{class:'x fsym','aria-label':'Symbol und Farbe von '+(fachZeig(x.f)||c.name),style:'background:'+klFarbe(c.id,x.f),on:{click:()=>mKlKachel(c,x.f)}},symBild(klSym(c,x.f))),
       h('div',{class:'g'},h('input',{type:'text',lang:'de',value:x.f,placeholder:'Fach, z. B. Mathe','aria-label':'Fach',on:{change:e=>um(x,e.target.value)}}),h('small',{},[imPlan.length?'Stundenplan: '+mehr(imPlan.length,'Stunde','Stunden')+' pro Woche'+(R.length?' in '+R.join(' und '):''):'nicht im Stundenplan',n?n+' gehalten':''].filter(Boolean).join(', '))),
       imPlan.length&&R.length?null:h('label',{class:'f'},'Raum',raumWahl(x.r||c.raum||db.rooms[0].id,v=>{x.r=v;save();render();neu();})),
@@ -231,7 +231,7 @@ function fachTeil(c){
 function mFachNeu(c){
   let f='',r=c.raum&&room(c.raum)?c.raum:db.rooms[0].id;const std=new Set();fenster(c.name+': neues Fach',()=>{const i=h('input',{type:'text',lang:'de',value:f,placeholder:'Zum Beispiel: Nawi','aria-label':'Fach'}),los=()=>{f=i.value.trim();if(!f)return i.focus();if((c.fx||[]).some(x=>gleichF(x.f,f)))return toast('Dieses Fach hat die '+c.name+' schon');
       /* Bisher ohne Fach? Dann erst fragen, wie das bisherige heißt */
-      c.fx=c.fx||[];c.fx.push({f,r,m:1});for(const k of std)db.tt.cells[k]={c:c.id,r,f};S.auto=null;fachStunden();save();MODS.length=0;malFenster();const ohne=c.fx.find(x=>!nrm(x.f));if(S.start)startZu();waehle(c.id,r,true,f);toast(uName(c,f)+' hat jetzt ein eigenes Feld auf der Titelseite'+(ohne?'. Gib dem bisherigen Fach unter Menü, „Schüler“ noch einen Namen':''));};
+      c.fx=c.fx||[];c.fx.push({f,r,m:1});for(const k of std)db.tt.cells[k]={c:c.id,r,f};S.auto=null;fachStunden();save();MODS.length=0;malFenster();const ohne=c.fx.find(x=>!nrm(x.f));if(S.start)startZu();waehle(c.id,r,true,f);toast(uName(c,f)+' hat jetzt ein eigenes Feld in der Übersicht'+(ohne?'. Gib dem bisherigen Fach unter Menü, „Schüler“ noch einen Namen':''));};
     i.addEventListener('input',()=>{f=i.value;});i.addEventListener('keydown',e=>{if(e.key==='Enter')los();});
     return[h('p',{},'Die Schüler der '+c.name+' sind gleich dabei, mit Fotos und Beziehungen. Plus, Minus und Noten fangen für das neue Fach bei null an.'),h('div',{style:'display:grid;gap:12px;margin-bottom:16px'},h('label',{class:'f'},'Fach',i),h('label',{class:'f'},'Raum',raumWahl(r,v=>{r=v;}))),h('h3',{},'Wann ist der Unterricht?'),stdGitter(k=>std.has(k),k=>{if(std.has(k))std.delete(k);else std.add(k);neu();},()=>f||'neu'),h('div',{class:'row',style:'margin-top:16px'},h('button',{class:'btn strong',on:{click:los}},'Anlegen'),h('button',{class:'btn',on:{click:zu}},'Abbrechen'))];},{w:600});
 }
@@ -335,7 +335,7 @@ function addEv(sid,k){
   l.ev.push(e);if(war)l.abs=l.abs.filter(x=>x!==sid);
   undoPush(NAMEN[k]+' für '+kurz(s),()=>{l.ev=l.ev.filter(x=>x.id!==e.id);if(war)l.abs.push(sid);});
   save();render();
-  toast((S.data?NAMEN[k]+' für '+kurz(s)+(war?', ist also doch da':''):'Eingetragen'),true);
+  toast((markenAn()?NAMEN[k]+' für '+kurz(s)+(war?', ist also doch da':''):'Eingetragen'),true);
 }
 /* Liste „Ohne Hausaufgabe“: ein Tipp trägt das H ein, noch ein Tipp nimmt es zurück */
 const hatH=(sid,l=aktiv())=>!!l&&l.ev.some(e=>e.s===sid&&e.k==='H');
@@ -364,7 +364,7 @@ function toast(text,mitUndo){
 /* ===== Fenster ===== */
 const MODS=[];
 function fenster(titel,bau,o={}){
-  const m={titel,bau,o};MODS.push(m);malFenster();return m;
+  const m={titel,bau,o};MODS.push(m);malFenster();if(!o.still)fensterAuf();return m;
 }
 function malFenster(){
   const r=$('#mods'),alt=r.querySelector('.bd'),oben=MODS[MODS.length-1],y=alt&&S.fTop===oben?alt.scrollTop:0;r.replaceChildren();
@@ -374,7 +374,7 @@ function malFenster(){
     h('header',{},h('h2',{},titel),h('button',{class:'x','aria-label':'Schließen',on:{click:zu}},ic('zu',22))),bd);
   r.append(h('div',{class:'veil',on:{pointerdown:e=>{if(e.target.classList.contains('veil')&&!oben.o.fest)zu();}}},box));bd.scrollTop=y;
 }
-function zu(){const m=MODS.pop();malFenster();if(m&&m.o.zu)m.o.zu();if(!MODS.length)render();}
+function zu(){const m=MODS.pop();if(m&&m.o.vor)m.o.vor();malFenster();if(m&&m.o.zu)m.o.zu();if(!MODS.length)render();}
 function alleZu(){MODS.length=0;malFenster();render();}
 function neu(){if(MODS.length)malFenster();}
 function frage(titel,text,ja,nein='Abbrechen',warn){
@@ -429,7 +429,7 @@ function mKorb(cid){
 /* ----- Menü, Info ----- */
 function mMenue(){
   fenster('Menü',()=>{const c=cls(),teil=(t,...k)=>[h('h3',{},t),h('div',{class:'menue'},k)];return[
-    c?teil('Klasse '+uName(c),bigBtn('jm','Schüler',()=>mKlasse(c.id)),bigBtn('liste','Übersicht und Noten',()=>mUebersicht('noten')),bigBtn('teilen','Drucken',mDrucken)):h('div',{class:'menue'},bigBtn('plus','Klasse anlegen',neueKlasse,'strong')),
+    c?teil('Klasse '+uName(c),bigBtn('jm','Schüler',()=>mKlasse(c.id)),bigBtn('liste','Noten und Protokoll',()=>mUebersicht('noten')),bigBtn('teilen','Drucken',mDrucken)):h('div',{class:'menue'},bigBtn('plus','Klasse anlegen',neueKlasse,'strong')),
     teil('Zeiten',bigBtn('uhr','Stundenplan und Epochen',()=>mStundenplan()),db.classes.some(k=>k.alt)?bigBtn('stapel','Frühere Klassen',mAlte):null),
     teil('App',bigBtn('ablage','Importieren',mImport),bigBtn('teilen','Sicherung',mSicherung),bigBtn('muell','Papierkorb'+((S.korb||[]).length?' ('+S.korb.length+')':''),()=>mKorb()),bigBtn('auge','Einstellungen',mAussehen),bigBtn('info','So geht’s',mInfo)),
     h('p',{class:'leise',style:'margin-top:22px'},db.set.backup?'Letzte Sicherung: '+dLang(isoOf(new Date(db.set.backup)))+'. ':'Noch keine Sicherung gemacht. ','Version '+VERSION)];},{w:760});
@@ -439,8 +439,9 @@ function mAussehen(){
     h('h3',{},'Hell oder dunkel'),h('div',{class:'row'},[['','Hell'],['an','Dunkel'],['auto','Wie das iPad']].map(([k,t])=>h('button',{class:'btn small','aria-pressed':String((db.set.dunkel||'')===k),on:{click:()=>{db.set.dunkel=k;save();render();neu();}}},t))),
     h('h3',{},'Womit wird gezeichnet?'),h('div',{class:'row'},h('button',{class:'btn small','aria-pressed':String(!db.set.stift),on:{click:()=>{db.set.stift=false;save();neu();}}},'Finger und Stift'),h('button',{class:'btn small','aria-pressed':String(!!db.set.stift),on:{click:()=>{db.set.stift=true;save();neu();}}},'Nur mit dem Stift')),
     h('p',{class:'leise',style:'margin-top:8px'},db.set.stift?'Der Finger tippt, schiebt und zoomt nur noch.':'Zum Zoomen zwei Finger nehmen.'),
-    h('h3',{},'Beim Öffnen der App'),h('div',{class:'row'},h('button',{class:'btn small','aria-pressed':String(db.set.start!==false),on:{click:()=>{db.set.start=true;save();neu();}}},'Titelseite'),h('button',{class:'btn small','aria-pressed':String(db.set.start===false),on:{click:()=>{db.set.start=false;save();neu();}}},'Gleich der Sitzplan')),
-    h('h3',{},'Klassen auf der Titelseite'),h('div',{class:'row'},h('button',{class:'btn small',on:{click:mBuendel}},{fach:'Nach Fach gebündelt',stufe:'Nach Stufe gebündelt',eigen:'Eigene Bündel'}[db.set.buendel]||'Einzeln',', ändern')),
+    h('h3',{},'Beim Öffnen der App'),h('div',{class:'row'},[[true,'Übersicht'],['dash','Dashboard'],[false,'Sitzplan']].map(([k,t])=>h('button',{class:'btn small','aria-pressed':String((db.set.start===undefined||db.set.start===null?true:db.set.start)===k),on:{click:()=>{db.set.start=k;save();neu();}}},t))),h('p',{class:'leise',style:'margin-top:8px'},'Läuft gerade eine Stunde, öffnet sich immer gleich ihr Sitzplan.'),
+    h('h3',{},'Plus und Minus am Platz'),h('div',{class:'row'},[[true,'Immer zeigen'],[false,'Nur, wenn „Daten“ an ist']].map(([k,t])=>h('button',{class:'btn small','aria-pressed':String((db.set.marken!==false)===k),on:{click:()=>{db.set.marken=k;save();render();neu();}}},t))),h('p',{class:'leise',style:'margin-top:8px'},'Die Zeichen bleiben die ganze Stunde stehen, mindestens anderthalb Stunden.'),
+    h('h3',{},'Klassen in der Übersicht'),h('div',{class:'row'},h('button',{class:'btn small',on:{click:mBuendel}},{fach:'Nach Fach gebündelt',stufe:'Nach Stufe gebündelt',eigen:'Eigene Bündel'}[db.set.buendel]||'Einzeln',', ändern')),
     h('h3',{},'Weiteres'),h('div',{class:'row'},h('button',{class:'btn',on:{click:()=>mPin()}},ic('schloss',20),db.set.pin?'PIN ändern':'PIN einrichten'),cls()?h('button',{class:'btn',on:{click:mTier}},orangIcon(24),h('span',{},'Klassentier')):null)];},{w:640});
 }
 function mDrucken(){
@@ -459,18 +460,20 @@ function mInfo(){
   fenster('So geht’s',()=>[
     h('h3',{style:'margin-top:4px'},'Auf einen Platz zeichnen'),
     h('div',{class:'gest'},r(z('<path d="M28 9V39M13 24H43"/>'),'Plus','für gute Mitarbeit, zählt +1. Zwei Plus hintereinander zählen doppelt.'),r(z('<path d="M13 24H43"/>'),'Minus','für schwache Mitarbeit, zählt −1.'),r(z('<circle cx="28" cy="24" r="14"/>'),'Kreis','heißt neutral, zählt 0.'),r(z('<path d="M17 9V39M39 9V39M17 24H39"/>'),'H','heißt Hausaufgabe fehlt, zählt wie ein Minus. Pro Stunde nur einmal.')),
-    h('p',{class:'leise',style:'margin-top:10px'},'Es zählt, auf welchem Tisch du anfängst. Über den Rand hinaus ist in Ordnung. Das erkannte Zeichen blinkt am Platz kurz auf.'),
+    h('p',{class:'leise',style:'margin-top:10px'},'Es zählt, auf welchem Tisch du anfängst. Über den Rand hinaus ist in Ordnung. Das erkannte Zeichen bleibt am Platz stehen, die ganze Stunde und mindestens anderthalb Stunden lang.'),
     h('h3',{},'Berühren'),
-    h('div',{class:'gest'},r(ic('tipp',36),'Kurz tippen','öffnet die große Schülerkarte mit Übersicht, Note und Notizen.'),r(h('span',{style:'display:flex'},ic('hoch',30),ic('runter',30)),'Halten und wischen','Finger auf dem Platz halten, dann erscheint ein Rad mit Plus, Minus, H, Daumen, „fehlt“, „Sonderplatz“ und „Notiz“. In die Richtung wischen und loslassen, oder loslassen und dann antippen. Die Daumen färben den Namen: grün bei gutem Verhalten, orange bis rot bei schlechtem. In die Note gehen sie nicht ein.'),
-      r(z('<circle cx="16" cy="34" r="6"/><circle cx="40" cy="14" r="6"/><path d="M22 28l12-9" stroke-width="3" stroke-dasharray="3 6"/>'),'Zwei Finger','auseinanderziehen macht den Plan größer, zusammenziehen macht ihn kleiner. Vergrößert lässt er sich an einer freien Stelle verschieben. „Alles zeigen“ führt zurück.'),r(ic('lupe',30),'Zweimal tippen','auf einen Tisch zoomt sanft auf diesen Tisch. Noch einmal zweimal tippen führt zurück.')),
+    h('div',{class:'gest'},r(ic('tipp',36),'Kurz tippen','zoomt an den Schüler heran und stellt seine Fakten als Kreis um ihn herum. „Übersicht“ öffnet die ganze Karte. Die Zeichen von heute stehen in der Mitte, ein Tipp nimmt eines zurück. Tipp daneben führt zurück zum ganzen Raum.'),r(h('span',{style:'display:flex'},ic('hoch',30),ic('runter',30)),'Halten und wischen','Finger auf dem Platz halten, dann erscheint ein Kreis: in der Mitte die Übersicht, außen Plus, Minus, H, Daumen, „fehlt“, „Versetzen“ und „Notiz“. In die Richtung wischen und loslassen, oder loslassen und dann antippen. Die Daumen färben den Namen: grün bei gutem Verhalten, orange bis rot bei schlechtem. In die Note gehen sie nicht ein.'),
+      r(z('<circle cx="16" cy="34" r="6"/><circle cx="40" cy="14" r="6"/><path d="M22 28l12-9" stroke-width="3" stroke-dasharray="3 6"/>'),'Zwei Finger','auseinanderziehen macht den Plan größer, zusammenziehen macht ihn kleiner. Vergrößert lässt er sich an einer freien Stelle verschieben. „Alles zeigen“ führt zurück.')),
     h('h3',{},'Was die Farben bedeuten'),h('p',{},'Der Kreis am Platz (im Comic das bunte Stück oben am Tisch) zeigt Blau für Jungen und Rosa für Mädchen, Grau heißt noch offen. Ändern oder ausschalten geht unter Menü, „Schüler“, „Junge/Mädchen“. Der Name wird grün bei gutem Verhalten und orange bis rot bei schlechtem. Plus und Minus färben nichts.'),
     h('h3',{},'Stunde starten'),h('p',{},'Eine Stunde beginnt nur, wenn du oben auf „Stunde starten“ tippst. Steht im Stundenplan gerade diese Klasse, fragt die App, ob du starten willst.'),
-    h('h3',{},'Vier Bereiche'),h('p',{},'Die Titelseite erscheint beim Öffnen und über das Haus oben links. Dort stehen Sitzplan, Stundenplan, Lärmampel und Dashboard, jeder für sich. Alle nutzen dieselben Daten: Was du im Stundenplan änderst, gilt sofort auch im Sitzplan. Läuft gerade eine Stunde, öffnet sich gleich der Sitzplan.'),
-    h('h3',{},'Stundenplan'),h('p',{},'Ein Tipp auf eine Stunde öffnet immer ihre Sitzordnung, mit Klasse, Fach und Raum. Im Sitzplan liegt der Stundenplan als Reiter oben in der Mitte und klappt durchsichtig über den Raum. „Eintragen“ zeigt dort freie Stunden mit einem Plus und trägt Tests und Hausaufgaben ein. Legst du eine Klasse, ein Fach oder einen Raum neu an, tippst du gleich die Stunden dazu an. Später geht das unter Menü, „Schüler“, „Stunden im Stundenplan“. Themen liest die App unter Menü, „Importieren“ ein: eine Tabelle mit Datum, Klasse und Thema.'),
+    h('h3',{},'Vier Bereiche'),h('p',{},'Die Übersicht erscheint beim Öffnen und über das Haus oben links. Dort stehen Sitzplan, Stundenplan, Lärmampel und Dashboard, jeder für sich. Womit die App startet, stellst du unter Menü, „Einstellungen“ ein. Alle nutzen dieselben Daten: Was du im Stundenplan änderst, gilt sofort auch im Sitzplan. Läuft gerade eine Stunde, öffnet sich gleich der Sitzplan.'),
+    h('h3',{},'Stundenplan'),h('p',{},'Ein Tipp auf eine Stunde öffnet immer ihre Sitzordnung, mit Klasse, Fach und Raum. Im Sitzplan liegt der Stundenplan als Reiter oben in der Mitte und gleitet wie eine Glasscheibe über den Raum. „Eintragen“ zeigt dort freie Stunden mit einem Plus und trägt Tests und Hausaufgaben ein. Legst du eine Klasse, ein Fach oder einen Raum neu an, tippst du gleich die Stunden dazu an. Später geht das unter Menü, „Schüler“, „Stunden im Stundenplan“. Themen liest die App unter Menü, „Importieren“ ein: eine Tabelle mit Datum, Klasse und Thema.'),
     h('h3',{},'Dashboard'),h('p',{},'Hier stehen deine Kacheln, zum Beispiel Uhr, Zeit bis zur Pause, Tests, Wetter, Kalender und Aufgaben. Halte eine Kachel lange gedrückt oder tipp auf den Stift oben rechts: Dann ziehst du sie an eine andere Stelle und am blauen Punkt größer oder kleiner. Das Schloss hält sie fest, „Selbst ausrichten“ ordnet alles andere darum herum. „Kacheln“ schaltet jede einzeln an oder aus. Nur für das Wetter geht die App ins Internet.'),
-    h('h3',{},'Leiste an der Seite'),h('p',{},'Oben steht, was zum Unterricht gehört: Daten, Fehlt, Wer?, Gruppen und Kursliste. „Sitzordnung“ öffnet das Umsetzen und zeigt dazu Beziehung und Tische, „Unterricht“ an derselben Stelle führt zurück. Was man selten braucht, liegt in den Leisten unten hinter „Mehr“.'),
+    h('h3',{},'Leiste an der Seite'),h('p',{},'Oben steht, was zum Unterricht gehört: Daten, Fehlt, Wer?, Gruppen und Kursliste. „Sitzordnung“ öffnet das Umsetzen und zeigt dazu Beziehung, Tische und Räume, „Unterricht“ an derselben Stelle führt zurück. Was man selten braucht, liegt in den Leisten unten hinter „Mehr“.'),
+    h('h3',{},'Räume'),h('p',{},'Unter „Sitzordnung“, „Räume“ wechselst du den Raum, gibst ihm einen anderen Namen, machst ihn zum Klassenraum oder Labor, wählst den Boden und stellst Wände, Möbel und Deko auf. Ein Tipp auf den offenen Raum oben führt auch dorthin.'),
+    h('h3',{},'Lärmampel'),h('p',{},'Tipp an, wie ihr gerade arbeitet: Stille, Flüstern, Zu zweit oder Gruppe. Danach richtet sich, ab wann Gelb und Rot kommen. „Einstellen“, „3 Sekunden zuhören“ passt die Ampel an den Raum an. Für je zwei ruhige Minuten gibt es einen Stern, und die Bestzeit merkt sich die App für jede Klasse. Aufgenommen wird nichts.'),
     h('h3',{},'Zeichnen'),h('p',{},'Was du auf einen Tisch zeichnest, verschwindet nach kurzer Zeit von selbst. Ein erkanntes Zeichen ist dann gezählt.'),
-    h('h3',{},'Kursliste'),h('p',{},'Hier legst du unter „Fehlt“, beim Umsetzen unter „Mehr“ oder in der Leiste rechts fest, wer in einem Raum nie dabei ist, zum Beispiel nur im Fachraum. Vorschläge, „Wer?“ und „Fehlt“ lassen ihn dort weg. In den anderen Räumen bleibt alles, wie es ist. Schüler mit G, L oder einem eigenen Kürzel stehen dort in eigenen Gruppen und lassen sich zusammen herausnehmen.'),h('h3',{},'Klasse, Fach und Raum'),h('p',{},'Eine Klasse kann mehrere Fächer haben, und jedes Fach mehrere Räume. Jedes Fach hat ein eigenes Feld auf der Titelseite, eigene Stunden, eigene Zeichen und eine eigene Note. Schüler, Fotos, Beziehungen und Notizen gelten für die ganze Klasse. Fächer kommen aus dem Stundenplan, weitere legst du unter Menü, „Schüler“ mit „Fach dazu“ an. Die Reihenfolge der Klassen oben änderst du, indem du eine kurz hältst und zur Seite schiebst. Oben stehen nur die Räume des offenen Fachs. Den Raum änderst du unter „Sitzordnung“, „Tische“ mit dem Knopf „Raum“.'),
+    h('h3',{},'Kursliste'),h('p',{},'Hier legst du unter „Fehlt“, beim Umsetzen unter „Mehr“ oder in der Leiste rechts fest, wer in einem Raum nie dabei ist, zum Beispiel nur im Fachraum. Vorschläge, „Wer?“ und „Fehlt“ lassen ihn dort weg. In den anderen Räumen bleibt alles, wie es ist. Schüler mit G, L oder einem eigenen Kürzel stehen dort in eigenen Gruppen und lassen sich zusammen herausnehmen.'),h('h3',{},'Klasse, Fach und Raum'),h('p',{},'Eine Klasse kann mehrere Fächer haben, und jedes Fach mehrere Räume. Jedes Fach hat ein eigenes Feld in der Übersicht, eigene Stunden, eigene Zeichen und eine eigene Note. Schüler, Fotos, Beziehungen und Notizen gelten für die ganze Klasse. Fächer kommen aus dem Stundenplan, weitere legst du unter Menü, „Schüler“ mit „Fach dazu“ an. Die Reihenfolge der Klassen oben änderst du, indem du eine kurz hältst und zur Seite schiebst. Oben stehen nur die Räume des offenen Fachs. Den Raum änderst du unter „Sitzordnung“, „Räume“.'),
     h('h3',{},'Förderbedarf'),h('p',{},'Auf der Schülerkarte oder unter Menü, „Schüler“, „Förderbedarf“ trägst du Kürzel wie L oder G ein. Dort steht auch, wie viele Kopien du von welcher Fassung brauchst. Auf dem Sitzplan stehen die Kürzel nur, wenn „Daten“ an ist.'),
     h('h3',{},'Klassentier'),h('p',{},'Tipp auf den Kaffeebecher auf dem Pult, dann kommt der Orang-Utan in diesen Raum. Noch ein Tipp, und er macht Pause. Zieh ihn auf einen Platz, dort bleibt er, bis du ihn weitergibst. Antippen zeigt, wer ihn schon hatte und wer ihn nach der letzten Stunde verdient hätte.'),
     h('h3',{},'Sonderplatz'),h('p',{},'Ein Einzeltisch, an den du jemanden für den Rest der Stunde setzt. Der feste Platz bleibt erhalten, in der nächsten Stunde gilt wieder der normale Plan.'),

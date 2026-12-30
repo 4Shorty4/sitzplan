@@ -15,7 +15,7 @@ function malStart(){
   if(!S.dash){e.classList.remove('anord','fest','leer','oben','malt');const G=new Map();for(const u of K){const g=klGruppe(u);G.set(g,[...(G.get(g)||[]),{...u,auf:()=>auf(u)}]);}return malTitel(e,K,[...G].sort((a,b)=>!a[0]-!b[0]));}
   const T=startBausteine(planDa);S.nurK=false;
   e.replaceChildren(S.anord?anordLeiste():'',h('div',{class:'stkl'},h('div',{class:'kfeld'},T.map(([k,r,name])=>h('div',{class:'kach','data-k':k},r,S.anord?kachGriffe(k,name||{uhr:'Uhr',stunde:'Nächste Stunde',wissen:'Wissen',spruch:'Spruch',stopp:'Zeit bis zur Pause'}[k]||BAU[k][0]):null))),
-    S.anord?null:h('button',{class:'anpk hausk',on:{click:()=>{S.dash=false;malStart();}}},ic('haus',22),'Titelseite'),S.anord?null:h('div',{class:'dasht'},'Dashboard'),S.anord?null:h('button',{class:'anpk','aria-label':'Dashboard anpassen',on:{click:()=>anordnen(true)}},ic('stift',20)),S.anord||plan_?null:h('div',{class:'stfuss'},'Mit deinem Stundenplan steht hier auch die Unterrichtszeit.',knopf('Stundenplan eintragen',()=>mStundenplan()))));
+    S.anord?null:h('button',{class:'anpk hausk',on:{click:()=>uebergang(()=>{S.dash=false;malStart();},{von:'#start .stkl',nach:'.tkl:last-child'})}},ic('haus',22),'Übersicht'),S.anord?null:h('div',{class:'dasht'},'Dashboard'),S.anord?null:h('button',{class:'anpk','aria-label':'Dashboard anpassen',on:{click:()=>anordnen(true)}},ic('stift',20)),S.anord||plan_?null:h('div',{class:'stfuss'},'Mit deinem Stundenplan steht hier auch die Unterrichtszeit.',knopf('Stundenplan eintragen',()=>mStundenplan()))));
   kachZeigen();e.scrollTop=roll;
 }
 /* ===== Feste Seite ab iPad-Größe: Alles passt in ein Fenster, nichts blättert. Quer hat sie 24 mal 24 Felder, hochkant 16 mal 36. Auf dem Handy bleibt es bei der Liste zum Blättern.
