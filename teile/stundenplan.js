@@ -164,7 +164,7 @@ function mWoche(){
       h('div',{class:'blatt gross_'+(db.set.planRaster===false?' ohner':''),style:'--zh:'+hoch+'px'},wochenBlatt({neu,ein:!!S.wEin,auf:(l,iso)=>S.wEin?mEintrag(iso,l):auf(l)()}),breit_?null:tests),
       h('div',{class:'row',style:'margin-top:14px'},h('button',{class:'btn','aria-pressed':String(!!S.wEin),on:{click:()=>{S.wEin=!S.wEin;neu();}}},ic('stift',18),'Eintragen'),h('button',{class:'btn',on:{click:()=>mStundenplan()}},'Plan bearbeiten'),!hatThemen()?h('button',{class:'btn',on:{click:mImport}},'Themen importieren'):null),
       TL.length?[h('h3',{},'Themen der Woche'),h('div',{class:'blatt thl'},TL)]:null,
-      ];},{w:1500});
+      ];},{w:1500,haus:!!S.start&&!S.dash&&!MODS.length});
 }
 /* ----- Räume, Epochen, Stundenplan ----- */
 const raumKlassen=r=>[...new Set(Object.values(db.tt.cells).filter(z=>z.r===r.id&&cls(z.c)).map(z=>uName(cls(z.c),fachVon(z))))].sort((a,b)=>a.localeCompare(b,'de',{numeric:true}));

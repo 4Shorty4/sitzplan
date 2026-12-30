@@ -1,0 +1,38 @@
+'use strict';
+/* ===== Übersicht: vier Felder, frei angeordnet. st = zwei Spalten mit [Feld, Größe], Größe 1 klein, 2 mittel, 3 groß. Zwei kleine teilen sich eine Zeile. ===== */
+const TFELD={sitz:'Sitzplan',plan:'Stundenplan',ampel:'Lärmampel',dash:'Dashboard'},TST=()=>({l:[['sitz',3]],r:[['plan',2],['ampel',1],['dash',1]]});
+function titelLage(){const v=db.set.start,k=v&&v.l&&v.r?[...v.l,...v.r].map(x=>x[0]).sort().join():'';return k===Object.keys(TFELD).sort().join()?v:TST();}
+function titelTu(fn){const v=clone(titelLage());fn(v);db.set.start=v;save();gleiten('#start [data-tk]',e=>e.dataset.tk,malStart);}
+function titelGriff(k){
+  const v=titelLage(),sp=v.l.some(x=>x[0]===k)?'l':'r',L=v[sp],i=L.findIndex(x=>x[0]===k),g=L[i][1],kn=(t,z,fn,aus)=>h('button',{'aria-label':TFELD[k]+': '+t,title:t,disabled:aus,on:{click:fn}},z),pf=w=>svg(`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(${w}deg)" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>`);
+  return h('div',{class:'tgriff'},h('b',{},TFELD[k]),h('div',{},kn('kleiner','−',()=>titelTu(w=>{w[sp][i][1]--;}),g<2),h('span',{},['klein','mittel','groß'][g-1]),kn('größer','+',()=>titelTu(w=>{w[sp][i][1]++;}),g>2)),
+    h('div',{},kn('nach oben',pf(-90),()=>titelTu(w=>{const[x]=w[sp].splice(i,1);w[sp].splice(i-1,0,x);}),!i),kn('nach unten',pf(90),()=>titelTu(w=>{const[x]=w[sp].splice(i,1);w[sp].splice(i+1,0,x);}),i===L.length-1),kn(sp==='l'?'nach rechts':'nach links',pf(sp==='l'?0:180),()=>titelTu(w=>{const[x]=w[sp].splice(i,1);w[sp==='l'?'r':'l'].push(x);}))));
+}
+/* Das Feld „Dashboard“ zeigt schon etwas Echtes: Uhr, Wetter oder Bild, die nächste Stunde, größer auch Termine */
+const LKL={};function landKlein(n){if(LKL.n===n)return LKL.u;const k=document.createElement('canvas');k.width=600;k.height=400;k.getContext('2d').drawImage(landBild(n),0,0,600,400);LKL.n=n;return LKL.u=k.toDataURL('image/jpeg',.82);}
+function dashMini(g){
+  const n=now(),m=n.getMinutes()*6,s=n.getHours()%12*30+m/12,z=(w,l,b)=>`<path d="M0 0L${(Math.sin(w*Math.PI/180)*l).toFixed(1)} ${(-Math.cos(w*Math.PI/180)*l).toFixed(1)}" stroke-width="${b}"/>`,da=planVoll(),l=da?jetztLauf():null,x=l||(da?naechsteAlle():null),o=db.set.wetter,w=o&&o.w;if(o)wetterHolen();
+  const T=g>1?(db.termine||[]).filter(t=>t.d>=today()&&ohneThema(t)&&cls(t.c)).sort((a,b)=>a.d<b.d?-1:1).slice(0,g>2?4:2):[],bn=tageBis('2026-01-01',today())+(db.set.bildN||0);
+  return h('div',{class:'dminiw'},h('div',{class:'dmini g'+g},h('span',{class:'dmu'},svg(`<svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="44" fill="#fff"/><path d="M0-38v6M38 0h-6M0 38v-6M-38 0h6" stroke="#16203a" stroke-width="4" stroke-linecap="round"/><g stroke="#16203a" stroke-linecap="round">${z(s,20,7)}${z(m,31,5)}</g><circle r="4.500" fill="#d8402f"/></svg>`)),
+    w?h('span',{class:'dmw'},wBild(w.c,w.tag),h('b',{},w.g+'°')):h('span',{class:'dmb'},h('img',{src:landKlein(bn),alt:landName(bn),draggable:'false'})),
+    x?h('span',{class:'dms',style:'--b:'+klFarbe(x.c,fachVon(x))},h('small',{},l?'Jetzt':'Als Nächstes'),h('b',{},cls(x.c).name),h('small',{},l?'bis '+uhrz(l.bis):(x.d?(x.d===1?'morgen ':TAGL[dOf(x.iso).getDay()].slice(0,2)+' '):'')+uhrz(x.von))):h('span',{class:'dms',style:'--b:#e3e9f2'},h('b',{},n.getHours()+':'+pad(n.getMinutes()))),
+    T.map(t=>h('span',{class:'dmt'},h('i',{class:'m'+t.art},TART[t.art][0]),h('span',{},h('b',{},tagWort(t.d)+', '+cls(t.c).name),t.t?': '+t.t:'')))));
+}
+function malTitel(e,K,kl){
+  const n=now(),planDa=planVoll(),l=planDa?jetztLauf():null,x=l||(planDa?naechsteAlle():null),hc=x?cls(x.c):cls()||K[0].c,hf=x?fachVon(x):fachJetzt(hc),bild=klBild(hc,x,hf),raum=x?room(x.r):room(),ein=!!S.titelE;
+  const gleit=(fn,nach='#stage')=>x=>uebergang(fn,{von:x.currentTarget,nach}),kopf=(icon,t,fn)=>h('button',{class:'tkh',on:{click:fn}},ic(icon,26),h('b',{},t),ic('pfeil',20)),offen=()=>{startZu();render();};
+  const wann=!x?'Zuletzt offen':l?'Jetzt, bis '+uhrz(l.bis):'Als Nächstes: '+(x.d?wannTag(x).replace(/^a/,'A').replace(/^m/,'M')+', ':'')+uhrz(x.von),t=fachDazu(hc,hf);
+  const F={
+    sitz:g=>h('section',{class:'tk tsitz'},kopf('tisch','Sitzplan',()=>uebergang(offen,{von:'.thero',nach:'#stage'})),
+      h('button',{class:'thero',style:'--b:'+klFarbe(hc.id,hf),on:{click:gleit(()=>x?stundeAuf(x):offen())}},h('span',{class:'thb'+(raum&&istLabor(raum)?' lab':'')},bild||symBild(klSym(hc,hf))),h('span',{class:'tht'},h('span',{},h('b',{},hc.name),t?h('em',{},t):null),h('span',{},h('small',{},wann),raum?raum.name:null))),
+      h('div',{class:'tchips'},kl.map(([name,L])=>[name?h('small',{class:'tgr'},name):null,h('div',{class:'tcz'},L.map(u=>{const f=fachDazu(u.c,u.f);return h('button',{style:'--b:'+klFarbe(u.c.id,u.f),'aria-label':u.c.name+(f?' '+f:'')+' öffnen',on:{click:gleit(()=>u.auf())}},symBild(klSym(u.c,u.f)),h('span',{},h('b',{},u.c.name),f?h('small',{},f):null));}))]),
+        h('div',{class:'tcz tplus'},h('button',{class:'plus',on:{click:()=>{startZu();neueKlasse();}}},'+ Neue Klasse')))),
+    plan:g=>h('section',{class:'tk tplan'},kopf('uhr','Stundenplan',()=>mWoche()),planDa?miniWoche():h('div',{class:'tleer'},h('p',{},'Hier steht noch nichts.'),h('button',{class:'btn strong',on:{click:()=>mStundenplan()}},'Stundenplan eintragen'))),
+    ampel:g=>{const b=svg(`<svg viewBox="-16 0 212 200" aria-hidden="true">${TBILD.ampel}</svg>`),k=h('button',{class:(g>1?'tklk':'tk')+' tkl',on:{click:gleit(tafelAuf,'#tafel')}},h('span',{class:'tkh'},h('b',{},'Lärmampel')),b);return g<2?k:h('section',{class:'tk'},k,h('div',{class:'tphk'},PHASEN.map(([p,nm])=>h('button',{on:{click:gleit(()=>{tafelAuf();phaseSetz(p);},'#tafel')}},svg(`<svg viewBox="0 0 48 44" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PHB[p]}</svg>`),nm))));},
+    dash:g=>h('button',{class:'tk tkl',on:{click:gleit(()=>{S.dash=true;malStart();},'#start .stkl')}},h('span',{class:'tkh'},h('b',{},'Dashboard')),dashMini(g))};
+  const v=titelLage(),feld=([k,g])=>{const q=F[k](g);q.dataset.tk=k;q.dataset.g=g;q.style.setProperty('--g',[1,1.22,2][g-1]);q.style.setProperty('--p',[.5,1,2][g-1]);if(ein){for(const b of q.children)b.inert=true;q.append(titelGriff(k));if(q.tagName==='BUTTON'){const d=h('div',{class:q.className,style:q.style.cssText},...q.childNodes);d.dataset.tk=k;d.dataset.g=g;return d;}}return q;},
+    spalte=L=>{const o=[];for(let i=0;i<L.length;i++){if(L[i][1]===1&&L[i+1]&&L[i+1][1]===1){o.push(h('div',{class:'treihe'},feld(L[i]),feld(L[i+1])));i++;}else o.push(feld(L[i]));}return o;},gr=L=>Math.max(0,...L.map(q=>q[1])),br=gr(v.l)>gr(v.r)?1.17:gr(v.l)<gr(v.r)?.855:1;
+  e.replaceChildren(h('div',{class:'titel'+(K.length>16?' viele sehr':K.length>8?' viele':'')+(ein?' ein':'')},
+    h('div',{class:'tkopf_'},h('span',{},TAGL[n.getDay()]+', '+n.getDate()+'. '+MON[n.getMonth()]),h('h1',{},'Übersicht'),h('span',{},odAn()?odKnopf():null,ein?[h('button',{class:'btn small',on:{click:()=>{delete db.set.start;save();gleiten('#start [data-tk]',q=>q.dataset.tk,malStart);}}},'Zurücksetzen'),h('button',{class:'btn small strong',on:{click:()=>{S.titelE=false;malStart();}}},'Fertig')]:[h('span',{class:'tuhr'},n.getHours()+':'+pad(n.getMinutes())),h('button',{class:'tanp','aria-label':'Übersicht anpassen',on:{click:()=>{S.titelE=true;malStart();}}},ic('stift',20))])),
+    h('div',{class:'tspw'},v.l.length?h('div',{class:'tspalte',style:'--s:'+br},spalte(v.l)):null,v.r.length?h('div',{class:'tspalte',style:'--s:1'},spalte(v.r)):null)));
+}

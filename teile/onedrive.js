@@ -13,7 +13,7 @@ const odAn=()=>!!odLs.get('an'),odToken=()=>odLs.get('token'),odAbgelaufen=()=>{
 const kanon=x=>x===undefined?'':JSON.stringify(x,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(q=>[q,v[q]])):v);
 const odO=x=>!!x&&typeof x==='object'&&!Array.isArray(x),odKenn=x=>odO(x)?x.id!==undefined?'#'+x.id:x.a!==undefined&&x.b!==undefined?'p'+[x.a,x.b].join('|')+(x.gr||''):x.t!==undefined&&x.s!==undefined&&typeof x.t==='number'?'t'+x.t+kanon(x.s).slice(0,60):kanon(x):'='+x;
 /* Eine Sitzordnung ist nur als Ganzes richtig: Zwei halbe ergeben doppelt besetzte Plätze */
-const OD_GANZ=/^(plans|entwurf)\.[^.]+$|^lessons\.#[^.]+\.(heute|sonder)$|^classes\.#[^.]+\.nb\.|^tt\.per$|^rooms\.#[^.]+\.grund$|^set\.(dseite|kach|fix|bau|reihe)$|^classes\.#[^.]+\.tier$/;
+const OD_GANZ=/^(plans|entwurf)\.[^.]+$|^lessons\.#[^.]+\.(heute|sonder)$|^classes\.#[^.]+\.nb\.|^tt\.per$|^rooms\.#[^.]+\.grund$|^set\.(dseite|kach|fix|bau|reihe|start)$|^classes\.#[^.]+\.(tier|tafel\.[^.]+|buecher\.[^.]+)$/;
 function mische(b,m,f,neu,pfad='',hin=null){
   if(kanon(m)===kanon(f))return m;if(kanon(b)===kanon(m))return f;if(kanon(b)===kanon(f))return m;
   if(m===undefined)return f;if(f===undefined)return m; // geändert schlägt gelöscht
@@ -28,7 +28,7 @@ function mische(b,m,f,neu,pfad='',hin=null){
   return neu==='m'?m:f;
 }
 /* Was gemeinsam gilt. Offene Klasse, PIN, Zoom und Aussehen bleiben Sache des einzelnen Geräts. */
-const OD_SET=['reihe','fbEigen','fbKopie','dabeiName','buendel','gfarbe','wetter','boden','bodenL','raster','bau','dseite','kach','fix','nameLos','planRaster','tafel','marken','pfeile'];
+const OD_SET=['reihe','fbEigen','fbKopie','dabeiName','buendel','gfarbe','wetter','boden','bodenL','raster','bau','dseite','kach','fix','nameLos','planRaster','tafel','marken','pfeile','start'];
 function odTeil(d=db){const{set,...r}=d,s={};for(const k of OD_SET)if(set[k]!==undefined)s[k]=set[k];return clone({...r,set:s});}
 /* Wurde dieselbe Stunde auf zwei Geräten gestartet, wird daraus eine */
 function odStunden(d){

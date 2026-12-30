@@ -1,6 +1,6 @@
 'use strict';
 /* Titelseite: der Einstieg in die vier Bereiche. */
-function startAuf(){S.dash=S.plano=false;$('#obent').hidden=$('#plano').hidden=$('#planv').hidden=true;if(S.entwurf)entwurfZu();setMode('');zuPop();$('#toast').hidden=true;S.start=true;S.anord=S.nurK=S.malen=false;document.body.dataset.start='1';$('#start').hidden=false;$('#start').scrollTop=0;S.wmo=S.kmo=null;neuerSpruch();malStart();}
+function startAuf(){S.dash=S.plano=false;$('#obent').hidden=$('#plano').hidden=$('#planv').hidden=true;if(S.entwurf)entwurfZu();setMode('');zuPop();$('#toast').hidden=true;S.start=true;S.anord=S.nurK=S.malen=S.titelE=false;document.body.dataset.start='1';$('#start').hidden=false;$('#start').scrollTop=0;S.wmo=S.kmo=null;neuerSpruch();malStart();}
 function startZu(){if(!S.start)return;S.dash=S.start=S.anord=S.malen=false;clearTimeout(S.kt);delete document.body.dataset.start;const e=$('#start');e.hidden=true;e.replaceChildren();}
 /* ===== Titelseite: vier Bereiche, jeder für sich. Sitzplan, Stundenplan, Lärmampel und Dashboard greifen auf dieselben Daten zu. ===== */
 /* Eine Stunde aus dem Stundenplan öffnet immer ihre Sitzordnung */
@@ -14,21 +14,6 @@ function miniWoche(){
 const TBILD={
   ampel:'<path d="M60 8h60a16 16 0 0 1 16 16v152a16 16 0 0 1-16 16H60a16 16 0 0 1-16-16V24A16 16 0 0 1 60 8Z" fill="#2b3342" stroke="#fff" stroke-opacity=".22" stroke-width="3"/><circle cx="90" cy="46" r="22" fill="#5b3036"/><circle cx="90" cy="100" r="22" fill="#5c5130"/><circle cx="90" cy="154" r="22" fill="#3ddc6d"/><circle cx="90" cy="154" r="31" fill="#3ddc6d" opacity=".22"/><path d="M78 145q4-9 13-10" stroke="#fff" stroke-width="4" opacity=".7" fill="none" stroke-linecap="round"/><g stroke="#3ddc6d" stroke-width="6" stroke-linecap="round" fill="none"><path d="M156 136q12 18 0 36"/><path d="M172 124q22 30 0 60" opacity=".55"/><path d="M24 136q-12 18 0 36"/><path d="M8 124q-22 30 0 60" opacity=".55"/></g>',
   dash:'<rect x="4" y="12" width="88" height="80" rx="16" fill="#a9d1ff"/><circle cx="48" cy="52" r="24" fill="#fff"/><path d="M48 38v15l10 7" stroke="#16203a" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="104" y="12" width="92" height="80" rx="16" fill="#ffd84d"/><circle cx="136" cy="44" r="14" fill="#ff9d2e"/><path d="M130 72a13 13 0 0 1 2-26 18 18 0 0 1 34 5 11 11 0 0 1 2 21Z" fill="#fff"/><rect x="4" y="104" width="120" height="84" rx="16" fill="#a8e0b0"/><g fill="none" stroke="#14532d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 128l6 6 11-12M20 160l6 6 11-12"/><path d="M52 130h54M52 162h38" opacity=".55"/></g><rect x="136" y="104" width="60" height="84" rx="16" fill="#ffb3d1"/><path d="M150 172v-22M166 172v-44M182 172v-32" stroke="#8c1c4f" stroke-width="9" stroke-linecap="round"/>'};
-function malTitel(e,K,kl){
-  const n=now(),planDa=planVoll(),l=planDa?jetztLauf():null,x=l||(planDa?naechsteAlle():null),hc=x?cls(x.c):cls()||K[0].c,hf=x?fachVon(x):fachJetzt(hc),bild=klBild(hc,x,hf),raum=x?room(x.r):room();
-  const gleit=(fn,nach='#stage')=>x=>uebergang(fn,{von:x.currentTarget,nach}),kopf=(icon,t,fn)=>h('button',{class:'tkh',on:{click:fn}},ic(icon,26),h('b',{},t),ic('pfeil',20)),offen=()=>{startZu();render();};
-  const wann=!x?'Zuletzt offen':l?'Jetzt, bis '+uhrz(l.bis):'Als Nächstes: '+(x.d?wannTag(x).replace(/^a/,'A').replace(/^m/,'M')+', ':'')+uhrz(x.von);
-  const t=fachDazu(hc,hf);
-  e.replaceChildren(h('div',{class:'titel'+(K.length>16?' viele sehr':K.length>8?' viele':'')},
-    h('div',{class:'tkopf_'},h('span',{},TAGL[n.getDay()]+', '+n.getDate()+'. '+MON[n.getMonth()]),h('h1',{},'Übersicht'),h('span',{},odAn()?odKnopf():null,n.getHours()+':'+pad(n.getMinutes()))),
-    h('section',{class:'tk tsitz'},kopf('tisch','Sitzplan',()=>uebergang(offen,{von:'.thero',nach:'#stage'})),
-      h('button',{class:'thero',style:'--b:'+klFarbe(hc.id,hf),on:{click:gleit(()=>x?stundeAuf(x):offen())}},h('span',{class:'thb'+(raum&&istLabor(raum)?' lab':'')},bild||symBild(klSym(hc,hf))),h('span',{class:'tht'},h('span',{},h('b',{},hc.name),t?h('em',{},t):null),h('span',{},h('small',{},wann),raum?raum.name:null))),
-      h('div',{class:'tchips'},kl.map(([name,L])=>[name?h('small',{class:'tgr'},name):null,h('div',{class:'tcz'},L.map(u=>{const f=fachDazu(u.c,u.f);return h('button',{style:'--b:'+klFarbe(u.c.id,u.f),'aria-label':u.c.name+(f?' '+f:'')+' öffnen',on:{click:gleit(()=>u.auf())}},symBild(klSym(u.c,u.f)),h('span',{},h('b',{},u.c.name),f?h('small',{},f):null));}))]),
-        h('div',{class:'tcz tplus'},h('button',{class:'plus',on:{click:()=>{startZu();neueKlasse();}}},'+ Neue Klasse')))),
-    h('section',{class:'tk tplan'},kopf('uhr','Stundenplan',()=>mWoche()),planDa?miniWoche():h('div',{class:'tleer'},h('p',{},'Hier steht noch nichts.'),h('button',{class:'btn strong',on:{click:()=>mStundenplan()}},'Stundenplan eintragen'))),
-    h('button',{class:'tk tkl',on:{click:gleit(tafelAuf,'#tafel')}},h('span',{class:'tkh'},h('b',{},'Lärmampel')),svg(`<svg viewBox="-16 0 212 200" aria-hidden="true">${TBILD.ampel}</svg>`)),
-    h('button',{class:'tk tkl',on:{click:gleit(()=>{S.dash=true;malStart();},'#start .stkl')}},h('span',{class:'tkh'},h('b',{},'Dashboard')),svg(`<svg viewBox="0 0 200 200" aria-hidden="true">${TBILD.dash}</svg>`))));
-}
 /* ----- Bilder statt Text: ein Symbol je Klasse, der echte Sitzplan im Kleinen, Tische neben dem Namen ----- */
 const SYM={
   geo:['Geodreieck','<path d="M7 46.500L31.600 16.200 57.300 46z" fill="#bfe6ff"/><path d="M22.500 39.500l9.300-11.300L41 39.800z" fill="#fff"/><path d="M14 46v-4M20 46v-3M26 46v-4M32 46v-3M38 46v-4M44 46v-3M50 46v-4" stroke-width="2"/>'],

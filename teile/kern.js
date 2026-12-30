@@ -1,7 +1,7 @@
 'use strict';
 /* Gemeinsame Grundlage: Daten, Speichern, Fenster, Import, Sicherung, Drucken. Alle Bereiche greifen hierauf zu. */
 /* ===== Helfer ===== */
-const VERSION='3.23';
+const VERSION='3.24';
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 function h(tag,props,...kids){
@@ -314,7 +314,7 @@ function undoPlan(label,p=plan()){
 function undo(){
   /* Im offenen Vorschlag nimmt „Zurück“ erst die eigenen Änderungen daran zurück */
   if(S.sug&&S.sug.weg&&S.sug.weg.length){Object.assign(S.sug,S.sug.weg.pop(),{wer:null,setz:false});render();return toast('Rückgängig gemacht');}
-  const u=S.undo.pop();if(!u)return;u.fn();S.ziel=null;S.sug=null;S.aus=null;S.grund=null;S.mehr=null;if(S.umz&&!umzugJetzt())S.mode='',S.umz=null;save();render();toast(S.data?'Rückgängig: '+u.label:'Rückgängig gemacht');}
+  const u=S.undo.pop();if(!u)return;u.fn();S.ziel=null;S.sug=null;S.aus=null;S.grund=null;if(S.mehrG&&S.mehr){S.mehrV=null;S.mehrOrt=null;}else S.mehr=null;if(S.umz&&!umzugJetzt())S.mode='',S.umz=null;save();render();toast(S.data?'Rückgängig: '+u.label:'Rückgängig gemacht');}
 const NAMEN={'+':'Plus','-':'Minus','o':'Kreis','H':'Hausaufgabe fehlt','u':'Daumen hoch','d':'Daumen runter'};
 /* Eine Stunde beginnt nur, wenn sie ausdrücklich gestartet wird. Wer vorher etwas einträgt, wird gefragt. */
 function ohneStunde(dann){toastKnopf('Es läuft noch keine Stunde.','Stunde starten',()=>{stundeStarten();dann();});}
@@ -368,12 +368,14 @@ const MODS=[];
 function fenster(titel,bau,o={}){
   const m={titel,bau,o};MODS.push(m);malFenster();if(!o.still)fensterAuf();return m;
 }
+/* Zurück zur Übersicht steht überall oben links */
+const hausKn=(fn,t='Übersicht',i='haus')=>h('button',{class:'hausb','aria-label':t==='Übersicht'?'Zurück zur Übersicht':t,on:{click:fn}},ic(i,22),h('span',{},t));
 function malFenster(){
   const r=$('#mods'),alt=r.querySelector('.bd'),oben=MODS[MODS.length-1],y=alt&&S.fTop===oben?alt.scrollTop:0;r.replaceChildren();
   if(!oben){if(S.start&&alt)malStart();return;}S.fTop=oben;
   const bd=h('div',{class:'bd'},oben.bau()),titel=typeof oben.titel==='function'?oben.titel():oben.titel;
   const box=h('div',{class:'mod'+(oben.o.voll?' voll':'')+(oben.o.karte?' ukarte':''),role:'dialog','aria-modal':'true','aria-label':titel,style:'--w:'+(oben.o.w||820)+'px'},
-    h('header',{},oben.o.kopf?oben.o.kopf():h('h2',{},titel),h('button',{class:'x','aria-label':'Schließen',on:{click:zu}},ic('zu',22))),bd);
+    h('header',{class:oben.o.haus?'mithaus':null},oben.o.haus?hausKn(zu):null,oben.o.kopf?oben.o.kopf():h('h2',{},titel),oben.o.haus?h('i',{}):h('button',{class:'x','aria-label':'Schließen',on:{click:zu}},ic('zu',22))),bd);
   r.append(h('div',{class:'veil'+(oben.o.karte?' klar':''),on:{pointerdown:e=>{if(e.target.classList.contains('veil')&&!oben.o.fest)zu();}}},box));if(oben.o.ort)oben.o.ort(box);bd.scrollTop=y;
 }
 function zu(){const m=MODS.pop();if(m&&m.o.vor)m.o.vor();malFenster();if(m&&m.o.zu)m.o.zu();if(!MODS.length)render();}
@@ -465,7 +467,11 @@ function mInfo(){
     h('h3',{},'Vier Bereiche'),h('p',{},'Die Übersicht erscheint beim Öffnen und über das Haus oben links. Dort stehen Sitzplan, Stundenplan, Lärmampel und Dashboard, jeder für sich. Womit die App startet, stellst du unter Menü, „Einstellungen“ ein. Alle nutzen dieselben Daten: Was du im Stundenplan änderst, gilt sofort auch im Sitzplan. Läuft gerade eine Stunde, öffnet sich gleich der Sitzplan.'),
     h('h3',{},'Stundenplan'),h('p',{},'Ein Tipp auf eine Stunde öffnet immer ihre Sitzordnung, mit Klasse, Fach und Raum. Im Sitzplan liegt der Stundenplan als Reiter oben in der Mitte und gleitet wie eine Glasscheibe über den Raum. „Eintragen“ zeigt dort freie Stunden mit einem Plus und trägt Tests und Hausaufgaben ein. Legst du eine Klasse, ein Fach oder einen Raum neu an, tippst du gleich die Stunden dazu an. Später geht das unter Menü, „Schüler“, „Stunden im Stundenplan“. Themen liest die App unter Menü, „Importieren“ ein: eine Tabelle mit Datum, Klasse und Thema.'),
     h('h3',{},'Dashboard'),h('p',{},'Hier stehen deine Kacheln, zum Beispiel Uhr, Zeit bis zur Pause, Tests, Wetter, Kalender und Aufgaben. Halte eine Kachel lange gedrückt oder tipp auf den Stift oben rechts: Dann ziehst du sie an eine andere Stelle und am blauen Punkt größer oder kleiner. Das Schloss hält sie fest, „Selbst ausrichten“ ordnet alles andere darum herum. „Kacheln“ schaltet jede einzeln an oder aus. Nur für das Wetter geht die App ins Internet.'),
-    h('h3',{},'Leiste an der Seite'),h('p',{},'Oben steht, was zum Unterricht gehört: Daten, Fehlt, Wer?, Gruppen und Kursliste. „Sitzordnung“ öffnet das Umsetzen und zeigt dazu Beziehung, Tische und Räume, „Unterricht“ an derselben Stelle führt zurück. Was man selten braucht, liegt in den Leisten unten hinter „Mehr“.'),
+    h('h3',{},'Leiste an der Seite'),h('p',{},'Oben steht, was zum Unterricht gehört: Daten, Fehlt, Wer?, Gruppen und Kursliste. „Sitzordnung“ zeigt die Werkzeuge Umsetzen, Beziehung, Tische und Räume, „Unterricht“ an derselben Stelle führt zurück. Was man selten braucht, liegt in den Leisten unten hinter „Mehr“.'),
+    h('h3',{},'Übersicht anpassen'),h('p',{},'Der Stift oben rechts macht die vier Felder größer oder kleiner und tauscht ihre Plätze. Ein großes Feld zeigt mehr, zum Beispiel beim Dashboard die nächsten Tests.'),
+    h('h3',{},'Der Raum lebt'),h('p',{},'Tipp im Raum etwas an: Die Weltkarte zeigt alle Länder mit Hauptstadt und fragt sie auch ab. Auf der Tafel steht etwas zum Fach, und du malst selbst mit Kreide. Die Uhr startet die Arbeitszeit, das Fenster zeigt das Wetter, das Bücherregal die Bücherliste, die Tür führt zur Übersicht. Auch Pflanze, Globus, Periodensystem, Pinnwand und Laborschrank lassen sich öffnen.'),
+    h('h3',{},'Tischnummer'),h('p',{},'Ein Tipp auf die Nummer gilt für den ganzen Tisch: Plus, Minus, Verhalten oder ohne Hausaufgabe für alle, einen auslosen, Nummer und Farbe ändern. Wie die Tische aussehen, wählst du unter „Sitzordnung“, „Tische“.'),
+    h('h3',{},'Gruppen'),h('p',{},'Unter „Umsetzen“ hat jede Gruppe einen eigenen Knopf. Tipp ihn an, dann siehst du, wer dazugehört, wählst die Regel und siehst gleich die neuen Plätze. Die Regel bleibt gespeichert. Im Sitzplan sind Gruppen erst markiert, wenn du rechts „Gruppen“ antippst.'),
     h('h3',{},'Räume'),h('p',{},'Unter „Sitzordnung“, „Räume“ gestaltest du jeden Raum für sich, ganz unabhängig von der Klasse: Name, Aussehen, Boden, Tische, Wände, Möbel und Deko. Tipp einfach den Raum an. Steht er, ordnest du ihm mit einem Tipp die Klasse zu, die oben gewählt ist.'),
     h('h3',{},'Lärmampel'),h('p',{},'Tipp an, wie ihr gerade arbeitet: Stille, Flüstern, Zu zweit oder Gruppe. Danach richtet sich, ab wann Gelb und Rot kommen. „Einstellen“, „3 Sekunden zuhören“ passt die Ampel an den Raum an. Für je zwei ruhige Minuten gibt es einen Stern, und die Bestzeit merkt sich die App für jede Klasse. Mit „Zurück bei Lärm“ beginnt die Zeit von vorn, wenn es zu lange zu laut ist. Aufgenommen wird nichts.'),
     h('h3',{},'Zeichnen'),h('p',{},'Was du auf einen Tisch zeichnest, verschwindet nach kurzer Zeit von selbst. Ein erkanntes Zeichen ist dann gezählt.'),
