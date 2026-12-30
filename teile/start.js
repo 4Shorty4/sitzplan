@@ -4,7 +4,7 @@
 /* Daten aus Version 1 übernehmen */
 function pflege(){
   delete db.set.startLeer;delete db.set.tagKlein;delete db.set.tagAus;
-  if(db.set.look===undefined){db.set.look='glas';db.set.dunkel='';}
+  if(db.set.look==='comic')db.set.dunkel='';delete db.set.look;for(const r of db.rooms)delete r.stil;
   if(!db.set.hell318){db.set.hell318=true;db.set.dunkel='';}
   delete db.set.style;db.set.direkt=false;for(const r of db.rooms)waende(r);for(const c of db.classes){c.wuensche=c.wuensche||[];c.wechsel=c.wechsel||[];c.gruppen=c.gruppen||[];for(const g of c.gruppen)delete g.stark;if(c.jm)c.jm=false;gruppenSync(c);erkenneG(c);tierRaeume(c);}
   fachAbgleich();fachStunden();
@@ -18,9 +18,9 @@ async function start(){
   document.addEventListener('touchmove',e=>{if(e.target.closest&&e.target.closest('#stage')&&!e.target.closest('#bar'))e.preventDefault();},{passive:false});
   $('#bar').addEventListener('pointerdown',e=>{const c=e.target.closest('.chip,.pal[data-neu]');if(!c||P.size||e.pointerType==='mouse'&&e.button>0)return;e.preventDefault();e.stopPropagation();P.set(e.pointerId,{x:e.clientX,y:e.clientY,t:e.pointerType});
     Z=c.dataset.neu?{art:'neu',k:c.dataset.neu,x:e.clientX,y:e.clientY}:{art:'chip',sid:c.dataset.sid,x:e.clientX,y:e.clientY,weg:false};fange(e);});
-  st.addEventListener('wheel',rad,{passive:false});$('#blick').addEventListener('click',()=>blickSetz(raumArt()==='schraeg'?'oben':'schraeg'));$('#wdreh').append(ic('dreh',22));$('#wdreh').addEventListener('click',()=>{if(!Drei)sichtFahrt(Math.round((U.w||0)/45)*45+45);});$('#tdel').append(ic('muell',24));$('#tdel').addEventListener('click',()=>loeschMarkiert());$('#ganz').addEventListener('click',()=>{db.set.z=null;zoomWeg();save();render();});
+  st.addEventListener('wheel',rad,{passive:false});$('#blick').addEventListener('click',()=>blickSetz(neigung()>20?'oben':'schraeg'));$('#wdreh').append(ic('frei',24));$('#wdreh').addEventListener('click',()=>freiUm());$('#tdel').append(ic('muell',24));$('#tdel').addEventListener('click',()=>loeschMarkiert());$('#ganz').addEventListener('click',()=>{db.set.z=null;zoomWeg();save();render();});
   addEventListener('keydown',e=>{if(e.key==='Escape'){if(S.zeigen)zeigenZu();else if(MODS.length)zu();else if(S.anord&&!KZ)anordnen(false);else if(S.mode||S.lern||S.sug)setMode('');}if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();undo();}});
-  new ResizeObserver(()=>{if(!Z&&!Zwei&&!G.cur)render();}).observe(st);
+  new ResizeObserver(()=>{tafelLage();if(!Z&&!Zwei&&!G.cur)render();}).observe(st);
   const ct=$('#ctabs');ct.addEventListener('pointerdown',reiterRunter);ct.addEventListener('pointermove',reiterBewegt);ct.addEventListener('pointerup',reiterHoch);ct.addEventListener('pointercancel',reiterHoch);ct.addEventListener('touchmove',e=>{if(TZ&&TZ.an&&e.cancelable)e.preventDefault();},{passive:false});ct.addEventListener('contextmenu',e=>e.preventDefault());
   ct.addEventListener('click',e=>{if(S.keinKlick&&Date.now()-S.keinKlick<400){e.stopPropagation();e.preventDefault();}S.keinKlick=0;},true);
   const sb=$('#start');sb.addEventListener('pointerdown',kachRunter);sb.addEventListener('pointermove',kachBewegt);sb.addEventListener('pointerup',kachHoch);sb.addEventListener('pointercancel',kachHoch);sb.addEventListener('touchmove',e=>{if((KZ||sb.classList.contains('fest')&&!e.target.closest('.kr.rollt'))&&e.cancelable)e.preventDefault();},{passive:false});sb.addEventListener('contextmenu',e=>{if(e.target.closest('.kach'))e.preventDefault();});
@@ -31,7 +31,8 @@ async function start(){
   else S.ohneSpeicher=true;
   if(db.set.cid&&!cls())db.set.cid=(db.classes[0]||{}).id||null;if(!room())db.set.rid=(db.rooms[0]||{}).id;
   if(S.kopie===null&&db.classes.length)await flush();
-  S.startNeu=true;if(db.set.pin)sperre();else los();
+  S.odZeit=odLs.get('zeit')||0;await odRueck();
+  S.startNeu=true;if(db.set.pin)sperre();else los();odStart();
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{render();if(S.start&&!MODS.length)malStart();});
   setInterval(()=>{if(!S.gesperrt)stoppTick();},1000);
   setInterval(()=>{if(!document.hidden&&!S.gesperrt){if(!MODS.length&&!S.mode&&!Z&&!G.cur&&entwurfPruefen()){render();}automatisch();if(S.start&&!MODS.length&&!S.anord)malStart();if(!Z&&!Zwei&&!G.cur&&!MODS.length){renderHead();renderBann();malOben();}}},30000);
@@ -77,7 +78,7 @@ function sperre(){
 function vergessen(){
   const s=$('#sperre'),i=h('input',{type:'text','aria-label':'Zum Bestätigen LÖSCHEN eintippen',placeholder:'LÖSCHEN',autocapitalize:'characters'});S.tasten=null;
   s.replaceChildren(h('div',{class:'schloss'},h('h1',{},'PIN vergessen'),h('p',{},'Ohne PIN lässt sich die App nur leeren. Alle Daten auf diesem Gerät werden dann gelöscht. Danach kannst du deine Sicherung aus OneDrive einlesen. Wenn du das möchtest, tipp das Wort LÖSCHEN ein.'),i,
-    h('div',{class:'row',style:'justify-content:center'},h('button',{class:'btn',on:{click:sperre}},'Zurück'),h('button',{class:'btn warn',on:{click:async()=>{if(i.value.trim().toUpperCase()!=='LÖSCHEN')return i.focus();try{await Store.req('kv','readwrite',o=>o.clear());await Store.req('fotos','readwrite',o=>o.clear());}catch(e){}db=leereDaten();fotos={};S.sf=[];S.korb=[];S.mal=[];pflege();db.set.rid=db.rooms[0].id;S.gesperrt=false;S.undo=[];s.hidden=true;$('#head').style.visibility='';await flush();setMode('');}}},'Alles löschen'))));
+    h('div',{class:'row',style:'justify-content:center'},h('button',{class:'btn',on:{click:sperre}},'Zurück'),h('button',{class:'btn warn',on:{click:async()=>{if(i.value.trim().toUpperCase()!=='LÖSCHEN')return i.focus();try{await Store.req('kv','readwrite',o=>o.clear());await Store.req('fotos','readwrite',o=>o.clear());await odVergiss();}catch(e){}db=leereDaten();fotos={};S.sf=[];S.korb=[];S.mal=[];pflege();db.set.rid=db.rooms[0].id;S.gesperrt=false;S.undo=[];s.hidden=true;$('#head').style.visibility='';await flush();setMode('');}}},'Alles löschen'))));
 }
 addEventListener('keydown',e=>{if(S.gesperrt&&S.tasten)S.tasten(e.key);});
 start();

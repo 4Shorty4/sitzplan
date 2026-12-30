@@ -21,7 +21,7 @@ function malStart(){
 /* ===== Feste Seite ab iPad-Größe: Alles passt in ein Fenster, nichts blättert. Quer hat sie 24 mal 24 Felder, hochkant 16 mal 36. Auf dem Handy bleibt es bei der Liste zum Blättern.
    Ohne eigene Anordnung richtet sich die Seite selbst aus und nutzt den ganzen Platz. Eigene Plätze stehen in db.set.dseite.q (quer) und .h (hochkant).
    Je Art: kleinste Breite, kleinste Höhe, angenehme Höhe ===== */
-const FEST={name:[7,2,3],uhr:[4,4,5],stunde:[4,5,6],termine:[4,5,6],wissen:[5,5,6],themen:[6,5,6],spruch:[5,4,5],klasse:[3,4,8],ordner:[4,4,8],plus:[3,2,8],heute:[5,6,8],wetter:[5,6,7],kalender:[5,8,9],aufgaben:[4,5,6],ferien:[4,4,5],zitat:[5,4,5],foto:[3,4,6],stopp:[4,6,7]};
+const FEST={name:[7,2,3],uhr:[4,4,5],stunde:[4,5,6],termine:[4,5,6],wissen:[5,5,6],themen:[6,5,6],spruch:[5,4,5],klasse:[3,4,8],ordner:[4,4,8],plus:[3,2,8],heute:[5,6,8],wetter:[5,6,7],kalender:[5,8,9],aufgaben:[4,5,6],ferien:[4,4,5],zitat:[5,4,5],bild:[4,4,7],foto:[3,4,6],stopp:[4,6,7]};
 const istKlK=k=>/^[kg]:/.test(k),festArt=k=>k==='plan'?[9,Math.ceil(4+planReihen()*.9),Math.ceil(5+planReihen()*1.1)]:FEST[k.startsWith('k:')?'klasse':k.startsWith('g:')?'ordner':k];
 /* So viele Stunden hat der Stundenplan am Tag */
 const planReihen=()=>Math.max(4,...Object.keys(db.tt.cells).filter(k=>cls(db.tt.cells[k].c)).map(k=>+k.split('-')[1]+1));
@@ -47,7 +47,7 @@ function festSpalten(L,n,x0,y0,w,H,g){
   return D.every(q=>q.h>=festArt(q.k)[1])?D:null;
 }
 /* Selbst ausrichten: oben die Widgets, in der Mitte der Name, darunter die Klassen. Der ganze Platz wird genutzt. */
-const FRANG=['plan','stopp','uhr','stunde','wetter','termine','aufgaben','kalender','foto','ferien','heute','themen','wissen','spruch','zitat'];
+const FRANG=['plan','stopp','uhr','stunde','wetter','termine','aufgaben','kalender','bild','foto','ferien','heute','themen','wissen','spruch','zitat'];
 function festAuto(T,hoch,z=hoch?36:24){
   /* Passt nicht alles auf eine Seite, bleibt zuletzt Genanntes weg, damit der Rest lesbar ist */
   const W=T.filter(k=>FRANG.includes(k)).sort((a,b)=>FRANG.indexOf(a)-FRANG.indexOf(b)),weg=[];for(;;){const R=festVersuch(T.filter(k=>!weg.includes(k)),hoch,z);if(R.mehr<=(hoch?2:1)||W.length<2)return{...R,weg};weg.push(W.pop());}
@@ -132,7 +132,7 @@ function festSetzen(L,f,c,z,ecke){
 }
 /* ----- Kacheln: Jede liegt auf einem Raster, quer 12 Felder breit, hochkant 8, auf dem Handy 4. Für jede Breite merkt sich die App eine eigene Anordnung in db.set.kach.
    Je Art: Breite quer, hochkant, Handy, Höhe (0 = so hoch wie der Inhalt, auf dem Handy immer), kleinste Breite, kleinste Höhe, größte Schrift ----- */
-const KACH={plan:[7,8,4,0,4,5,1.8],uhr:[2,3,4,5,2,2,3.4],stunde:[3,5,4,5,2,3,2.4],termine:[5,4,4,0,2,3,1.8],wissen:[5,4,4,4,2,2,2],themen:[6,8,4,0,3,3,1.8],spruch:[6,8,4,0,2,2,2.2],name:[12,8,4,2,3,1,1.6],ordner:[3,4,4,0,2,3,1.6],klasse:[3,4,4,4,2,3,2],plus:[3,4,4,2,2,2,1.8],heute:[3,4,4,6,3,3,1.8],wetter:[3,4,4,4,2,3,2.2],kalender:[6,8,4,6,3,4,1.8],aufgaben:[3,4,4,4,2,3,1.8],ferien:[3,4,4,4,2,3,2.6],zitat:[6,8,4,3,3,3,2.2],foto:[3,4,4,5,2,2,1],stopp:[3,4,4,5,2,3,2.6]};
+const KACH={plan:[7,8,4,0,4,5,1.8],uhr:[2,3,4,5,2,2,3.4],stunde:[3,5,4,5,2,3,2.4],termine:[5,4,4,0,2,3,1.8],wissen:[5,4,4,4,2,2,2],themen:[6,8,4,0,3,3,1.8],spruch:[6,8,4,0,2,2,2.2],name:[12,8,4,2,3,1,1.6],ordner:[3,4,4,0,2,3,1.6],klasse:[3,4,4,4,2,3,2],plus:[3,4,4,2,2,2,1.8],heute:[3,4,4,6,3,3,1.8],wetter:[3,4,4,4,2,3,2.2],kalender:[6,8,4,6,3,4,1.8],aufgaben:[3,4,4,4,2,3,1.8],ferien:[3,4,4,4,2,3,2.6],zitat:[6,8,4,3,3,3,2.2],foto:[3,4,4,5,2,2,1],bild:[6,4,4,7,2,3,1],stopp:[3,4,4,5,2,3,2.6]};
 const kluft=()=>S.k&&S.k.fest?14:20,kachArt=k=>KACH[k.startsWith('k:')?'klasse':k.startsWith('g:')?'ordner':k],kachStoss=(a,b)=>a.x<b.x+b.w-.01&&b.x<a.x+a.w-.01&&a.y<b.y+b.h-.01&&b.y<a.y+a.h-.01,kachSort=L=>[...L].sort((a,b)=>a.y-b.y||a.x-b.x),kachEl=k=>[...document.querySelectorAll('#start .kach')].find(e=>e.dataset.k===k);
 let KZ=null;
 /* Kachel, die gerade gezogen wird */
@@ -163,6 +163,7 @@ function kachLage(T,c,hoch){
 }
 /* Schrift so groß wie möglich, damit eine größere Kachel auch besser zu lesen ist. Passt der Inhalt gar nicht, lässt er sich in der Kachel schieben. */
 function kachPassen(el,hoechstens){
+  if(el.dataset.k==='bild')return 1;
   const r=el.querySelector('.kr'),i=r.firstChild,wo=i.querySelector('.woche'),zellen=wo?[...wo.querySelectorAll('td button')]:[],eng=[...i.querySelectorAll('.kurz,.kzeit,.eng')],li=i.querySelector('.bliste,.aufl,.htl,.thl'),drin=()=>{const a=i.getBoundingClientRect(),b=r.getBoundingClientRect();return a.bottom<=b.bottom+1&&a.top>=b.top-1;},passt=()=>r.scrollHeight<=r.clientHeight+1&&r.scrollWidth<=r.clientWidth+1&&drin()&&eng.every(b=>b.scrollWidth<=b.clientWidth+1),ok=z=>{i.style.zoom=z/10;return passt()&&(z<=10||zellen.every(b=>b.scrollWidth<=b.clientWidth+1));};
   r.classList.remove('rollt','knapp');for(const b of i.querySelectorAll('.ueber'))b.classList.remove('ueber');for(const b of i.querySelectorAll('.mehrz'))b.remove();if(wo)wo.style.removeProperty('--zh');let a=8,b=Math.round(10*(hoechstens||kachArt(el.dataset.k)[6]));if(!ok(S.k.fest&&!/^k:/.test(el.dataset.k)?9:S.k.fest?6:8)&&i.querySelector('.wenig'))r.classList.add('knapp');if(!ok(8)){if(S.k.fest){for(const z of[7,6])if(ok(z))return z/10;if(/^k:/.test(el.dataset.k)||['name','uhr','stopp','wetter','ferien'].includes(el.dataset.k))return ok(5),.5;/* Listen: was nicht mehr passt, steht als Zahl darunter */if(li){const L=[...li.children],h0=h('p',{class:'bhin mehrz'});li.after(h0);for(let n=L.length-1;n>0;n--){L[n].classList.add('ueber');h0.textContent='und '+(L.length-n)+' weitere';if(ok(7))return .7;}for(const b of L)b.classList.remove('ueber');h0.remove();}/* Ganz sehen geht vor groß */for(const z of[5,4.5,4,3.5,3])if(ok(z))return z/10;}i.style.zoom=S.k.fest?.75:.9;r.classList.add('rollt');return .9;}
   while(a<b){const m=(a+b+1)>>1;if(ok(m))a=m;else b=m-1;}i.style.zoom=a/10;
@@ -272,8 +273,13 @@ function wissen(l,neuer){const a=fachArt(l),L=WISSEN[a],W=S.wissen=S.wissen||{},
 function jetztLauf(){const n=now(),m=n.getHours()*60+n.getMinutes();return schulfrei(today())?null:tagStunden(n.getDay()).find(q=>min(q.von)<=m&&m<min(q.bis))||null;}
 function wissenKarten(neu){const l=jetztLauf(),x=naechsteAlle();return[l?['Für jetzt, ',l]:null,x?[l?'Für danach, ':'Für die nächste Stunde, ',x]:null].filter(Boolean).filter((q,i,A)=>!i||fachArt(q[1])!=='alles'||fachArt(A[0][1])!=='alles').map(([t,q])=>{const w=wissen(q);return h('button',{class:'wis','aria-label':'Unnützes Wissen, antippen zeigt ein anderes',on:{click:()=>{wissen(q,true);neu();}}},h('small',{},t+cls(q.c).name+(FACH[w.a]?' '+FACH[w.a][1]:'')),h('span',{},w.t));});}
 /* ----- Bausteine des Startbildschirms. Jeder lässt sich abschalten. ----- */
-const BAU={uhr:['Uhr und Datum','uhr'],stunde:['Jetzt und nächste Stunde','hut'],plan:['Mein Stundenplan','tisch'],termine:['Tests und Hausaufgaben','stift'],stopp:['Zeit bis zur Pause','uhr','ein Ring, der leer läuft, eine Doppelstunde bis zu ihrem Ende'],themen:['Themen der Woche','hut'],wissen:['Unnützes Wissen zum Fach','info'],spruch:['Begrüßung und Spruch','info','passend zum Tag'],wetter:['Wetter','info','Temperatur und die nächsten Tage, braucht Internet'],kalender:['Kalender','liste','Monat mit deinen Terminen und Tests'],aufgaben:['Aufgaben','stift','deine Liste zum Abhaken'],ferien:['Bis zu den Ferien','uhr','zählt die Tage und Schultage'],zitat:['Zitat des Tages','info','aus Büchern und Briefen']};
-const BAUZ=['themen','wissen','spruch','wetter','kalender','aufgaben','ferien','zitat'];
+const BAU={uhr:['Uhr und Datum','uhr'],stunde:['Jetzt und nächste Stunde','hut'],plan:['Mein Stundenplan','tisch'],termine:['Tests und Hausaufgaben','stift'],stopp:['Zeit bis zur Pause','uhr','ein Ring, der leer läuft, eine Doppelstunde bis zu ihrem Ende'],themen:['Themen der Woche','hut'],wissen:['Unnützes Wissen zum Fach','info'],spruch:['Begrüßung und Spruch','info','passend zum Tag'],wetter:['Wetter','info','Temperatur und die nächsten Tage, braucht Internet'],kalender:['Kalender','liste','Monat mit deinen Terminen und Tests'],aufgaben:['Aufgaben','stift','deine Liste zum Abhaken'],ferien:['Bis zu den Ferien','uhr','zählt die Tage und Schultage'],zitat:['Zitat des Tages','info','aus Büchern und Briefen'],bild:['Schönes Bild','bild','jeden Tag eine andere Landschaft, von der App gemalt']};
+const BAUZ=['themen','wissen','spruch','wetter','kalender','aufgaben','ferien','zitat','bild'];
+/* Kacheln, die sich einzeln neu laden lassen */
+const NEUL={
+  wissen(){for(const l of[jetztLauf(),naechsteAlle(),...(db.classes.filter(c=>!c.alt).slice(0,1).map(c=>({c:c.id,p:0})))])if(l)wissen(l,true);},
+  spruch(){neuerSpruch();},zitat(){S.zit=(S.zit||0)+1;},bild(){db.set.bildN=(db.set.bildN||0)+1;save();},wetter(){if(!db.set.wetter)return mWetter();if(db.set.wetter.w)db.set.wetter.w.am=0;S.wf=0;wetterHolen();}};
+function neuLaden(k,e){const b=e.currentTarget.querySelector('svg');NEUL[k]();if(MODS.length)return;const dreh=()=>{const q=$('#start .bauneu[data-n="'+k+'"] svg')||b,el=kachEl(k);if(ruhig.matches)return;q.animate([{transform:'none'},{transform:'rotate(360deg)'}],{duration:520,easing:'cubic-bezier(.3,.1,.2,1)'});if(el&&el.querySelector('.ki'))el.querySelector('.ki').animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:340,easing:'ease-out'});};malStart();dreh();}
 /* erst da, wenn man sie einschaltet */
 const bauAn=k=>{const v=(db.set.bau||{})[k];return BAUZ.includes(k)?v===true:v!==false;};
 function mBausteine(){
@@ -341,6 +347,7 @@ const KNEU={
     const n=tageBis(t,e.to)+1,m=/bis\s+(\S+)/.exec(e.name||''),w=m&&{Weihnachten:'Weihnachtsferien',Ostern:'Osterferien',Herbst:'Herbstferien',Sommer:'Sommerferien',Winter:'Winterferien',Pfingsten:'Pfingstferien'}[m[1]]||'Ferien';let s_=0;for(let i=0;i<n;i++){const x=tagPlus(t,i);if(dOf(x).getDay()%6&&!feiertag(x))s_++;}
     return z(n,(n===1?'Tag':'Tage')+' bis zu den '+w,mehr(s_,'Schultag','Schultage')+' mit heute, der letzte ist '+dLang(e.to).replace(/ \d{4}$/,''));
   },
+  bild(){const n=tageBis('2026-01-01',today())+(db.set.bildN||0);return[null,h('button',{class:'lbk','aria-label':landName(n)+'. Antippen zeigt das nächste Bild.',on:{click:()=>{NEUL.bild();malStart();}}},landBild(n),h('span',{},landName(n)))];},
   zitat(){const[a,b]=ZITAT[(tageBis('2026-01-01',today())+(S.zit||0))%ZITAT.length];return[null,h('button',{'aria-label':a+' '+b+'. Antippen zeigt ein anderes.',on:{click:()=>{S.zit=(S.zit||0)+1;malStart();}}},h('b',{},'„'+a+'“'),h('small',{},b))];}
 };
 /* Nur Texte, deren Herkunft klar ist und die gemeinfrei sind */
@@ -393,7 +400,7 @@ function mWetter(){
 }
 const dauer=m=>m<60?m+(m===1?' Minute':' Minuten'):(m/60|0)+' Std. '+(m%60?m%60+' Min.':'');
 function startBausteine(planDa){
-  const n=now(),m=n.getHours()*60+n.getMinutes(),o=[],l=planDa?jetztLauf():null,x=planDa?naechsteAlle():null,k=(art,t,...i)=>[art,h('div',{class:'bau b'+art+(BAUZ.includes(art)&&!['themen','wissen'].includes(art)||art==='stopp'?' bz':''),style:'--b:'+({uhr:'#a9d1ff',stunde:'#ffd84d',termine:'#ffb3d1',themen:'#d3bcf5',wissen:'#a8e0b0',spruch:'#ffc39b',heute:'#a8e0b0',wetter:'#a9d1ff',kalender:'#ffb3d1',aufgaben:'#ffd84d',ferien:'#ffc39b',zitat:'#d3bcf5',foto:'#ffd84d',stopp:'#a8e0b0'}[art])},kachInhalt(t?h('h2',{},t):null,...i))];
+  const n=now(),m=n.getHours()*60+n.getMinutes(),o=[],l=planDa?jetztLauf():null,x=planDa?naechsteAlle():null,k=(art,t,...i)=>[art,h('div',{class:'bau b'+art+(BAUZ.includes(art)&&!['themen','wissen'].includes(art)||art==='stopp'?' bz':''),style:'--b:'+({uhr:'#a9d1ff',stunde:'#ffd84d',termine:'#ffb3d1',themen:'#d3bcf5',wissen:'#a8e0b0',spruch:'#ffc39b',heute:'#a8e0b0',wetter:'#a9d1ff',kalender:'#ffb3d1',aufgaben:'#ffd84d',ferien:'#ffc39b',zitat:'#d3bcf5',foto:'#ffd84d',stopp:'#a8e0b0',bild:'#a9d1ff'}[art])},kachInhalt(t?h('h2',{},t):null,...i),NEUL[art]&&!S.anord&&!(art==='wetter'&&!db.set.wetter)?h('button',{class:'bauneu','data-n':art,'aria-label':BAU[art][0]+' neu laden',on:{click:e=>neuLaden(art,e)}},ic('neu',19)):null)];
   if(bauAn('uhr'))o.push(k('uhr','',h('div',{class:'gruhr'},n.getHours()+':'+pad(n.getMinutes())),h('p',{},TAGL[n.getDay()]+', ',h('br',{class:'wenig'}),n.getDate()+'. '+MON[n.getMonth()]),schulfrei(today())?h('p',{class:'bhin wenig'},schulfrei(today())):null));
   if(bauAn('stunde')&&(l||x)){const z=(t,q,s,a)=>h('button',{class:'stdz mits '+a,on:{click:()=>{startZu();waehle(q.c,room(q.r)?q.r:null,true,fachVon(q));}}},symBild(klSym(cls(q.c),fachVon(q))),h('small',{},t),h('b',{},cls(q.c).name),h('span',{},[fachDazu(cls(q.c),fachVon(q)),(room(q.r)||{}).name].filter(Boolean).join(', ')),s?h('em',{},s):null,th(q)?h('i',{class:'wenig'},th(q)):null),th=q=>themaVon(q.iso||today(),q);
     o.push(k('stunde','',l?z('Jetzt',l,bauAn('stopp')?'':'noch '+dauer(min(l.bis)-m),'lauf'):null,x?z(l?'Danach':'Als Nächstes',x,x.d?wannTag(x).replace(/^a/,'A').replace(/^m/,'M')+', '+uhrz(x.von):'um '+uhrz(x.von)+(min(x.von)-m<=60?', in '+dauer(min(x.von)-m):''),''):null));}

@@ -20,7 +20,7 @@ function malTitel(e,K,kl){
   const wann=!x?'Zuletzt offen':l?'Jetzt, bis '+uhrz(l.bis):'Als Nächstes: '+(x.d?wannTag(x).replace(/^a/,'A').replace(/^m/,'M')+', ':'')+uhrz(x.von);
   const t=fachDazu(hc,hf);
   e.replaceChildren(h('div',{class:'titel'+(K.length>16?' viele sehr':K.length>8?' viele':'')},
-    h('div',{class:'tkopf_'},h('span',{},TAGL[n.getDay()]+', '+n.getDate()+'. '+MON[n.getMonth()]),h('h1',{},'Übersicht'),h('span',{},n.getHours()+':'+pad(n.getMinutes()))),
+    h('div',{class:'tkopf_'},h('span',{},TAGL[n.getDay()]+', '+n.getDate()+'. '+MON[n.getMonth()]),h('h1',{},'Übersicht'),h('span',{},odAn()?odKnopf():null,n.getHours()+':'+pad(n.getMinutes()))),
     h('section',{class:'tk tsitz'},kopf('tisch','Sitzplan',()=>uebergang(offen,{von:'.thero',nach:'#stage'})),
       h('button',{class:'thero',style:'--b:'+klFarbe(hc.id,hf),on:{click:gleit(()=>x?stundeAuf(x):offen())}},h('span',{class:'thb'+(raum&&istLabor(raum)?' lab':'')},bild||symBild(klSym(hc,hf))),h('span',{class:'tht'},h('span',{},h('b',{},hc.name),t?h('em',{},t):null),h('span',{},h('small',{},wann),raum?raum.name:null))),
       h('div',{class:'tchips'},kl.map(([name,L])=>[name?h('small',{class:'tgr'},name):null,h('div',{class:'tcz'},L.map(u=>{const f=fachDazu(u.c,u.f);return h('button',{style:'--b:'+klFarbe(u.c.id,u.f),'aria-label':u.c.name+(f?' '+f:'')+' öffnen',on:{click:gleit(()=>u.auf())}},symBild(klSym(u.c,u.f)),h('span',{},h('b',{},u.c.name),f?h('small',{},f):null));}))]),

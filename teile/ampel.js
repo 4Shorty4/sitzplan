@@ -5,7 +5,7 @@
 const TA={an:false,pegel:0,mittel:0,farbe:'',seit:0,ctx:null,strom:null,mess:null,uhr:null,ende:0,rest:0,laeuft:false,wach:null,fehler:'',
   ruheSeit:0,block:0,letzt:0,sterne:0,verl:[],vz:0,rotSeit:0,gongZ:0,stumm:0,probe:null,meld:''};
 /* immer dasselbe Objekt zurückgeben, sonst gehen Eingaben in eine alte Kopie */
-const tafelSet=()=>{const d=db.set.tafel=db.set.tafel||{},V={text:'',g:45,r:62,min:10,thema:'ampel',schritt:60,grund:12,gong:false};for(const k in V)if(d[k]===undefined)d[k]=V[k];return d;};
+const tafelSet=()=>{const d=db.set.tafel=db.set.tafel||{},V={text:'',g:45,r:62,min:10,thema:'ampel',schritt:60,grund:12,gong:false,rueck:0,rueckS:7};for(const k in V)if(d[k]===undefined)d[k]=V[k];return d;};
 const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
 /* Arbeitsphasen: wie weit über der Grundlautstärke des Raums Gelb und Rot beginnen */
 const PHASEN=[['still','Stille',12,26,'Niemand spricht.'],['leise','Flüstern',22,38,'Nur dein Nachbar hört dich.'],['partner','Zu zweit',33,50,'Nur ihr beide hört euch.'],['gruppe','Gruppe',46,63,'Nur euer Tisch hört euch.']];
@@ -13,10 +13,20 @@ const PHB={still:'<circle cx="24" cy="15" r="8"/><path d="M9 40c0-9 6-14 15-14s1
 function phaseSetz(k){const t=tafelSet(),p=PHASEN.find(x=>x[0]===k);if(!p)return;t.phase=k;t.g=clamp(t.grund+p[2],8,84);t.r=clamp(t.grund+p[3],t.g+8,97);save();malTafel();}
 function tafelAuf(){
   S.tafelT=!!S.start;S.plano=false;startZu();
-  if(S.entwurf)entwurfZu();setMode('');zuPop();const t=tafelSet();if(!TA.laeuft&&!TA.rest)TA.rest=t.min*6e4;Object.assign(TA,{ruheSeit:0,block:0,sterne:0,verl:[],vz:0,probe:null,meld:''});$('#tafel').hidden=false;S.tafel=true;S.tafelEin=false;malTafel();
+  const im=!S.tafelT&&$('#stage').clientWidth>=600&&$('#stage').clientHeight>=520;
+  if(S.entwurf)entwurfZu();setMode('');zuPop();const t=tafelSet();if(!TA.laeuft&&!TA.rest)TA.rest=t.min*6e4;Object.assign(TA,{ruheSeit:0,block:0,sterne:0,verl:[],vz:0,probe:null,meld:''});$('#tafel').hidden=false;S.tafel=true;S.tafelIn=im;S.tafelEin=false;TA.rz=0;malTafel();
   if(navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{if(S.tafel)TA.wach=w;else w.release();}).catch(()=>{});
 }
-function tafelZu(){mikroAus();cancelAnimationFrame(THS.raf);if(TA.wach){TA.wach.release().catch(()=>{});TA.wach=null;}S.tafel=false;const e=$('#tafel');e.hidden=true;e.replaceChildren();render();renderBann();if(S.tafelT){S.tafelT=false;startAuf();}}
+/* Vom Sitzplan aus gleitet die Ampel wie der Stundenplan über den Raum. Kopf und Leiste bleiben stehen. */
+function tafelLage(){const e=$('#tafel');if(!S.tafel)return;if(!S.tafelIn){e.style.cssText='';return;}const r=$('#stage').getBoundingClientRect();e.style.cssText=`top:${r.top}px;left:${r.left}px;right:${innerWidth-r.right}px;bottom:${innerHeight-r.bottom}px`;}
+const TGL=[{transform:'translateY(-100%)',clipPath:'inset(100% 0 0 0)'},{transform:'none',clipPath:'inset(0 0 0 0)'}];
+function tafelUm(dann){
+  const e=$('#tafel');if(S.tafelZu)return;if(!S.tafel){if(S.fak)kreisZu();tafelAuf();if(S.tafelIn&&!ruhig.matches&&!document.hidden)e.animate(TGL,{duration:380,easing:'cubic-bezier(.2,.85,.25,1)'});return;}
+  const fertig=()=>{S.tafelZu=false;if(S.tafel)tafelZu();if(typeof dann==='function')dann();};if(!S.tafelIn||ruhig.matches||document.hidden)return fertig();
+  S.tafelZu=true;const a=e.animate([...TGL].reverse(),{duration:260,easing:'cubic-bezier(.5,0,.8,.4)',fill:'forwards'});a.onfinish=()=>{fertig();a.cancel();};a.oncancel=()=>{S.tafelZu=false;};
+}
+function tafelRuhe(){mikroAus();cancelAnimationFrame(THS.raf);if(TA.wach){TA.wach.release().catch(()=>{});TA.wach=null;}S.tafel=S.tafelIn=false;const e=$('#tafel');e.hidden=true;e.style.cssText='';e.replaceChildren();}
+function tafelZu(){tafelRuhe();render();renderBann();if(S.tafelT){S.tafelT=false;startAuf();}}
 async function mikroAn(){
   TA.fehler='';const K=window.AudioContext||window.webkitAudioContext;if(!K||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){TA.fehler='Auf diesem Gerät ist kein Mikrofon erreichbar.';return malTafel();}
   tonBereit();let ctx;try{ctx=new K();const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});if(!S.tafel){st.getTracks().forEach(x=>x.stop());ctx.close();return;}
@@ -39,11 +49,17 @@ function messen(rms){
 const STERNZ=12e4,bestVon=()=>((tafelSet().best||{})[db.set.cid]||0);
 function taBilanz(j){
   const t=tafelSet(),dt=Math.min(1000,j-(TA.letzt||j));TA.letzt=j;
-  if(TA.farbe==='r'){TA.ruheSeit=0;TA.block=0;TA.rotSeit=TA.rotSeit||j;if(t.gong&&j-TA.rotSeit>4000&&j-TA.gongZ>2e4){TA.gongZ=j;TA.stumm=j+1700;gong(true);}}
-  else{TA.rotSeit=0;TA.ruheSeit=TA.ruheSeit||j;TA.block+=dt;if(TA.block>=STERNZ&&TA.sterne<5){TA.block-=STERNZ;TA.sterne++;TA.neu=j;}
+  if(TA.farbe==='r'){TA.ruheSeit=0;TA.block=0;TA.rotSeit=TA.rotSeit||j;if(t.gong&&j-TA.rotSeit>4000&&j-TA.gongZ>2e4){TA.gongZ=j;TA.stumm=j+1700;gong(true);}
+    if(t.rueck&&TA.laeuft){TA.rz=TA.rz||j;if(j-TA.rz>=t.rueck*1000){TA.rz=j;zeitVorn();}}else TA.rz=0;}
+  else{TA.rz=0;TA.rotSeit=0;TA.ruheSeit=TA.ruheSeit||j;TA.block+=dt;if(TA.block>=STERNZ&&TA.sterne<5){TA.block-=STERNZ;TA.sterne++;TA.neu=j;}
     const s=Math.floor((j-TA.ruheSeit)/1000);if(s>bestVon()&&db.set.cid){(t.best=t.best||{})[db.set.cid]=s;if(s%15===0)save();}}
   if(j-TA.vz>=2000){TA.vz=j;TA.verl.push({v:TA.pegel,f:TA.farbe});if(TA.verl.length>150)TA.verl.shift();}
 }
+/* Zu lange zu laut: Die Zeit springt auf den Anfang zurück */
+function zeitVorn(){const t=tafelSet();TA.rest=t.min*6e4;TA.ende=Date.now()+TA.rest;TA.vorn=Date.now();uhrTick();const z=$('#tafel .zeitz');if(z&&!ruhig.matches)z.animate([{transform:'none',color:'#c02a14'},{transform:'scale(1.16) rotate(-2deg)',color:'#c02a14',offset:.3},{transform:'none'}],{duration:900,easing:'cubic-bezier(.3,.8,.3,1)'});if(t.gong){TA.stumm=Date.now()+1700;gong(true);}}
+function rueckUm(){const t=tafelSet();t.rueck=t.rueck?0:t.rueckS;TA.rz=0;save();malTafel();if(t.rueck&&!TA.an)mikroAn();}
+const rueckText=()=>{const t=tafelSet(),n=TA.rz?Math.max(1,Math.ceil(t.rueck-(Date.now()-TA.rz)/1000)):0;return!t.rueck?'':TA.vorn&&Date.now()-TA.vorn<3500?'Zu lange zu laut. Die Zeit beginnt von vorn.':n&&TA.farbe==='r'?'Zu laut! Noch '+n+(n===1?' Sekunde':' Sekunden')+', dann beginnt die Zeit von vorn.':TA.an?'Ist es '+t.rueck+' Sekunden zu laut, beginnt die Zeit von vorn.':'Tipp die Ampel an, damit sie zuhört.';};
+function rueckZeig(){const e=$('#tafel .trueckt');if(!e)return;const x=rueckText();if(e.textContent!==x)e.textContent=x;e.classList.toggle('rot',!!TA.rz&&TA.farbe==='r'||!!TA.vorn&&Date.now()-TA.vorn<3500);}
 const STERNB=an=>`<path d="M12 2.600l2.900 5.900 6.500.9-4.700 4.600 1.100 6.500L12 17.400l-5.800 3.100 1.100-6.500L2.600 9.400l6.500-.9z" class="${an?'an':''}"/>`;
 function taBilanzZeig(e){
   const r=$('.truhe',e);if(!r)return;const s=TA.an&&TA.ruheSeit?Math.floor((Date.now()-TA.ruheSeit)/1000):0,z=x=>Math.floor(x/60)+':'+pad(x%60),k=s+'|'+TA.sterne+'|'+TA.verl.length+'|'+TA.vz;if(r.dataset.k===k)return;r.dataset.k=k;
@@ -53,7 +69,7 @@ function taBilanzZeig(e){
 }
 function zeigPegel(){
   const e=$('#tafel');for(const k of['r','y','g']){const l=$('.lampe.'+k,e);if(l){const an=TA.an&&!TA.probe&&TA.farbe===k;l.classList.toggle('an',an);const g=l.closest('.lg_');if(g)g.classList.toggle('an',an);}}
-  const b=$('.pegel b',e);if(b)b.style.width=TA.pegel+'%';const w=$('.awort',e),x=TA.probe?'Bitte ganz leise … '+Math.max(1,Math.ceil((3000-Date.now()+TA.probe.t)/1000)):TA.an?{g:'Gut so',y:'Etwas leiser',r:'Zu laut'}[TA.farbe]:'';if(w&&w.textContent!==x)w.textContent=x;taBilanzZeig(e);
+  const b=$('.pegel b',e);if(b)b.style.width=TA.pegel+'%';const w=$('.awort',e),x=TA.probe?'Bitte ganz leise … '+Math.max(1,Math.ceil((3000-Date.now()+TA.probe.t)/1000)):TA.an?{g:'Gut so',y:'Etwas leiser',r:'Zu laut'}[TA.farbe]:'';if(w&&w.textContent!==x)w.textContent=x;taBilanzZeig(e);rueckZeig();
 }
 /* ----- Zeit ----- */
 function uhrAn(){if(TA.rest<=0)TA.rest=tafelSet().min*6e4;TA.laeuft=true;TA.ende=Date.now()+TA.rest;TA.um=false;clearInterval(TA.uhr);TA.uhr=setInterval(uhrTick,200);tonBereit();malTafel();}
@@ -76,7 +92,7 @@ function malTafel(){
   const e=$('#tafel');if(!S.tafel)return;const t=tafelSet(),th=thema(),B=hatBild()?themaBild(th):null,klick=()=>{TA.meld='';if(TA.an){mikroAus();malTafel();}else{THS.z=Date.now();mikroAn();}},wort=TA.an?'Ampel ausschalten':'Ampel einschalten';
   const feld=h('textarea',{class:'auftrag',placeholder:'Arbeitsauftrag hier antippen und schreiben','aria-label':'Arbeitsauftrag',lang:'de',value:t.text,style:'font-size:'+auftragGr(t.text),on:{input:x=>{t.text=x.target.value;x.target.style.fontSize=auftragGr(t.text);save();}}});
   const kn=(x,fn,k='',o={})=>h('button',{class:'btn '+k,'aria-label':o.label,'aria-pressed':o.an===undefined?null:String(o.an),on:{click:fn}},x);
-  e.className=B?'thema '+th:th==='baelle'?'baelle':'';e.dataset.z=TA.an?TA.farbe:'';if(B&&th==='verkehr')B.buehne.addEventListener('click',x=>{if(x.target.closest('.figur'))klick();});
+  e.className=(B?'thema '+th:th==='baelle'?'baelle':'')+(S.tafelIn?' insitz':'');tafelLage();e.dataset.z=TA.an?TA.farbe:'';if(B&&th==='verkehr')B.buehne.addEventListener('click',x=>{if(x.target.closest('.figur'))klick();});
   const pegel=()=>TA.an||S.tafelEin?h('div',{class:'pegel',style:`--g:${t.g}%;--r:${t.r}%`},h('b',{}),h('i',{class:'y',style:`left:${t.g}%`}),h('i',{class:'r',style:`left:${t.r}%`})):null;
   const hin=x=>TA.fehler?h('p',{class:'tfehl'},TA.fehler):TA.meld?h('p',{class:'tinfo'},TA.meld):TA.an?null:h('p',{class:'tinfo'},x);
   /* bei Urwald, Weltraum und Bällen: kleine liegende Ampel unter dem Bild */
@@ -88,11 +104,12 @@ function malTafel(){
   const ph=h('div',{class:'tph',role:'group','aria-label':'Wie arbeitet ihr gerade?'},PHASEN.map(([k,n])=>h('button',{'aria-pressed':String(!!phase&&phase[0]===k),on:{click:()=>phaseSetz(k)}},svg(`<svg viewBox="0 0 48 44" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PHB[k]}</svg>`),h('span',{},n))));
   const bil=h('div',{class:'tbil'},h('div',{},h('small',{},'Ruhig seit'),h('b',{class:'truhe'},'0:00')),h('div',{},h('small',{},'Bestzeit'),h('b',{class:'tbest'},'0:00')),h('div',{class:'tst_'},h('small',{},'Je 2 ruhige Minuten'),svg(`<svg class="tstern" viewBox="0 0 132 24" role="img">${[0,1,2,3,4].map(i=>`<g transform="translate(${i*27} 0)">${STERNB(false)}</g>`).join('')}</svg>`)),
     h('div',{class:'tverl'},h('small',{},'Letzte 5 Minuten ',h('span',{class:'tanteil'})),svg('<svg viewBox="0 0 300 40" preserveAspectRatio="none" fill="none" stroke-width="1.700" aria-hidden="true"><path class="vg"/><path class="vy"/><path class="vr"/></svg>')));
-  e.replaceChildren(...(B?[B.hinten]:[]),h('div',{class:'tkopf'},h('div',{class:'seg thwahl',role:'group','aria-label':'Aussehen der Ampel'},Object.entries(THEMEN).map(([k,x])=>kn(x.n,()=>{if(th===k)return;uebergang(()=>{t.thema=k;save();THS.fakt=null;Object.assign(THS,{n:0,max:0});malTafel();});},'',{an:th===k}))),h('i',{style:'flex:1'}),kn('Einstellen',()=>{S.tafelEin=!S.tafelEin;TA.meld='';malTafel();},'',{an:!!S.tafelEin}),kn(S.tafelT?'Übersicht':'Zurück zum Sitzplan',()=>uebergang(tafelZu,{von:'#tafel',nach:S.tafelT?'.tkl':'#obent'}),'strong')),
+  e.replaceChildren(...(B?[B.hinten]:[]),h('div',{class:'tkopf'},h('div',{class:'seg thwahl',role:'group','aria-label':'Aussehen der Ampel'},Object.entries(THEMEN).map(([k,x])=>kn(x.n,()=>{if(th===k)return;uebergang(()=>{t.thema=k;save();THS.fakt=null;Object.assign(THS,{n:0,max:0});malTafel();});},'',{an:th===k}))),h('i',{style:'flex:1'}),kn('Einstellen',()=>{S.tafelEin=!S.tafelEin;TA.meld='';malTafel();},'',{an:!!S.tafelEin}),S.tafelIn?null:kn(S.tafelT?'Übersicht':'Zurück zum Sitzplan',()=>uebergang(tafelZu,{von:'#tafel',nach:S.tafelT?'.tkl':'#obent'}),'strong')),
+    ...(S.tafelIn?[h('div',{class:'obent2'},h('button',{class:'otab',on:{click:()=>tafelUm(planUm)}},ic('uhr',19),'Stundenplan'),h('button',{class:'otab','aria-expanded':'true',on:{click:()=>tafelUm()}},ic('ampel',19),'Ampel',svg('<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>')))]:[]),
     links,
     h('div',{class:'trechts'},S.tafelEin?tafelGrenzen(t):[h('div',{class:'tpz'},ph,h('p',{class:'tphx'},phase?phase[4]:'Tipp an, wie ihr gerade arbeitet.')),feld,
       h('div',{class:'tzeit'+(TA.um?' um':'')},h('div',{class:'zeitz'},TA.um?'Zeit ist um':mmss(TA.laeuft?TA.ende-Date.now():TA.rest)),h('div',{class:'row zkn zgross'},kn('− 1',()=>uhrPlus(-1),'',{label:'Eine Minute weniger'}),TA.laeuft?kn('Pause',uhrAus,'strong zstart'):kn(TA.um?'Noch einmal':'Start',uhrAn,'strong zstart'),kn('+ 1',()=>uhrPlus(1),'',{label:'Eine Minute mehr'})),h('div',{class:'zbalken'},h('b',{style:`width:${TA.um?0:clamp((TA.laeuft?TA.ende-Date.now():TA.rest)/(t.min*6e4)*100,0,100)}%`})),
-        h('div',{class:'row zkn'},TA.laeuft?null:[5,10,15,20].map(m=>kn(m+' min',()=>uhrNeu(m),'',{an:t.min===m&&!TA.um})),kn('Zurücksetzen',()=>uhrNeu()))),bil]));
+        h('div',{class:'row zkn'},TA.laeuft?null:[5,10,15,20].map(m=>kn(m+' min',()=>uhrNeu(m),'',{an:t.min===m&&!TA.um})),kn('Zurücksetzen',()=>uhrNeu()),kn([ic('neu',18),'Zurück bei Lärm'],rueckUm,'trueckk',{an:!!t.rueck,label:'Zeit von vorn, wenn es zu laut ist'})),t.rueck?h('p',{class:'trueckt',role:'status'},rueckText()):null),bil]));
   zeigPegel();if(B){themaZeig();if(th==='verkehr')verkehrStart();}else if(th==='baelle')baelleStart();if(TA.laeuft)uhrTick();
 }
 const auftragGr=x=>{const n=Math.max(x.length,x.split('\n').length*22);return`clamp(26px,${n<30?5:n<70?4:n<150?3.2:2.4}vw,80px)`;};
@@ -101,6 +118,7 @@ function tafelGrenzen(t){
   return h('div',{class:'grenzen'},h('h2',{},'An den Raum anpassen'),h('div',{class:'row'},h('button',{class:'btn strong',disabled:!!TA.probe,on:{click:()=>{const los=()=>{if(!TA.an)return;TA.meld='';TA.probe={t:Date.now(),w:[]};malTafel();};if(TA.an)los();else mikroAn().then(los);}}},TA.probe?'Ich höre zu …':'3 Sekunden zuhören')),h('p',{class:'leise'},'Am besten, wenn alle leise sitzen. Lüfter und Straße zählen dann nicht mehr mit, und alle vier Phasen passen zu diesem Raum.'),
     h('h2',{},'Von Hand'),schieb('g','Ab hier Gelb'),schieb('r','Ab hier Rot'),
     h('h2',{},'Gong'),h('div',{class:'row'},[[false,'Aus'],[true,'Leiser Ton, wenn es länger zu laut ist']].map(([k,x])=>h('button',{class:'btn','aria-pressed':String(!!t.gong===k),on:{click:()=>{t.gong=k;save();tonBereit();if(k)gong(true);malTafel();}}},x))),
+    h('h2',{},'Zeit von vorn, wenn es zu laut ist'),h('div',{class:'row'},[[0,'Aus'],[5,'nach 5 Sekunden'],[7,'nach 7 Sekunden'],[10,'nach 10 Sekunden']].map(([k,x])=>h('button',{class:'btn','aria-pressed':String((t.rueck||0)===k),on:{click:()=>{t.rueck=k;if(k)t.rueckS=k;TA.rz=0;save();malTafel();}}},x))),
     hatBild()?[h('h2',{},'Wie schnell kommt etwas dazu?'),h('div',{class:'row'},[[30,'alle 30 Sekunden'],[60,'jede Minute'],[120,'alle 2 Minuten'],[180,'alle 3 Minuten']].map(([s,x])=>h('button',{class:'btn','aria-pressed':String(t.schritt===s),on:{click:()=>{t.schritt=s;save();malTafel();}}},x)),h('button',{class:'btn',on:{click:()=>{S.tafelEin=false;themaNeu();}}},'Von vorn beginnen'))]:null,
     h('div',{class:'row'},h('button',{class:'btn strong',on:{click:()=>{S.tafelEin=false;malTafel();}}},'Fertig')));
 }

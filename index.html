@@ -13,8 +13,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-180.png">
-<!-- Schriften: Patrick Hand und Barlow, SIL Open Font License 1.1 -->
-<link rel="stylesheet" href="teile/stil.css?v=3.22">
+<!-- Schrift: Barlow, SIL Open Font License 1.1 -->
+<link rel="stylesheet" href="teile/stil.css?v=3.23">
 </head>
 <body data-style="comic">
 <div id="app">
@@ -22,7 +22,7 @@
 <div id="entw" hidden></div>
 <main id="stage"><div id="sicht"><div id="world"></div></div><svg id="ink" aria-hidden="true"></svg><div id="leer" hidden></div>
 <div id="knob" aria-hidden="true" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.3-5.4M19.5 3.500v4h-4"/></svg></div><button id="tdel" aria-label="Löschen" hidden></button>
-<div id="dingr" aria-hidden="true"></div><div id="dingw" hidden></div><div id="blicke" hidden><button id="blick" class="btn small"></button><button id="wdreh" class="btn small" aria-label="Sicht drehen"></button></div><button id="ganz" class="btn small" hidden>Alles zeigen</button><div id="bar" hidden></div><div id="ban" hidden></div><div id="planv" hidden></div><div id="plano" hidden></div><div id="obent" hidden></div><div id="toast" role="status" hidden></div></main>
+<div id="dingr" aria-hidden="true"></div><div id="dingw" hidden></div><div id="blicke" hidden><button id="blick" class="btn small"></button><button id="wdreh" class="btn small" aria-label="Raum frei bewegen" aria-pressed="false"></button></div><button id="ganz" class="btn small" hidden>Alles zeigen</button><div id="bar" hidden></div><div id="ban" hidden></div><div id="planv" hidden></div><div id="plano" hidden></div><div id="obent" hidden></div><div id="toast" role="status" hidden></div></main>
 <div id="tafel" role="dialog" aria-label="Ampel, Zeit und Arbeitsauftrag" hidden></div>
 <div id="rail" role="toolbar" aria-label="Werkzeuge"></div>
 </div>
@@ -32,15 +32,19 @@
 <div id="sperre" hidden></div>
 <script>/* Kam ein Teil der App nicht an, zum Beispiel bei schlechtem Netz? Dann Bescheid geben statt leer zu bleiben. */
 function fehltTeil(){if(window.fehlt_)return;window.fehlt_=true;document.addEventListener('DOMContentLoaded',function(){document.body.innerHTML='<div style="font:500 20px/1.45 -apple-system,sans-serif;max-width:440px;margin:18vh auto;padding:0 22px;text-align:center"><p>Die neue Version ist noch nicht ganz geladen. Bitte einmal mit Internet öffnen. Deine Daten sind sicher.</p><button style="font:600 19px -apple-system,sans-serif;padding:13px 24px;border:0;border-radius:22px;background:#1462c9;color:#fff" onclick="location.reload()">Noch einmal laden</button></div>';});}</script>
-<script src="teile/kern.js?v=3.22" onerror="fehltTeil()"></script>
-<script src="teile/sitzplan.js?v=3.22" onerror="fehltTeil()"></script>
-<script src="teile/stundenplan.js?v=3.22" onerror="fehltTeil()"></script>
-<script src="teile/ampel.js?v=3.22" onerror="fehltTeil()"></script>
-<script src="teile/dashboard.js?v=3.22" onerror="fehltTeil()"></script>
-<script src="teile/titelseite.js?v=3.22" onerror="fehltTeil()"></script>
-<script src="teile/schueler.js?v=3.22" onerror="fehltTeil()"></script>
-<script src="teile/raeume.js?v=3.22" onerror="fehltTeil()"></script>
-<script src="teile/uebergang.js?v=3.22" onerror="fehltTeil()"></script>
-<script src="teile/start.js?v=3.22" onerror="fehltTeil()"></script>
+<script src="teile/kern.js?v=3.23" onerror="fehltTeil()"></script>
+<script src="teile/sitzplan.js?v=3.23" onerror="fehltTeil()"></script>
+<script src="teile/stundenplan.js?v=3.23" onerror="fehltTeil()"></script>
+<script src="teile/ampel.js?v=3.23" onerror="fehltTeil()"></script>
+<script src="teile/dashboard.js?v=3.23" onerror="fehltTeil()"></script>
+<script src="teile/titelseite.js?v=3.23" onerror="fehltTeil()"></script>
+<script src="teile/schueler.js?v=3.23" onerror="fehltTeil()"></script>
+<script src="teile/raeume.js?v=3.23" onerror="fehltTeil()"></script>
+<script src="teile/uebergang.js?v=3.23" onerror="fehltTeil()"></script>
+<script src="teile/karte.js?v=3.23" onerror="fehltTeil()"></script>
+<script src="teile/drehen.js?v=3.23" onerror="fehltTeil()"></script>
+<script src="teile/landschaft.js?v=3.23" onerror="fehltTeil()"></script>
+<script src="teile/onedrive.js?v=3.23" onerror="fehltTeil()"></script>
+<script src="teile/start.js?v=3.23" onerror="fehltTeil()"></script>
 </body>
 </html>

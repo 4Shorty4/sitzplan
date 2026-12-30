@@ -84,3 +84,10 @@ function fensterAuf(){
   m.style.transformOrigin=da?`${clamp(TIPPT.x-b.left,-200,b.width+200)}px ${clamp(TIPPT.y-b.top,-200,b.height+200)}px`:'50% 50%';m.animate([{transform:'scale(.86)',opacity:0},{opacity:1,offset:.5},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.2,.8,.25,1)'});
   const v=$('#mods .veil');if(v&&MODS.length<2)v.animate([{backgroundColor:'transparent'},{}],{duration:220});
 }
+/* Listen umsortieren: Jeder Eintrag gleitet von seiner alten an die neue Stelle */
+function gleiten(wahl,kenn,fn){
+  const alt=new Map($$(wahl).map(e=>[kenn(e),e.getBoundingClientRect()]));fn();if(ruhig.matches||document.hidden)return;
+  $$(wahl).forEach((e,i)=>{const a=alt.get(kenn(e)),b=e.getBoundingClientRect();if(!a)return;const x=a.left-b.left,y=a.top-b.top;if(Math.hypot(x,y)<2)return;const o=y>4;e.style.position='relative';e.style.zIndex=o?2:1;
+    const n=e.animate([{transform:`translate(${x}px,${y}px)`},{transform:`translate(${x*.5}px,${y*.5}px) scale(${o?1.1:1.02})`,offset:.5},{transform:'none'}],{duration:620,delay:Math.min(160,i*6),easing:'cubic-bezier(.35,.05,.2,1)',fill:'backwards'});n.onfinish=n.oncancel=()=>{e.style.position=e.style.zIndex='';};});
+  $$('#mods .dabk').forEach(e=>e.animate([{opacity:0},{opacity:0,offset:.4},{opacity:1}],{duration:620}));
+}

@@ -54,7 +54,7 @@ function planUm(){
 function malOben(){
   const da=!!cls()&&!S.zeigen&&!S.lern&&!S.gesperrt&&S.mode!=='tische',o=$('#obent'),w=$('#plano'),v=$('#planv');if(!da)S.plano=false;o.hidden=!da;w.hidden=v.hidden=!S.plano;document.body.toggleAttribute('data-plano',!!S.plano);
   if(!da)return w.replaceChildren();
-  o.replaceChildren(h('button',{class:'otab','aria-expanded':String(!!S.plano),on:{click:planUm}},ic('uhr',19),'Stundenplan',svg(`<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="${S.plano?'M6 15l6-6 6 6':'M6 9l6 6 6-6'}"/></svg>`)),S.plano?'':h('button',{class:'otab',on:{click:()=>uebergang(tafelAuf,{von:'.otab:last-child',nach:'#tafel'})}},ic('ampel',19),'Ampel'));
+  o.replaceChildren(h('button',{class:'otab','aria-expanded':String(!!S.plano),on:{click:planUm}},ic('uhr',19),'Stundenplan',svg(`<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="${S.plano?'M6 15l6-6 6 6':'M6 9l6 6 6-6'}"/></svg>`)),S.plano?'':h('button',{class:'otab',on:{click:()=>tafelUm()}},ic('ampel',19),'Ampel'));
   if(!S.plano)return w.replaceChildren();
   if(!planVoll())return w.replaceChildren(h('div',{class:'big'},h('p',{},'Hier steht noch nichts. Lies deinen Stundenplan ein oder trag ihn selbst ein.'),h('div',{class:'row',style:'justify-content:center'},h('button',{class:'btn strong',on:{click:mImport}},'Stundenplan importieren'),h('button',{class:'btn',on:{click:()=>mStundenplan()}},'Selbst eintragen'))));
   const n=planReihen()+(S.planE?1:0),H=$('#stage').clientHeight,z=Math.floor(clamp((H-212)/n-6,26,84));

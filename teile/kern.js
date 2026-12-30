@@ -1,7 +1,7 @@
 'use strict';
 /* Gemeinsame Grundlage: Daten, Speichern, Fenster, Import, Sicherung, Drucken. Alle Bereiche greifen hierauf zu. */
 /* ===== Helfer ===== */
-const VERSION='3.22';
+const VERSION='3.23';
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 function h(tag,props,...kids){
@@ -36,7 +36,7 @@ const dMittel=iso=>{const d=dOf(iso);return d.getDate()+'. '+MON[d.getMonth()]+'
 const zahl=n=>(n<0?'−':'')+Math.abs(n);
 const mehr=(n,a,b)=>n+' '+(n===1?a:b);
 const coll=new Intl.Collator('de',{sensitivity:'base'});
-const IC={kurs:'<path d="M4 6l1.500 1.500L8.500 4.500M4 12.500L5.500 14l3-3M4 19l1.500 1.500 3-3M12 6.500h8M12 13h8M12 19.500h8"/>',ablage:'<path d="M12 3.500V14M8 10.500l4 4 4-4M6 11H5v9h14v-9h-1"/>',schirm:'<rect x="3" y="4.500" width="18" height="12" rx="1.500"/><path d="M8.500 20.500h7M12 16.500v4"/>',haus:'<path d="M3.500 11.500L12 4l8.500 7.500M6 10v9.500h12V10M10 19.500v-5h4v5"/>',links:'<path d="M15 5l-7 7 7 7"/>',gruppe:'<circle cx="8.500" cy="8" r="3.300"/><circle cx="16.500" cy="9" r="2.600"/><path d="M2.500 19.500c0-3.600 2.500-5.500 6-5.500s6 1.900 6 5.500M16.500 14.500c2.900 0 5 1.600 5 4.600"/>',
+const IC={achtung:'<path d="M12 4l9 16H3zM12 10v5M12 17.500v.1"/>',neu:'<path d="M19.500 12a7.500 7.500 0 1 1-2.300-5.400M19.500 3.300v4.200h-4.200"/>',frei:'<path d="M12 8.800l4.600 2.300v4.800L12 18.200l-4.600-2.300v-4.800zM7.400 11.100L12 13.400l4.600-2.300M12 13.400v4.800"/><path d="M3.600 13.800a8.900 8.900 0 0 1 16-6.200M20.200 3.600v4.300h-4.300"/>',wolke:'<path d="M7 18.500h10.500a4 4 0 0 0 .7-7.940A6 6 0 0 0 6.700 9.600 4.500 4.500 0 0 0 7 18.500Z"/>',kurs:'<path d="M4 6l1.500 1.500L8.500 4.500M4 12.500L5.500 14l3-3M4 19l1.500 1.500 3-3M12 6.500h8M12 13h8M12 19.500h8"/>',ablage:'<path d="M12 3.500V14M8 10.500l4 4 4-4M6 11H5v9h14v-9h-1"/>',schirm:'<rect x="3" y="4.500" width="18" height="12" rx="1.500"/><path d="M8.500 20.500h7M12 16.500v4"/>',haus:'<path d="M3.500 11.500L12 4l8.500 7.500M6 10v9.500h12V10M10 19.500v-5h4v5"/>',links:'<path d="M15 5l-7 7 7 7"/>',gruppe:'<circle cx="8.500" cy="8" r="3.300"/><circle cx="16.500" cy="9" r="2.600"/><path d="M2.500 19.500c0-3.600 2.500-5.500 6-5.500s6 1.900 6 5.500M16.500 14.500c2.900 0 5 1.600 5 4.600"/>',
   auge:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/>',
   link:'<circle cx="5.5" cy="12" r="3.2"/><circle cx="18.5" cy="12" r="3.2"/><path d="M8.7 12h6.6"/>',
   tausch:'<path d="M4 8h14l-4-4M20 16H6l4 4"/>',
@@ -99,11 +99,9 @@ function leereDaten(){return{v:1,classes:[],termine:[],
 let db=leereDaten(),fotos={};
 /* Helles oder dunkles Aussehen, zum Beispiel wenn der Raum für den Beamer abgedunkelt ist */
 const dunkelMq=matchMedia('(prefers-color-scheme: dark)');
-/* iPad-Stil gilt für die ganze App: durchscheinende Tische und Kacheln auf ruhigem Verlauf. Die Anordnung bleibt gleich. Er ist die Voreinstellung, Comic bleibt wählbar. */
-const GLAS=()=>db.set.look!=='comic',istDunkel=()=>db.set.dunkel==='an'||db.set.dunkel==='auto'&&dunkelMq.matches;
-function dunkelSetzen(){const an=istDunkel(),B=document.body,e=$('#start');B.toggleAttribute('data-glas',GLAS());B.toggleAttribute('data-dunkel',an);B.toggleAttribute('data-raster',bodenArt()==='karo');B.dataset.boden=bodenArt();e.dataset.stil=GLAS()?'glas':'comic';e.dataset.ton=GLAS()&&!an?'hell':'';const m=document.querySelector('meta[name=theme-color]');if(m)m.content=GLAS()?an?'#1b2c55':'#d9e8f7':an?'#14191d':'#ffffff';}
-/* Stilwahl, gleich in den Einstellungen und auf dem Startbildschirm */
-const stilWahlApp=()=>h('div',{class:'stilw',role:'group','aria-label':'Stil'},[['hell','iPad hell'],['dunkel','iPad dunkel'],['comic','Comic']].map(([k,t])=>h('button',{class:'s_'+k,'aria-pressed':String((GLAS()?istDunkel()?'dunkel':'hell':'comic')===k),on:{click:()=>{db.set.look=k==='comic'?'comic':'glas';db.set.dunkel=k==='dunkel'?'an':'';save();render();neu();}}},h('i',{'aria-hidden':'true'},h('u'),h('u'),h('u')),t)));
+/* Es gibt nur noch den iPad-Stil: durchscheinende Tische und Kacheln auf ruhigem Verlauf, hell oder dunkel */
+const GLAS=()=>true,istDunkel=()=>db.set.dunkel==='an'||db.set.dunkel==='auto'&&dunkelMq.matches;
+function dunkelSetzen(){const an=istDunkel(),B=document.body,e=$('#start');B.toggleAttribute('data-glas',GLAS());B.toggleAttribute('data-dunkel',an);B.toggleAttribute('data-raster',bodenArt()==='karo');B.dataset.boden=bodenArt();e.dataset.stil='glas';e.dataset.ton=an?'':'hell';const m=document.querySelector('meta[name=theme-color]');if(m)m.content=an?'#1b2c55':'#d9e8f7';}
 const S={data:true,mode:'',sel:null,undo:[],sug:null,ziel:null,dirty:false,fest:true};
 const Store={idb:null,t:0,
   open(){return new Promise(ok=>{
@@ -124,9 +122,10 @@ const Store={idb:null,t:0,
   del:(s,k)=>Store.req(s,'readwrite',o=>o.delete(k)),
   async all(s){const k=await Store.req(s,'readonly',o=>o.getAllKeys())||[],v=await Store.req(s,'readonly',o=>o.getAll())||[];return Object.fromEntries(k.map((x,i)=>[x,v[i]]));}
 };
-function save(){fachAbgleich();{const l=aktiv();if(l&&l.rid===db.set.rid)nbMerken(l);}clearTimeout(Store.t);Store.t=setTimeout(flush,60);}
+function save(){fachAbgleich();{const l=aktiv();if(l&&l.rid===db.set.rid)nbMerken(l);}clearTimeout(Store.t);Store.t=setTimeout(flush,60);S.odZeit=Date.now();odBald();}
 async function flush(){
   clearTimeout(Store.t);
+  if(S.odZeit&&odAn())odLs.set('zeit',S.odZeit);
   try{await Store.put('kv','db',clone(db));
     const k='kopie:'+today();
     if(S.kopie!==k&&db.classes.length){S.kopie=k;await Store.put('kv',k,clone(db));
@@ -138,10 +137,11 @@ async function flush(){
 addEventListener('pagehide',flush);
 /* ===== Zugriff ===== */
 const cls=(id=db.set.cid)=>db.classes.find(c=>c.id===id);
-const room=(id=db.set.rid)=>db.rooms.find(r=>r.id===id);
+const room=(id=S.rallg||db.set.rid)=>db.rooms.find(r=>r.id===id);
 const stu=(sid,c=cls())=>c&&c.students.find(s=>s.id===sid);
 const classOf=sid=>db.classes.find(c=>c.students.some(s=>s.id===sid));
-const plan=(cid=db.set.cid,rid=db.set.rid)=>S.entwurf&&db.entwurf[cid+'|'+rid]||db.plans[cid+'|'+rid];
+/* Unter „Räume“ ist es der Raum ohne Klasse, sonst der Sitzplan der Klasse in diesem Raum */
+const plan=(cid,rid)=>{if(S.rallg&&cid===undefined&&rid===undefined)return grundVon(S.rallg);const k=(cid===undefined?db.set.cid:cid)+'|'+(rid===undefined?db.set.rid:rid);return S.entwurf&&db.entwurf[k]||db.plans[k];};
 const deskOf=(sid,p=plan())=>p&&p.desks.find(d=>!d.sonder&&p.seats[d.id]===sid);
 const ortVon=sid=>{const s=amSonder(sid),p=plan();if(s!==undefined)return p.desks.find(d=>d.id===s);const w=p&&heuteSitz(p);return p&&w!==p.seats&&p.desks.find(d=>w[d.id]===sid)||deskOf(sid);};
 /* Alle Listen gehen nach dem Vornamen, bei gleichen Vornamen entscheidet der Nachname */
@@ -307,7 +307,9 @@ function undoPush(label,fn){S.undo.push({label,fn});if(S.undo.length>60)S.undo.s
 /* Wo saß wer, bevor umgebaut wurde? Bleibt über alle Zwischenschritte und Entwürfe stehen, bis der Umzug gezeigt oder eine Stunde so gehalten wurde */
 const sitzOrte=p=>{const o={};for(const d of fest(p))if(p.seats[d.id])o[p.seats[d.id]]={x:Math.round(d.x),y:Math.round(d.y),id:d.id};return o;};
 function umzugBasis(p){if(!p||istEntwurf(p))return;const t=+now();if(!p.ub||p.ub.g){const o=sitzOrte(p);if(!Object.keys(o).length)return;p.ub={o,t};}p.ub.z=t;}
-function undoPlan(label,p=plan()){umzugBasis(p);const T=Object.values(db.entwurf).includes(p)?'entwurf':'plans',k=Object.keys(db[T]).find(x=>db[T][x]===p),alt=JSON.stringify({...p,hist:undefined}),r=room(k.split('|')[1]),ra=JSON.stringify(r);
+function undoPlan(label,p=plan()){
+  if(S.rallg){grundFest();const r=room(),ra=JSON.stringify(r);return undoPush(label,()=>{const q=JSON.parse(ra);for(const x in r)delete r[x];Object.assign(r,q);});}
+  umzugBasis(p);const T=Object.values(db.entwurf).includes(p)?'entwurf':'plans',k=Object.keys(db[T]).find(x=>db[T][x]===p),alt=JSON.stringify({...p,hist:undefined}),r=room(k.split('|')[1]),ra=JSON.stringify(r);
   undoPush(label,()=>{const v=db[T][k]||{},ab=v.ab;db[T][k]=JSON.parse(alt);db[T][k].hist=v.hist||[];if(T==='entwurf'&&ab!==undefined)db[T][k].ab=ab;const q=JSON.parse(ra);for(const x in r)delete r[x];Object.assign(r,q);});}
 function undo(){
   /* Im offenen Vorschlag nimmt „Zurück“ erst die eigenen Änderungen daran zurück */
@@ -370,12 +372,12 @@ function malFenster(){
   const r=$('#mods'),alt=r.querySelector('.bd'),oben=MODS[MODS.length-1],y=alt&&S.fTop===oben?alt.scrollTop:0;r.replaceChildren();
   if(!oben){if(S.start&&alt)malStart();return;}S.fTop=oben;
   const bd=h('div',{class:'bd'},oben.bau()),titel=typeof oben.titel==='function'?oben.titel():oben.titel;
-  const box=h('div',{class:'mod'+(oben.o.voll?' voll':''),role:'dialog','aria-modal':'true','aria-label':titel,style:'--w:'+(oben.o.w||820)+'px'},
-    h('header',{},h('h2',{},titel),h('button',{class:'x','aria-label':'Schließen',on:{click:zu}},ic('zu',22))),bd);
-  r.append(h('div',{class:'veil',on:{pointerdown:e=>{if(e.target.classList.contains('veil')&&!oben.o.fest)zu();}}},box));bd.scrollTop=y;
+  const box=h('div',{class:'mod'+(oben.o.voll?' voll':'')+(oben.o.karte?' ukarte':''),role:'dialog','aria-modal':'true','aria-label':titel,style:'--w:'+(oben.o.w||820)+'px'},
+    h('header',{},oben.o.kopf?oben.o.kopf():h('h2',{},titel),h('button',{class:'x','aria-label':'Schließen',on:{click:zu}},ic('zu',22))),bd);
+  r.append(h('div',{class:'veil'+(oben.o.karte?' klar':''),on:{pointerdown:e=>{if(e.target.classList.contains('veil')&&!oben.o.fest)zu();}}},box));if(oben.o.ort)oben.o.ort(box);bd.scrollTop=y;
 }
 function zu(){const m=MODS.pop();if(m&&m.o.vor)m.o.vor();malFenster();if(m&&m.o.zu)m.o.zu();if(!MODS.length)render();}
-function alleZu(){MODS.length=0;malFenster();render();}
+function alleZu(){MODS.length=0;S.karte=null;malFenster();render();}
 function neu(){if(MODS.length)malFenster();}
 function frage(titel,text,ja,nein='Abbrechen',warn){
   return new Promise(ok=>{let a=null;fenster(titel,()=>[h('p',{},text),h('div',{class:'row'},h('button',{class:'btn '+(warn?'warn':'strong'),on:{click:()=>{a=true;zu();}}},ja),h('button',{class:'btn',on:{click:()=>{a=false;zu();}}},nein))],{w:520,zu:()=>ok(a)});});
@@ -431,12 +433,11 @@ function mMenue(){
   fenster('Menü',()=>{const c=cls(),teil=(t,...k)=>[h('h3',{},t),h('div',{class:'menue'},k)];return[
     c?teil('Klasse '+uName(c),bigBtn('jm','Schüler',()=>mKlasse(c.id)),bigBtn('liste','Noten und Protokoll',()=>mUebersicht('noten')),bigBtn('teilen','Drucken',mDrucken)):h('div',{class:'menue'},bigBtn('plus','Klasse anlegen',neueKlasse,'strong')),
     teil('Zeiten',bigBtn('uhr','Stundenplan und Epochen',()=>mStundenplan()),db.classes.some(k=>k.alt)?bigBtn('stapel','Frühere Klassen',mAlte):null),
-    teil('App',bigBtn('ablage','Importieren',mImport),bigBtn('teilen','Sicherung',mSicherung),bigBtn('muell','Papierkorb'+((S.korb||[]).length?' ('+S.korb.length+')':''),()=>mKorb()),bigBtn('auge','Einstellungen',mAussehen),bigBtn('info','So geht’s',mInfo)),
+    teil('App',bigBtn('ablage','Importieren',mImport),bigBtn('wolke','OneDrive',mOneDrive),bigBtn('teilen','Sicherung',mSicherung),bigBtn('muell','Papierkorb'+((S.korb||[]).length?' ('+S.korb.length+')':''),()=>mKorb()),bigBtn('auge','Einstellungen',mAussehen),bigBtn('info','So geht’s',mInfo)),
     h('p',{class:'leise',style:'margin-top:22px'},db.set.backup?'Letzte Sicherung: '+dLang(isoOf(new Date(db.set.backup)))+'. ':'Noch keine Sicherung gemacht. ','Version '+VERSION)];},{w:760});
 }
 function mAussehen(){
-  fenster('Einstellungen',()=>{const r=room();return[h('h3',{style:'margin-top:0'},'Stil'),stilWahlApp(),r&&!GLAS()?[h('h3',{},'Raum „'+r.name+'“'),stilWahl(r)]:null,
-    h('h3',{},'Hell oder dunkel'),h('div',{class:'row'},[['','Hell'],['an','Dunkel'],['auto','Wie das iPad']].map(([k,t])=>h('button',{class:'btn small','aria-pressed':String((db.set.dunkel||'')===k),on:{click:()=>{db.set.dunkel=k;save();render();neu();}}},t))),
+  fenster('Einstellungen',()=>{const r=room();return[h('h3',{style:'margin-top:0'},'Hell oder dunkel'),h('div',{class:'row'},[['','Hell'],['an','Dunkel'],['auto','Wie das iPad']].map(([k,t])=>h('button',{class:'btn small','aria-pressed':String((db.set.dunkel||'')===k),on:{click:()=>{db.set.dunkel=k;save();render();neu();}}},t))),
     h('h3',{},'Womit wird gezeichnet?'),h('div',{class:'row'},h('button',{class:'btn small','aria-pressed':String(!db.set.stift),on:{click:()=>{db.set.stift=false;save();neu();}}},'Finger und Stift'),h('button',{class:'btn small','aria-pressed':String(!!db.set.stift),on:{click:()=>{db.set.stift=true;save();neu();}}},'Nur mit dem Stift')),
     h('p',{class:'leise',style:'margin-top:8px'},db.set.stift?'Der Finger tippt, schiebt und zoomt nur noch.':'Zum Zoomen zwei Finger nehmen.'),
     h('h3',{},'Beim Öffnen der App'),h('div',{class:'row'},[[true,'Übersicht'],['dash','Dashboard'],[false,'Sitzplan']].map(([k,t])=>h('button',{class:'btn small','aria-pressed':String((db.set.start===undefined||db.set.start===null?true:db.set.start)===k),on:{click:()=>{db.set.start=k;save();neu();}}},t))),h('p',{class:'leise',style:'margin-top:8px'},'Läuft gerade eine Stunde, öffnet sich immer gleich ihr Sitzplan.'),
@@ -449,11 +450,6 @@ function mDrucken(){
   fenster('Drucken',()=>[z('teilen','Sitzplan als PDF','Namen und Plätze, mit Fotos, falls du welche hast.'),z('stift','Für die Vertretung (PDF)','Nur Namen und Plätze, dazu Zeilen für „Es fehlen“ und „Bemerkungen“.','vertretung'),z('kamera','Aushang mit Fotos (PDF)','DIN A3 für die Wand, große Fotos und nur Vornamen.','aushang'),
     h('p',{class:'leise',style:'margin-top:14px'},'Den Bericht zu einem einzelnen Schüler findest du auf seiner Karte.')],{w:560});
 }
-function stilWahl(r){
-  const bild={comic:'<rect width="180" height="74" fill="#fff"/><path d="M0 18.500H180M0 37H180M0 55.500H180M30 0V74M60 0V74M90 0V74M120 0V74M150 0V74" stroke="#dcebf7"/><path d="M36 15c14-2 32 1 48-1 1 17-1 32 0 46-16 1-31-1-48 1 1-16-1-30 0-46ZM99 14c16 1 30-1 47 1-1 15 1 30 0 45-16-1-32 1-47 0 1-16-1-31 0-46Z" fill="#fff" stroke="#1a1a1a" stroke-width="2.500"/><rect x="42" y="20" width="36" height="13" rx="4" fill="#98e0ab"/><rect x="105" y="20" width="35" height="13" rx="4" fill="#ffcb8a"/>',
-    drauf:'<rect width="180" height="74" fill="#b9c9cd"/><path d="M60 0V74M120 0V74M0 37H180" stroke="#fff" stroke-opacity=".4" stroke-width="2"/><rect x="40" y="19" width="100" height="42" rx="2" fill="#ecd0a0"/><path d="M90 19V61" stroke="#8a5f2a" stroke-opacity=".5"/><circle cx="65" cy="17" r="11" fill="#7fb8ff" stroke="#fff" stroke-width="2.500"/><circle cx="115" cy="17" r="11" fill="#ff9cc8" stroke="#fff" stroke-width="2.500"/><rect x="46" y="33" width="38" height="12" rx="3" fill="#98e0ab"/><rect x="96" y="33" width="38" height="12" rx="3" fill="#fff"/><circle cx="40" cy="19" r="7" fill="#1c2b33"/>'};
-  return h('div',{class:'stil'},[['comic','Comic'],['drauf','Draufsicht']].map(([k,t])=>h('button',{'aria-pressed':String(stil(r)===k),on:{click:()=>{r.stil=k;save();render();neu();}}},svg(`<svg aria-hidden="true" viewBox="0 0 180 74" fill="none" preserveAspectRatio="xMidYMid slice">${bild[k]}</svg>`),t)));
-}
 function mInfo(){
   const z=(p,o='')=>svg(`<svg aria-hidden="true" width="56" height="48" viewBox="0 0 56 48" fill="none" stroke="var(--pen)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" ${o}>${p}</svg>`);
   const r=(b,t,x)=>[h('div',{class:'bild'},b),h('div',{},h('b',{},t),' ',x)];
@@ -462,18 +458,18 @@ function mInfo(){
     h('div',{class:'gest'},r(z('<path d="M28 9V39M13 24H43"/>'),'Plus','für gute Mitarbeit, zählt +1. Zwei Plus hintereinander zählen doppelt.'),r(z('<path d="M13 24H43"/>'),'Minus','für schwache Mitarbeit, zählt −1.'),r(z('<circle cx="28" cy="24" r="14"/>'),'Kreis','heißt neutral, zählt 0.'),r(z('<path d="M17 9V39M39 9V39M17 24H39"/>'),'H','heißt Hausaufgabe fehlt, zählt wie ein Minus. Pro Stunde nur einmal.')),
     h('p',{class:'leise',style:'margin-top:10px'},'Es zählt, auf welchem Tisch du anfängst. Über den Rand hinaus ist in Ordnung. Das erkannte Zeichen bleibt am Platz stehen, die ganze Stunde und mindestens anderthalb Stunden lang.'),
     h('h3',{},'Berühren'),
-    h('div',{class:'gest'},r(ic('tipp',36),'Kurz tippen','zoomt an den Schüler heran und stellt seine Fakten als Kreis um ihn herum. „Übersicht“ öffnet die ganze Karte. Die Zeichen von heute stehen in der Mitte, ein Tipp nimmt eines zurück. Tipp daneben führt zurück zum ganzen Raum.'),r(h('span',{style:'display:flex'},ic('hoch',30),ic('runter',30)),'Halten und wischen','Finger auf dem Platz halten, dann erscheint ein Kreis: in der Mitte die Übersicht, außen Plus, Minus, H, Daumen, „fehlt“, „Versetzen“ und „Notiz“. In die Richtung wischen und loslassen, oder loslassen und dann antippen. Die Daumen färben den Namen: grün bei gutem Verhalten, orange bis rot bei schlechtem. In die Note gehen sie nicht ein.'),
-      r(z('<circle cx="16" cy="34" r="6"/><circle cx="40" cy="14" r="6"/><path d="M22 28l12-9" stroke-width="3" stroke-dasharray="3 6"/>'),'Zwei Finger','auseinanderziehen macht den Plan größer, zusammenziehen macht ihn kleiner. Vergrößert lässt er sich an einer freien Stelle verschieben. „Alles zeigen“ führt zurück.')),
-    h('h3',{},'Was die Farben bedeuten'),h('p',{},'Der Kreis am Platz (im Comic das bunte Stück oben am Tisch) zeigt Blau für Jungen und Rosa für Mädchen, Grau heißt noch offen. Ändern oder ausschalten geht unter Menü, „Schüler“, „Junge/Mädchen“. Der Name wird grün bei gutem Verhalten und orange bis rot bei schlechtem. Plus und Minus färben nichts.'),
+    h('div',{class:'gest'},r(ic('tipp',36),'Kurz tippen','zoomt an den Schüler heran und stellt seine Fakten als Kreis um ihn herum. Der Raum dreht sich dabei so, dass der Name gerade steht. „Übersicht“ öffnet die Karte neben dem Platz. Die Zeichen von heute stehen in der Mitte, ein Tipp nimmt eines zurück. Tipp daneben führt zurück zum ganzen Raum.'),r(h('span',{style:'display:flex'},ic('hoch',30),ic('runter',30)),'Halten und wischen','Finger auf dem Platz halten, dann erscheint ein Kreis: in der Mitte der blaue Knopf „Übersicht“, außen Plus, Minus, H, Daumen, „fehlt“, „Versetzen“ und „Notiz“. In die Richtung wischen und loslassen, oder loslassen und dann antippen. Die Daumen färben den Namen: grün bei gutem Verhalten, orange bis rot bei schlechtem. In die Note gehen sie nicht ein.'),
+      r(z('<circle cx="16" cy="34" r="6"/><circle cx="40" cy="14" r="6"/><path d="M22 28l12-9" stroke-width="3" stroke-dasharray="3 6"/>'),'Zwei Finger','auseinanderziehen macht den Plan größer, zusammenziehen macht ihn kleiner. Vergrößert lässt er sich an einer freien Stelle verschieben. „Alles zeigen“ führt zurück.'),r(ic('frei',34),'Frei bewegen','Der runde Knopf links oben schaltet es ein: Ein Finger dreht und neigt den Raum, zwei Finger zoomen und schieben. Noch ein Tipp darauf beendet es.')),
+    h('h3',{},'Was die Farben bedeuten'),h('p',{},'Die Stuhllehne zeigt Blau für Jungen und Rosa für Mädchen, Grau heißt noch offen. Ändern oder ausschalten geht unter Menü, „Schüler“, „Junge/Mädchen“. Der Name wird grün bei gutem Verhalten und orange bis rot bei schlechtem. Plus und Minus färben nichts.'),
     h('h3',{},'Stunde starten'),h('p',{},'Eine Stunde beginnt nur, wenn du oben auf „Stunde starten“ tippst. Steht im Stundenplan gerade diese Klasse, fragt die App, ob du starten willst.'),
     h('h3',{},'Vier Bereiche'),h('p',{},'Die Übersicht erscheint beim Öffnen und über das Haus oben links. Dort stehen Sitzplan, Stundenplan, Lärmampel und Dashboard, jeder für sich. Womit die App startet, stellst du unter Menü, „Einstellungen“ ein. Alle nutzen dieselben Daten: Was du im Stundenplan änderst, gilt sofort auch im Sitzplan. Läuft gerade eine Stunde, öffnet sich gleich der Sitzplan.'),
     h('h3',{},'Stundenplan'),h('p',{},'Ein Tipp auf eine Stunde öffnet immer ihre Sitzordnung, mit Klasse, Fach und Raum. Im Sitzplan liegt der Stundenplan als Reiter oben in der Mitte und gleitet wie eine Glasscheibe über den Raum. „Eintragen“ zeigt dort freie Stunden mit einem Plus und trägt Tests und Hausaufgaben ein. Legst du eine Klasse, ein Fach oder einen Raum neu an, tippst du gleich die Stunden dazu an. Später geht das unter Menü, „Schüler“, „Stunden im Stundenplan“. Themen liest die App unter Menü, „Importieren“ ein: eine Tabelle mit Datum, Klasse und Thema.'),
     h('h3',{},'Dashboard'),h('p',{},'Hier stehen deine Kacheln, zum Beispiel Uhr, Zeit bis zur Pause, Tests, Wetter, Kalender und Aufgaben. Halte eine Kachel lange gedrückt oder tipp auf den Stift oben rechts: Dann ziehst du sie an eine andere Stelle und am blauen Punkt größer oder kleiner. Das Schloss hält sie fest, „Selbst ausrichten“ ordnet alles andere darum herum. „Kacheln“ schaltet jede einzeln an oder aus. Nur für das Wetter geht die App ins Internet.'),
     h('h3',{},'Leiste an der Seite'),h('p',{},'Oben steht, was zum Unterricht gehört: Daten, Fehlt, Wer?, Gruppen und Kursliste. „Sitzordnung“ öffnet das Umsetzen und zeigt dazu Beziehung, Tische und Räume, „Unterricht“ an derselben Stelle führt zurück. Was man selten braucht, liegt in den Leisten unten hinter „Mehr“.'),
-    h('h3',{},'Räume'),h('p',{},'Unter „Sitzordnung“, „Räume“ wechselst du den Raum, gibst ihm einen anderen Namen, machst ihn zum Klassenraum oder Labor, wählst den Boden und stellst Wände, Möbel und Deko auf. Ein Tipp auf den offenen Raum oben führt auch dorthin.'),
-    h('h3',{},'Lärmampel'),h('p',{},'Tipp an, wie ihr gerade arbeitet: Stille, Flüstern, Zu zweit oder Gruppe. Danach richtet sich, ab wann Gelb und Rot kommen. „Einstellen“, „3 Sekunden zuhören“ passt die Ampel an den Raum an. Für je zwei ruhige Minuten gibt es einen Stern, und die Bestzeit merkt sich die App für jede Klasse. Aufgenommen wird nichts.'),
+    h('h3',{},'Räume'),h('p',{},'Unter „Sitzordnung“, „Räume“ gestaltest du jeden Raum für sich, ganz unabhängig von der Klasse: Name, Aussehen, Boden, Tische, Wände, Möbel und Deko. Tipp einfach den Raum an. Steht er, ordnest du ihm mit einem Tipp die Klasse zu, die oben gewählt ist.'),
+    h('h3',{},'Lärmampel'),h('p',{},'Tipp an, wie ihr gerade arbeitet: Stille, Flüstern, Zu zweit oder Gruppe. Danach richtet sich, ab wann Gelb und Rot kommen. „Einstellen“, „3 Sekunden zuhören“ passt die Ampel an den Raum an. Für je zwei ruhige Minuten gibt es einen Stern, und die Bestzeit merkt sich die App für jede Klasse. Mit „Zurück bei Lärm“ beginnt die Zeit von vorn, wenn es zu lange zu laut ist. Aufgenommen wird nichts.'),
     h('h3',{},'Zeichnen'),h('p',{},'Was du auf einen Tisch zeichnest, verschwindet nach kurzer Zeit von selbst. Ein erkanntes Zeichen ist dann gezählt.'),
-    h('h3',{},'Kursliste'),h('p',{},'Hier legst du unter „Fehlt“, beim Umsetzen unter „Mehr“ oder in der Leiste rechts fest, wer in einem Raum nie dabei ist, zum Beispiel nur im Fachraum. Vorschläge, „Wer?“ und „Fehlt“ lassen ihn dort weg. In den anderen Räumen bleibt alles, wie es ist. Schüler mit G, L oder einem eigenen Kürzel stehen dort in eigenen Gruppen und lassen sich zusammen herausnehmen.'),h('h3',{},'Klasse, Fach und Raum'),h('p',{},'Eine Klasse kann mehrere Fächer haben, und jedes Fach mehrere Räume. Jedes Fach hat ein eigenes Feld in der Übersicht, eigene Stunden, eigene Zeichen und eine eigene Note. Schüler, Fotos, Beziehungen und Notizen gelten für die ganze Klasse. Fächer kommen aus dem Stundenplan, weitere legst du unter Menü, „Schüler“ mit „Fach dazu“ an. Die Reihenfolge der Klassen oben änderst du, indem du eine kurz hältst und zur Seite schiebst. Oben stehen nur die Räume des offenen Fachs. Den Raum änderst du unter „Sitzordnung“, „Räume“.'),
+    h('h3',{},'Kursliste'),h('p',{},'Hier legst du unter „Fehlt“, beim Umsetzen unter „Mehr“ oder in der Leiste rechts fest, wer in einem Raum nie dabei ist, zum Beispiel nur im Fachraum. Vorschläge, „Wer?“ und „Fehlt“ lassen ihn dort weg. In den anderen Räumen bleibt alles, wie es ist. Schüler mit G, L oder einem eigenen Kürzel stehen dort in eigenen Gruppen und lassen sich zusammen herausnehmen.'),h('h3',{},'Klasse, Fach und Raum'),h('p',{},'Eine Klasse kann mehrere Fächer haben, und jedes Fach mehrere Räume. Jedes Fach hat ein eigenes Feld in der Übersicht, eigene Stunden, eigene Zeichen und eine eigene Note. Schüler, Fotos, Beziehungen und Notizen gelten für die ganze Klasse. Fächer kommen aus dem Stundenplan, weitere legst du unter Menü, „Schüler“ mit „Fach dazu“ an. Die Reihenfolge der Klassen oben änderst du, indem du eine kurz hältst und zur Seite schiebst. Oben stehen nur die Räume des offenen Fachs. Einen anderen Raum bekommt eine Klasse unter „Sitzordnung“, „Räume“.'),
     h('h3',{},'Förderbedarf'),h('p',{},'Auf der Schülerkarte oder unter Menü, „Schüler“, „Förderbedarf“ trägst du Kürzel wie L oder G ein. Dort steht auch, wie viele Kopien du von welcher Fassung brauchst. Auf dem Sitzplan stehen die Kürzel nur, wenn „Daten“ an ist.'),
     h('h3',{},'Klassentier'),h('p',{},'Tipp auf den Kaffeebecher auf dem Pult, dann kommt der Orang-Utan in diesen Raum. Noch ein Tipp, und er macht Pause. Zieh ihn auf einen Platz, dort bleibt er, bis du ihn weitergibst. Antippen zeigt, wer ihn schon hatte und wer ihn nach der letzten Stunde verdient hätte.'),
     h('h3',{},'Sonderplatz'),h('p',{},'Ein Einzeltisch, an den du jemanden für den Rest der Stunde setzt. Der feste Platz bleibt erhalten, in der nächsten Stunde gilt wieder der normale Plan.'),
@@ -481,7 +477,8 @@ function mInfo(){
     h('h3',{},'Junge/Mädchen'),h('p',{},'Beim Umsetzen unter „Mehr“ wählst du „Abwechselnd“, „Getrennt“ oder „Zwei Seiten“. Beim Öffnen der App ist alles aus. „Zwei Seiten“ setzt die Mädchen auf die eine Seite des Raums und die Jungen auf die andere, mit „Seiten tauschen“ geht es andersherum. „Getrennt“ setzt Jungen zu Jungen und Mädchen zu Mädchen, die Beziehungen untereinander zählen dabei weiter. „Abwechselnd“ setzt bei Vorschlägen streng im Wechsel. Verbindungen zählen dann nicht. Nur Spannungen zwischen einem Jungen und einem Mädchen (rote Linien) gehen vor. Geht es nicht auf, zeigt eine rote Klammer, wo zwei nebeneinander sitzen.'),
     h('h3',{},'Laufwege'),h('p',{},'Die Prüfung hilft beim Stellen der Tische. Sie ersetzt nicht die Vorgaben deiner Schule zu Fluchtwegen und Brandschutz.'),
     h('h3',{},'Notenvorschlag'),h('p',{},'Punkte = Plus minus Minus minus fehlende Hausaufgaben. Wer in der Klasse die meisten Punkte hat, bekommt die 1. Die 6 liegt bei 0 Punkten oder beim tiefsten Stand, falls jemand im Minus ist. Dazwischen wird gleichmäßig verteilt. Es bleibt ein Vorschlag.'),
-    h('h3',{},'Daten sicher halten'),h('p',{},'Alles liegt nur auf diesem Gerät und wird sofort gespeichert. Wird die App vom Home-Bildschirm gelöscht, sind die Daten weg. Deshalb einmal pro Woche unter Menü, Sicherung eine Kopie nach OneDrive legen.')],{w:720});
+    h('h3',{},'Mehrere Geräte'),h('p',{},'Unter Menü, „OneDrive“ verbindest du die App mit deinem dienstlichen OneDrive. Danach zeigen iPad, Handy und Computer denselben Stand. Trägst du auf zwei Geräten etwas ein, bleibt beides erhalten. Die kleine Wolke in der Übersicht zeigt, ob alles abgeglichen ist.'),
+    h('h3',{},'Daten sicher halten'),h('p',{},'Alles liegt auf diesem Gerät und wird sofort gespeichert. Wird die App vom Home-Bildschirm gelöscht, sind die Daten weg. Deshalb einmal pro Woche unter Menü, Sicherung eine Kopie nach OneDrive legen.')],{w:720});
 }
 /* ===== Importieren: ein Eingang für Stundenplan, Namenslisten und Sicherungen. Die App erkennt selbst, was es ist. ===== */
 const IMP_ART='.ics,.csv,.tsv,.txt,.xlsx,.json,text/calendar,text/csv,text/plain,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
@@ -670,7 +667,7 @@ async function sichern(){
 }
 function mSicherung(){
   fenster('Sicherung',()=>[
-    h('p',{},'Die Daten liegen nur auf diesem Gerät. Die Sicherung ist eine Datei mit allen Klassen, Noten, Notizen und Fotos. Auf dem iPad im Teilen-Menü OneDrive wählen.'),
+    h('p',{},(odAn()?'Der gemeinsame Stand liegt in OneDrive. Zusätzlich kannst du ihn als Datei sichern. ':'Die Daten liegen nur auf diesem Gerät. ')+'Die Sicherung ist eine Datei mit allen Klassen, Noten, Notizen und Fotos. Auf dem iPad im Teilen-Menü OneDrive wählen.'),
     h('p',{class:'pru'},'Die Datei enthält Schülerdaten. Bitte nur in deinem dienstlichen OneDrive ablegen und nie bei GitHub hochladen.'),
     h('div',{class:'row'},db.classes.length?h('button',{class:'btn strong',on:{click:sichern}},ic('teilen',20),'Jetzt sichern'):null,h('button',{class:'btn',on:{click:()=>dateiWahl('.json,application/json,text/plain',einlesen)}},'Sicherung einlesen')),
     h('p',{class:'leise',style:'margin-top:14px'},db.set.backup?'Letzte Sicherung: '+dLang(isoOf(new Date(db.set.backup))):'Bisher gibt es keine Sicherung.'),
@@ -684,7 +681,7 @@ async function mKopien(){
 async function einlesen(f){
   let d;try{d=JSON.parse(await f.text());}catch(e){return hinweis('Das hat nicht geklappt','Die Datei lässt sich nicht lesen. Wähl eine Datei, die mit „Sitzplan-Sicherung“ beginnt.');}
   if(!d||d.app!=='sitzplan'||!d.db||!Array.isArray(d.db.classes))return hinweis('Das hat nicht geklappt','Das ist keine Sicherung aus dieser App. Wähl eine Datei, die mit „Sitzplan-Sicherung“ beginnt.');
-  if(db.classes.length&&!await frage('Sicherung einlesen?','Die Sicherung vom '+dLang(d.am.slice(0,10))+' ersetzt alles, was jetzt auf diesem Gerät gespeichert ist.','Ersetzen','Abbrechen',true))return;
+  if(db.classes.length&&!await frage('Sicherung einlesen?','Die Sicherung vom '+dLang(d.am.slice(0,10))+(odAn()?' ersetzt alles, was jetzt gespeichert ist, über OneDrive auch auf deinen anderen Geräten.':' ersetzt alles, was jetzt auf diesem Gerät gespeichert ist.'),'Ersetzen','Abbrechen',true))return;
   uebernimm(d.db,d.fotos||{});
 }
 async function uebernimm(neuDb,neuFotos){
@@ -723,22 +720,22 @@ function pdfAus(seiten,gross=1){
 function seite(quer,f=1){const c=document.createElement('canvas');c.width=(quer?2106:1488)*f;c.height=(quer?1488:2106)*f;const x=c.getContext('2d');x.scale(f,f);x.fillStyle='#fff';x.fillRect(0,0,2106,2106);x.fillStyle='#1a1a1a';x.textBaseline='alphabetic';return{c,x};}
 const dateiName=t=>t.replace(/[^\p{L}\d ._-]/gu,'');
 const bild=src=>new Promise(ok=>{if(!src)return ok(null);const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src;});
-async function schriften(){try{await Promise.all(['28px "Patrick Hand"','500 28px Barlow','600 28px Barlow'].map(f=>document.fonts.load(f,'Aäğş')));}catch(e){}}
+async function schriften(){try{await Promise.all(['500 28px Barlow','600 28px Barlow'].map(f=>document.fonts.load(f,'Aäğş')));}catch(e){}}
 /* art 'vertretung': nur Namen und Plätze, keine Fotos, Zeichen, Noten, Beziehungen und kein Sonderplatz.
    art 'aushang': DIN A3 für die Wand, große Fotos, nur Vornamen, kein Sonderplatz. */
 async function pdfPlan(art){
   const ver=art==='vertretung',aus=art==='aushang',c=cls(),r=room(),p0=plan();if(!p0||!Object.keys(p0.seats).length)return toast('Hier sitzt noch niemand');const p=art?ohneS(p0):p0,unten=ver?210:0;
   await schriften();const{c:cv,x}=seite(true,aus?1.5:1),bilder={};for(const d of p.desks){const s=p.seats[d.id];if(!ver&&fotos[s])bilder[s]=await bild(fotos[s]);}
-  x.font=(aus?84:64)+'px "Patrick Hand"';x.fillText(ver?'Sitzplan für die Vertretung, '+uName(c):'Sitzplan '+uName(c),90,120);x.font='500 30px Barlow';x.fillStyle='#55585c';x.fillText(aus?r.name:r.name+', Stand '+dMittel(today())+', '+mehr(Object.keys(p.seats).length,'Schüler','Schüler')+(db.set.flip?', Blick von hinten':', Blick vom Pult'),90,166);
+  x.font='600 '+(aus?84:64)+'px Barlow';x.fillText(ver?'Sitzplan für die Vertretung, '+uName(c):'Sitzplan '+uName(c),90,120);x.font='500 30px Barlow';x.fillStyle='#55585c';x.fillText(aus?r.name:r.name+', Stand '+dMittel(today())+', '+mehr(Object.keys(p.seats).length,'Schüler','Schüler')+(db.set.flip?', Blick von hinten':', Blick vom Pult'),90,166);
   const pq=pultVon(r),dq=r.digi&&digiVon(r),bx=[huelle(p.desks,p),huelle([pq],{dw:pq.w,dh:pq.h}),...(dq?[huelle([dq],{dw:dq.w,dh:dq.h})]:[])],ea=bx.flatMap(b=>[vp({x:b.x0,y:b.y0}),vp({x:b.x1,y:b.y1})]),x0=Math.min(...ea.map(e=>e.x))-22,x1=Math.max(...ea.map(e=>e.x))+22,y0=Math.min(...ea.map(e=>e.y))-24,y1=Math.max(...ea.map(e=>e.y))+44;
   const k=Math.min((2106-180)/(x1-x0),(1488-290-unten)/(y1-y0),aus?2.4:1.75),ox=(2106-(x1-x0)*k)/2-x0*k,oy=215+(1488-275-unten-(y1-y0)*k)/2-y0*k;
   const T=(v,f)=>{x.save();x.translate(v.x*k+ox,v.y*k+oy);x.scale(k,k);x.rotate((v.r||0)*PI/180);f();x.restore();};
   x.lineWidth=2.5;x.strokeStyle='#1a1a1a';x.lineJoin='round';
-  T(vp(pq),()=>{if(Math.abs(vp(pq).r)>95)x.rotate(PI);x.fillStyle='#fff3bf';const q=new Path2D(skizze(-pq.w/2,-pq.h/2,pq.w,pq.h,'pdfpult'));x.fill(q);x.stroke(q);x.fillStyle='#1a1a1a';x.font='26px "Patrick Hand"';x.textAlign='center';x.fillText('Pult',0,9);});
-  if(dq)T(vp(dq),()=>{if(Math.abs(vp(dq).r)>95)x.rotate(PI);const q=new Path2D(skizze(-dq.w/2,-dq.h/2,dq.w,dq.h,'pdfdigi'));x.fillStyle='#dbe4f5';x.fill(q);x.stroke(q);x.fillStyle='#1a1a1a';x.font='20px "Patrick Hand"';x.textAlign='center';x.fillText('Digitaltafel',0,7);});
+  T(vp(pq),()=>{if(Math.abs(vp(pq).r)>95)x.rotate(PI);x.fillStyle='#fff3bf';const q=new Path2D(skizze(-pq.w/2,-pq.h/2,pq.w,pq.h,'pdfpult'));x.fill(q);x.stroke(q);x.fillStyle='#1a1a1a';x.font='600 26px Barlow';x.textAlign='center';x.fillText('Pult',0,9);});
+  if(dq)T(vp(dq),()=>{if(Math.abs(vp(dq).r)>95)x.rotate(PI);const q=new Path2D(skizze(-dq.w/2,-dq.h/2,dq.w,dq.h,'pdfdigi'));x.fillStyle='#dbe4f5';x.fill(q);x.stroke(q);x.fillStyle='#1a1a1a';x.font='600 20px Barlow';x.textAlign='center';x.fillText('Digitaltafel',0,7);});
   for(const d of p.desks){const v=vp(d),s=!d.sonder&&stu(p.seats[d.id],c),{dw:W,dh:H}=dm(d,p),q=Math.round(v.r/90);
     T(v,()=>{x.globalAlpha=s?1:.4;const w2=quer(d)?H:W,h2=quer(d)?W:H,st=new Path2D();st.addPath(new Path2D(skizze(-w2*.23,-h2/2-14,w2*.46,20,d.id+'s')),new DOMMatrix().rotate(d.q||0));const t=new Path2D(skizze(-W/2+1.5,-H/2+1.5,W-3,H-3,d.id));x.fillStyle='#dceefb';x.fill(st);x.stroke(st);x.fillStyle='#fff';x.fill(t);if(!d.sonder&&TFA[d.tf]){const ga=x.globalAlpha;x.globalAlpha=ga*.3;x.fillStyle=TFA[d.tf][1];x.fill(t);x.globalAlpha=ga;}x.stroke(t);
-      if(!s){if(d.sonder){x.globalAlpha=1;if(Math.abs(v.r)>95)x.rotate(PI);x.fillStyle='#55585c';x.textAlign='center';x.font='500 17px Barlow';x.fillText('Sonderplatz',0,6);}return;}x.rotate(-q*PI/2);const iw=Math.abs(q)%2?H:W,ih=Math.abs(q)%2?W:H,b=bilder[s.id],n=kurz(s,c);x.fillStyle='#1a1a1a';x.textAlign='center';let f=aus&&!b?34:26;do{x.font=f+'px "Patrick Hand"';f--;}while(x.measureText(n).width>iw-12&&f>10);
+      if(!s){if(d.sonder){x.globalAlpha=1;if(Math.abs(v.r)>95)x.rotate(PI);x.fillStyle='#55585c';x.textAlign='center';x.font='500 17px Barlow';x.fillText('Sonderplatz',0,6);}return;}x.rotate(-q*PI/2);const iw=Math.abs(q)%2?H:W,ih=Math.abs(q)%2?W:H,b=bilder[s.id],n=kurz(s,c);x.fillStyle='#1a1a1a';x.textAlign='center';let f=aus&&!b?34:26;do{x.font=f+'px Barlow';f--;}while(x.measureText(n).width>iw-12&&f>10);
       if(aus){if(b){const g=Math.min(ih-38,iw-14),o=-(g+26)/2;x.save();x.beginPath();x.arc(0,o+g/2,g/2,0,2*PI);x.stroke();x.clip();x.drawImage(b,-g/2,o,g,g);x.restore();x.fillText(n,0,o+g+24);}else x.fillText(n,0,10);return;}
       if(b){const g=Math.min(ih-46,iw*.6);x.fillText(n,0,-ih/2+30);x.save();x.beginPath();x.arc(0,-ih/2+40+g/2,g/2,0,2*PI);x.stroke();x.clip();x.drawImage(b,-g/2,-ih/2+40,g,g);x.restore();}
       else{x.fillText(n,0,4);if(s.nach){x.fillStyle='#55585c';let g=17;do{x.font='500 '+g+'px Barlow';g--;}while(x.measureText(s.nach).width>iw-12&&g>8);x.fillText(s.nach,0,28);}}});}
@@ -751,11 +748,11 @@ async function pdfBericht(sid,fa=fachJetzt(classOf(sid))){
   const c=classOf(sid),s=stu(sid,c),ep=curEpoch(),st=stats(c.id,ep,fa),a=st[sid],ls=lessonsOf(c.id,ep,fa),fin=finL(ep,sid,fa);await schriften();
   const S1=[];let P,x,y;const neuS=()=>{P=seite(false);x=P.x;S1.push(P.c);y=130;},platz=n=>{if(y+n>2010)neuS();},M=100,B=1488-2*M;neuS();
   const text=(t,f,farb='#1a1a1a',zh=40,ein=0)=>{x.font=f;x.fillStyle=farb;let z='';const aus=()=>{platz(zh);x.font=f;x.fillStyle=farb;x.fillText(z,M+ein,y);y+=zh;};for(const w of String(t).split(/\s+/)){const q=z?z+' '+w:w;if(x.measureText(q).width>B-ein&&z){aus();z=w;}else z=q;}if(z)aus();};
-  const titel=t=>{y+=26;platz(110);text(t,'42px "Patrick Hand"','#1a1a1a',52);};
+  const titel=t=>{y+=26;platz(110);text(t,'600 42px Barlow','#1a1a1a',52);};
   const f=await bild(fotos[sid]);if(f){x.save();x.beginPath();x.arc(1488-M-105,180,105,0,2*PI);x.clip();x.drawImage(f,1488-M-210,75,210,210);x.restore();}
-  text(ganz(s),'72px "Patrick Hand"','#1a1a1a',62);text('Klasse '+c.name+', '+(faecherAlle(c).length>1&&fa?fachZeig(fa)+', ':'')+ep.name,'500 30px Barlow','#55585c',40);text(dMittel(ep.from)+' bis '+dMittel(ep.to)+', Stand '+dMittel(today()),'500 30px Barlow','#55585c',58);
+  text(ganz(s),'600 72px Barlow','#1a1a1a',62);text('Klasse '+c.name+', '+(faecherAlle(c).length>1&&fa?fachZeig(fa)+', ':'')+ep.name,'500 30px Barlow','#55585c',40);text(dMittel(ep.from)+' bis '+dMittel(ep.to)+', Stand '+dMittel(today()),'500 30px Barlow','#55585c',58);
   y=Math.max(y,310);const kach=[[zahl(a.pts),'Punkte Mitarbeit'],[fin||kNote(noten(st)[sid]),fin?'Note':'Notenvorschlag'],[a.fehl+' von '+ls.length,'Stunden gefehlt']];
-  x.fillStyle='#f1f6fb';x.fillRect(M,y-10,B,150);kach.forEach(([p,q],i)=>{const X=M+40+i*(B/3);x.fillStyle='#1a1a1a';x.font='66px "Patrick Hand"';x.fillText(p,X,y+64);x.font='500 28px Barlow';x.fillStyle='#55585c';x.fillText(q,X,y+108);});y+=200;
+  x.fillStyle='#f1f6fb';x.fillRect(M,y-10,B,150);kach.forEach(([p,q],i)=>{const X=M+40+i*(B/3);x.fillStyle='#1a1a1a';x.font='600 66px Barlow';x.fillText(p,X,y+64);x.font='500 28px Barlow';x.fillStyle='#55585c';x.fillText(q,X,y+108);});y+=200;
   const zeile=(l,w)=>{platz(50);x.font='500 31px Barlow';x.fillStyle='#1a1a1a';x.fillText(l,M,y);x.font='600 31px Barlow';x.textAlign='right';x.fillText(String(w),1488-M,y);x.textAlign='left';x.fillStyle='#d5dce5';x.fillRect(M,y+14,B,2);y+=52;};
   titel('Mitarbeit und Hausaufgaben');zeile('Plus',a.p);zeile('Minus',a.m);zeile('Neutral (Kreis)',a.o);zeile('Hausaufgabe fehlte',a.h);
   titel('Verhalten');zeile('Positiv aufgefallen (Daumen hoch)',a.u);zeile('Negativ aufgefallen (Daumen runter)',a.d);
