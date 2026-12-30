@@ -637,9 +637,9 @@ function malNummern(p){
   $$('.nr').forEach(n=>n.remove());
   /* Lange Namen weichen den Köpfen der Draufsicht aus: erst an der Ecke, dann darüber, dann links daneben */
   const kopf=stil()==='drauf'?p.desks.filter(d=>!d.sonder).map(d=>{const v=vp(d),[a,b]=rotp(0,-((quer(d)?p.dw:p.dh)/2+8),(d.q||0)+v.r);return{x:v.x+a,y:v.y+b};}):[];
-  schilder(p).forEach(({t,text,eigen})=>{const b=eckeLO(t,p),f=tischFarbe(t);if(eigen&&t[0].fb&&S.data&&!S.lern)text+=' ('+t[0].fb+')';const w=text.length*8.4+22,dreh=Math.abs(norm((t[0].r||0)*4))/4>18,l=[...(dreh?[[Math.max(2-b.x,-6-w),-14]]:[]),[-11,-27],[-11,-64],[-11,-78],[-11,-92],[8-w,-27],[-6-w,-8]],[dx,dy]=!eigen?[-3,-3]:l.find(([x,y])=>b.x+x>=2&&b.x+x+w<=WW-2&&b.y+y>=-34&&!kopf.some(k=>k.x>b.x+x-25&&k.x<b.x+x+w+25&&k.y>b.y+y-25&&k.y<b.y+y+50))||[-11,-27];$('#world').append(h('div',{class:'nr'+(eigen?' tn':''),'data-g':t[0].g,style:`left:${b.x+dx}px;top:${b.y+dy}px;${f===null?'':`background:${TFA[f][1]};color:${f===2||f===1?'#1a1a1a':'#fff'}`}`},text));});
+  schilder(p).forEach(({t,text,eigen})=>{const mi=t.length>1&&!!t[0].g&&text.length<4,b=mi?nrOrt(t,p):eckeLO(t,p),f=tischFarbe(t);if(eigen&&t[0].fb&&S.data&&!S.lern)text+=' ('+t[0].fb+')';const w=text.length*8.4+22,dreh=Math.abs(norm((t[0].r||0)*4))/4>18,l=[...(dreh?[[Math.max(2-b.x,-6-w),-14]]:[]),[-11,-27],[-11,-64],[-11,-78],[-11,-92],[8-w,-27],[-6-w,-8]],[dx,dy]=mi?[0,0]:!eigen?[-3,-3]:l.find(([x,y])=>b.x+x>=2&&b.x+x+w<=WW-2&&b.y+y>=-34&&!kopf.some(k=>k.x>b.x+x-25&&k.x<b.x+x+w+25&&k.y>b.y+y-25&&k.y<b.y+y+50))||[-11,-27];$('#world').append(h('div',{class:'nr'+(mi?' mi':eigen?' tn':''),'data-g':t[0].g||null,style:`left:${b.x+dx}px;top:${b.y+dy}px;${f===null?'':`background:${TFA[f][1]};color:${f===2||f===1?'#1a1a1a':'#fff'}`}`},text));});
   /* Tisch für G oder L */
-  if(S.data&&!S.lern)for(const t of gruppenVon(p))if(t[0].fb&&!t[0].sonder&&!tischName(t)){let b=null;for(const d of t)for(const e of ecken(d,p)){const v=vp(e);if(!b||v.x+v.y<b.x+b.y)b=v;}$('#world').append(h('div',{class:'nr tfb',style:`left:${b.x+(t.length>1?32:6)}px;top:${b.y-3}px`},'für '+t[0].fb));}
+  if(S.data&&!S.lern)for(const t of gruppenVon(p))if(t[0].fb&&!t[0].sonder&&!tischName(t)){let b=null;for(const d of t)for(const e of ecken(d,p)){const v=vp(e);if(!b||v.x+v.y<b.x+b.y)b=v;}$('#world').append(h('div',{class:'nr tfb',style:`left:${b.x+6}px;top:${b.y-3}px`},'für '+t[0].fb));}
 }
 /* Wände mit Tafel, Fenstern und Türen */
 function malWand(p,r){
@@ -1246,7 +1246,7 @@ function hoch(e){
       render();
     }else if(z.art==='leer'&&!ab&&!z.weg){if(S.mode==='sitz')popLeer(z.d);else tippe(z.d,()=>z.d.sonder?mSonder(z.d):mWerSitzt(z.d));}
     else if(z.art==='finger'&&!ab&&!z.weg){const s=sitzt(z.d);if(s){S.tip=null;tippSchueler(s);}else tippe(z.d,()=>z.d.sonder?mSonder(z.d):mWerSitzt(z.d));}
-    else if(z.art==='nr'){if(!ab&&Math.hypot(e.clientX-z.x,e.clientY-z.y)<16)tischAuf(z.g,z.x,z.y);}
+    else if(z.art==='nr'){if(!ab&&Math.hypot(e.clientX-z.x,e.clientY-z.y)<16)tischAuf(z.g);}
     else if(z.art==='pan'&&!ab&&!z.weg&&S.fak)kreisZu();
     else if(z.art==='pan'&&!ab&&!z.weg&&wandTipp(z.x,z.y));
     else if(z.art==='pan'&&!ab&&!z.weg&&S.mode===''&&U.z>1.02){const j=Date.now();if(S.panT&&j-S.panT<380){S.panT=0;zoomZurueck();}else S.panT=j;}

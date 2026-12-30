@@ -1,6 +1,6 @@
 /* Sitzplan: hält die App für den Betrieb ohne Internet bereit. Es werden nur die Programmdateien gespeichert, keine Schülerdaten.
    Bei jeder Änderung an der App hier und in teile/kern.js die Versionsnummer hochzählen. */
-const V='3.25',CACHE='sitzplan-'+V.replace('.','-');
+const V='3.26',CACHE='sitzplan-'+V.replace('.','-');
 const TEILE=['stil.css','kern.js','sitzplan.js','stundenplan.js','ampel.js','dashboard.js','titelseite.js','schueler.js','raeume.js','uebergang.js','karte.js','drehen.js','landschaft.js','daten.js','gruppe.js','netz.js','wand.js','tafelbild.js','tische.js','uebersicht.js','onedrive.js','start.js'].map(d=>'teile/'+d+'?v='+V),DAZU=['manifest.webmanifest','icon-180.png','icon-512.png'];
 /* Immer direkt beim Server holen, sonst liefert der Browser nach einer Änderung bis zu zehn Minuten lang die alte Datei */
 const frisch=u=>new Request(u,{cache:'no-cache',credentials:'same-origin'});

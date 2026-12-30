@@ -1,7 +1,7 @@
 'use strict';
 /* Gemeinsame Grundlage: Daten, Speichern, Fenster, Import, Sicherung, Drucken. Alle Bereiche greifen hierauf zu. */
 /* ===== Helfer ===== */
-const VERSION='3.25';
+const VERSION='3.26';
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 function h(tag,props,...kids){
@@ -379,7 +379,7 @@ function malFenster(){
   r.append(h('div',{class:'veil'+(oben.o.karte?' klar':''),on:{pointerdown:e=>{if(e.target.classList.contains('veil')&&!oben.o.fest)zu();}}},box));if(oben.o.ort)oben.o.ort(box);bd.scrollTop=y;
 }
 function zu(){const m=MODS.pop();if(m&&m.o.vor)m.o.vor();malFenster();if(m&&m.o.zu)m.o.zu();if(!MODS.length)render();}
-function alleZu(){MODS.length=0;S.karte=null;malFenster();render();}
+function alleZu(){gZurueck(true);MODS.length=0;S.karte=null;malFenster();render();}
 function neu(){if(MODS.length)malFenster();}
 function frage(titel,text,ja,nein='Abbrechen',warn){
   return new Promise(ok=>{let a=null;fenster(titel,()=>[h('p',{},text),h('div',{class:'row'},h('button',{class:'btn '+(warn?'warn':'strong'),on:{click:()=>{a=true;zu();}}},ja),h('button',{class:'btn',on:{click:()=>{a=false;zu();}}},nein))],{w:520,zu:()=>ok(a)});});

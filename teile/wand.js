@@ -12,12 +12,24 @@ function wandDing(x,y){
 }
 function wandTipp(x,y){
   if(S.mode||S.vers||S.lern||S.sug||S.fak||S.tafel||MODS.length||blick3()===null)return false;const z=wandDing(x,y);if(!z)return false;
-  if(z.t==='tuer'){tuerAuf(z.r);return true;}const f=WAUF[z.t];if(!f)return false;zuPop();f(z.d);gWachsen(z.r);return true;
+  if(z.t==='tuer'){tuerAuf(z.r);return true;}const f=WAUF[z.t];if(!f)return false;zuPop();f(z.d);gHin(z.r);return true;
 }
-/* Das Fenster wächst aus dem Gegenstand heraus */
-function gWachsen(a){
-  const m=$('#mods .mod');if(!m||!a||ruhig.matches||document.hidden)return;for(const q of m.getAnimations())q.cancel();const b=m.getBoundingClientRect();m.style.transformOrigin='0 0';
-  m.animate([{transform:`translate(${a.x-b.left}px,${a.y-b.top}px) scale(${Math.max(.04,a.b/b.width)},${Math.max(.04,a.h/b.height)})`,opacity:.15},{opacity:1,offset:.45},{transform:'none',opacity:1}],{duration:480,easing:'cubic-bezier(.25,.8,.25,1)'});
+/* Morph: Der Blick fährt auf den Gegenstand zu, dabei wächst das Fenster aus ihm heraus. Beim Schließen geht es denselben Weg zurück. */
+let GZOOM=null;
+function gHin(a){
+  const m=$('#mods .mod'),s=$('#sicht');if(!m||!a||ruhig.matches||document.hidden)return;for(const q of m.getAnimations())q.cancel();
+  const b=s.getBoundingClientRect(),z=clamp(Math.min(b.width*.6/Math.max(20,a.b),b.height*.6/Math.max(20,a.h)),1.3,3.4),px=a.x+a.b/2-b.left,py=a.y+a.h/2-b.top,T=`translate(${(b.width/2-px*z).toFixed(1)}px,${(b.height/2-py*z).toFixed(1)}px) scale(${z.toFixed(3)})`,ziel={x:b.left+b.width/2-a.b*z/2,y:b.top+b.height/2-a.h*z/2,b:a.b*z,h:a.h*z};
+  GZOOM={T,ziel,s:s.animate([{transform:'translate(0px,0px) scale(1)'},{transform:T}],{duration:640,easing:'cubic-bezier(.5,.05,.2,1)',fill:'forwards'})};
+  const r=m.getBoundingClientRect(),k=(q)=>`translate(${q.x-r.left}px,${q.y-r.top}px) scale(${Math.max(.04,q.b/r.width)},${Math.max(.04,q.h/r.height)})`,mitte_={x:(a.x+ziel.x)/2,y:(a.y+ziel.y)/2,b:(a.b+ziel.b)/2,h:(a.h+ziel.h)/2};m.style.transformOrigin='0 0';
+  m.animate([{transform:k(mitte_),opacity:0},{transform:k(ziel),opacity:.9,offset:.45},{transform:'none',opacity:1}],{duration:620,delay:220,fill:'backwards',easing:'cubic-bezier(.35,.1,.2,1)'});
+  const v=$('#mods .veil');if(v){for(const q of v.getAnimations())q.cancel();v.animate([{backgroundColor:'transparent'},{}],{duration:560,delay:240,fill:'backwards'});}
+}
+/* Zurück: Eine Kopie des Fensters schrumpft in den Gegenstand, der Blick fährt wieder hinaus */
+function gZurueck(ohne){
+  const g=GZOOM;if(!g)return;GZOOM=null;g.s.cancel();if(ruhig.matches||document.hidden||S.start)return;const s=$('#sicht'),m=ohne?null:$('#mods .mod');
+  if(m){const r=m.getBoundingClientRect(),k=m.cloneNode(true),A=m.querySelectorAll('canvas');k.querySelectorAll('canvas').forEach((c,i)=>{try{c.width=A[i].width;c.height=A[i].height;c.getContext('2d').drawImage(A[i],0,0);}catch(_){}});const o=h('div',{class:'gkopie','aria-hidden':'true',inert:true},k);o.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;k.style.cssText+=';width:100%;height:100%;max-width:none;max-height:none;margin:0;transform:none';document.body.append(o);
+    const q=o.animate([{transform:'none',opacity:1},{opacity:.85,offset:.55},{transform:`translate(${g.ziel.x-r.left}px,${g.ziel.y-r.top}px) scale(${g.ziel.b/r.width},${g.ziel.h/r.height})`,opacity:0}],{duration:380,easing:'cubic-bezier(.45,0,.4,1)',fill:'forwards'});q.onfinish=q.oncancel=()=>o.remove();}
+  s.animate([{transform:g.T},{transform:g.T,offset:m?.3:0},{transform:'translate(0px,0px) scale(1)'}],{duration:m?760:460,easing:'cubic-bezier(.45,.05,.2,1)'});
 }
 function tuerAuf(a){
   const s=$('#sicht'),b=s.getBoundingClientRect();if(ruhig.matches||document.hidden)return startAuf();s.style.transformOrigin=`${a.x+a.b/2-b.left}px ${a.y+a.h/2-b.top}px`;
@@ -25,7 +37,7 @@ function tuerAuf(a){
 }
 /* Zeichenschleife, die von selbst endet, sobald das Bild nicht mehr da ist */
 function gLauf(c,fn){let t0=0,war=false;const l=t=>{if(c.isConnected)war=true;else if(war)return;if(!t0)t0=t;if(war&&!document.hidden)fn((t-t0)/1000);requestAnimationFrame(l);};requestAnimationFrame(l);return c;}
-const gFenster_=(t,bau,o={})=>fenster(t,bau,{w:1100,...o});
+const gFenster_=(t,bau,o={})=>fenster(t,bau,{w:1100,...o,vor:()=>gZurueck()});
 
 /* ===== Weltkarte ===== */
 const EFARB=['#ffd58a','#a8e0b0','#a9c8ff','#ffc0a3','#d9c0f5','#ffb3d1'],EERD=['Nordamerika','Südamerika','Europa','Afrika','Asien','Australien und Ozeanien'];
