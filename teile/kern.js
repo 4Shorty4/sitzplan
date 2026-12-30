@@ -1,7 +1,7 @@
 'use strict';
 /* Gemeinsame Grundlage: Daten, Speichern, Fenster, Import, Sicherung, Drucken. Alle Bereiche greifen hierauf zu. */
 /* ===== Helfer ===== */
-const VERSION='3.24';
+const VERSION='3.25';
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 function h(tag,props,...kids){
