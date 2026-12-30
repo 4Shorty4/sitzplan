@@ -642,8 +642,8 @@ body[data-dunkel]{--w1:#36415f;--w2:#28324d;--leiste:#1c243b;--kante:#2b3654;--b
 body:not([data-glas]){--w1:#fff7e2;--w2:#fdeecb;--leiste:#1a1a1a;--kante:#f1f1f1;--bein:#1a1a1a;--seite:#e6bb2c}body[data-style=drauf]:not([data-glas]){--w1:#eef1f2;--w2:#dfe5e7;--leiste:#8ba0ab;--kante:#c79f63;--bein:#5b6b74;--seite:#8a5c31}
 body:not([data-glas])[data-dunkel]{--w1:#38332a;--w2:#2c2820;--kante:#3a464e;--seite:#a8851c}
 #sicht{position:absolute;inset:0}body[data-raum3] #world{transform-style:preserve-3d}.r3{position:absolute;transform-origin:0 0;pointer-events:none;box-sizing:border-box}
-body[data-raum3] #world>*:not(.r3){translate:0 0 47px}body[data-raum3] #world>.desk:not(.oben){translate:0 0 44px}body[data-raum3] #world>#lines{translate:0 0 45.500px}body[data-raum3] #world>#pult{translate:0 0 58px}body[data-raum3] #world>.tier{translate:0 0 62px}body[data-raum3] #world>.flug{translate:0 0 74px}body[data-raum3] #world>.xweg{translate:0 0 49px}body[data-raum3] #world>.wd{translate:0 13px 1px}
-body[data-raum3] #world>:is(.wd.linie,.weg3,.schatten),body[data-raum3][data-blick=schraeg] #world>#digi{display:none}body[data-boden=tafel] .licht3{opacity:.35}
+body[data-raum3] #world>*:not(.r3){translate:0 0 47px}body[data-raum3] #world>.desk:not(.oben){translate:0 0 45.200px}body[data-raum3] #world>#lines{translate:0 0 46.400px}body[data-raum3] #world>#pult{translate:0 0 58px}body[data-raum3] #world>.tier{translate:0 0 62px}body[data-raum3] #world>.flug{translate:0 0 74px}body[data-raum3] #world>.xweg{translate:0 0 49px}
+body[data-raum3] #world>:is(.wd,.schatten),body[data-raum3][data-blick=schraeg] #world>#digi{display:none}body[data-boden=tafel] .licht3{opacity:.35}
 .fussb{background-color:var(--boden);overflow:hidden}body[data-glas]:not([data-dunkel]) .fussb{background-color:#f3f6fa}body[data-glas][data-dunkel] .fussb{background-color:#26304e}.fussb::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 80px var(--schat)}
 .fussb i{position:absolute;display:block}.sch3{background:var(--schat);box-shadow:0 0 14px 7px var(--schat);border-radius:14px}.sch3.le{opacity:.4}.sch3.st{opacity:.5}
 .licht3{background:linear-gradient(90deg,rgba(255,255,255,.5),rgba(255,255,255,0));transform-origin:0 0}.licht3[style*=right]{transform-origin:100% 0}body[data-dunkel] .licht3{opacity:.12}
@@ -672,7 +672,22 @@ body[data-labor] .wand3::before{content:"";position:absolute;left:0;right:0;bott
 .becken3{position:absolute;left:11px;right:11px;height:62px;margin-top:-31px;border-radius:8px;background:linear-gradient(135deg,#9fb4bf,#d3e0e6);box-shadow:inset 0 3px 7px rgba(10,30,45,.4),0 0 0 2px #8ba0ab}.becken3::after{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.500px;border-radius:50%;background:#4d626e}.becken3 b{position:absolute;top:50%;width:20px;height:6px;margin-top:-3px;border-radius:3px;background:#5d7380}
 .geraet3{transform-origin:50% 100%}.pultbecken3{border-radius:6px;background:linear-gradient(135deg,#8fa8b2,#d3e2e8);box-shadow:inset 0 3px 6px rgba(10,30,45,.45),0 0 0 2px rgba(255,255,255,.55)}.pse3{top:9%;height:44%;border:4px solid #7d8f9a;border-radius:3px;background:#fff}body[data-labor][data-dunkel] .pse3 svg{opacity:.82}
 body[data-style=comic]:not([data-glas]) :is(.hocker3,.schrank3,.schrankd3,.bankd3,.bank3){border:3px solid #1a1a1a;box-shadow:none}body[data-style=comic]:not([data-glas]) .korpus3{border:solid #1a1a1a;border-width:3px 3px 0}
-#blick{position:absolute;left:8px;top:8px;z-index:22;display:inline-flex;align-items:center;gap:7px;box-shadow:0 2px 10px rgba(10,25,40,.2)}#blick[hidden]{display:none}@media (max-width:600px),(max-height:500px){#blick span{display:none}}
+.vorlw{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}.vorlw .mini{width:100%;height:auto;aspect-ratio:1.48;background:var(--fl,#fff)}.vorlw button small{font-size:14px;font-weight:500;opacity:.75;margin-top:-3px}.vorlw button:disabled{opacity:.45;cursor:default}@media (max-width:600px){.vorlw{grid-template-columns:1fr 1fr;gap:9px}}
+#blicke{position:absolute;left:8px;top:8px;z-index:22;display:flex;gap:7px}#blicke[hidden]{display:none}#blicke button{display:inline-flex;align-items:center;justify-content:center;gap:7px;box-shadow:0 2px 10px rgba(10,25,40,.2)}#wdreh{min-width:46px;padding-left:10px;padding-right:10px}
+body{--kor:#dde9ec;--kors:#c3d5da;--bt:#fbfeff;--lab:#2a9aa3}body[data-dunkel]{--kor:#3a4f5c;--kors:#2c3e4a;--bt:#5b7180;--lab:#3bb3bb}
+.wand3,.aussen3,.s3{backface-visibility:hidden;-webkit-backface-visibility:hidden}.aussen3{transform-origin:0 100%;background:linear-gradient(var(--w2),var(--leiste));border-top:3px solid var(--w1);overflow:hidden}.aussen3 i{position:absolute;top:0;bottom:0;display:block}.tafela3{background:#1f7a5a;color:#fff;font:600 19px/26px Barlow,sans-serif;text-align:center}.tuera3{background:#c99a66}.fenstera3{background:#bfe0f5}
+.kopf3{transform-origin:50% 50%}body[data-raum3] #world>.desk .kopf{visibility:hidden}.pille3{border-radius:14px;background:#1f7a5a;color:#fff;font:600 16px/26px Barlow,sans-serif;text-align:center;transform-origin:50% 50%}.pille3 span{display:block;rotate:0deg}
+.bild3 svg,.s3 svg{display:block;width:100%;height:100%;overflow:visible}.bild3{filter:drop-shadow(0 4px 4px rgba(40,30,10,.2))}body[data-dunkel] :is(.bild3,.geraet3) svg,body[data-dunkel] .holz3 svg{filter:brightness(.8)}
+.fleck3{transform-origin:50% 50%;border-radius:50%;background:radial-gradient(closest-side,rgba(20,30,50,.42),rgba(20,30,50,0))}.stange3{transform-origin:50% 100%;background:linear-gradient(#7d8f9a,#7d8f9a) 50% 0/6px 100% no-repeat,linear-gradient(#5f707b,#5f707b) 50% 100%/26px 4px no-repeat}.r3.hocker3{transform-origin:50% 50%}.hocker3.rand{background:linear-gradient(rgba(10,20,50,.3),rgba(10,20,50,.3)),var(--st);box-shadow:none}
+.holz3{background:#c99a66}.holz3d{background:#dcb482;box-shadow:inset 0 0 0 2px #b98a55}.schrank3d,.bank3d{background:var(--bt,#fbfeff);box-shadow:inset 0 0 0 2.500px var(--lab,#2a9aa3);border-radius:4px}.schrank3,.bank3,.schrank3d,.bank3d{--kor:#dde9ec;--kors:#c3d5da;--bt:#fbfeff;--lab:#2a9aa3}body[data-dunkel] :is(.schrank3,.bank3,.schrank3d,.bank3d){--kor:#3a4f5c;--kors:#2c3e4a;--bt:#5b7180;--lab:#3bb3bb}.r3.bank3{background:var(--kor)}
+.sofa3{background:#4c78b5}.sofa3d{background:#6b98d8;border-radius:7px;box-shadow:inset 0 0 0 2px #5f8fd0}.tepp3{border-radius:50%;background:#e5746a}.tepp3 i{position:absolute;inset:9%;border-radius:50%;background:#ffd9a8}.tepp3 b{position:absolute;inset:27%;border-radius:50%;background:#6fa3e0}
+.r3 .becken3{top:8px;bottom:8px;left:auto;right:auto;width:58px;height:auto;margin:0 0 0 -29px}.r3 .becken3 b{left:50%;right:auto;top:-6px;width:6px;height:20px;margin:0 0 0 -3px}
+#world .nr{rotate:calc(var(--vw,0deg)*-1)}
+#tdel{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:2px solid #fff;background:#d8402f;color:#fff;display:grid;place-items:center;z-index:9;padding:0;box-shadow:0 2px 8px rgba(10,25,40,.35);cursor:pointer}#tdel[hidden],#knob[hidden]~#tdel{display:none}
+#dingr{position:absolute;inset:0;pointer-events:none;z-index:8}#dingr svg{position:absolute;inset:0}#dingr path{fill:rgba(20,110,240,.12);stroke:#1468e0;stroke-width:3;stroke-dasharray:9 7;stroke-linejoin:round}#dingw{position:absolute;z-index:23;display:flex;gap:7px;white-space:nowrap}#dingw[hidden]{display:none}#dingw .btn{box-shadow:0 2px 10px rgba(10,25,40,.3)}
+.rtabz,.rtabz .seg{flex-wrap:wrap}.rtabz .seg .btn{display:inline-flex;align-items:center;gap:6px}.teiltz{display:inline-flex;align-items:center;gap:8px;font-size:15px}.dpal .pal{flex:1 1 70px;max-width:104px;font-size:12.500px;white-space:normal}.dpal .pal[data-neu=wimpel],.dpal .pal[data-neu=digi]{font-size:11.500px}.dki{width:58px;height:38px;flex:none}
+.dkf{position:absolute;pointer-events:none;border-radius:8px;opacity:.5;background:#d9b483;display:grid;place-items:center;font:600 15px/1 Barlow,sans-serif;color:#4a3719}.dkf_pflanze{border-radius:50%;background:#69b67c}.dkf_globus{border-radius:50%;background:#7fc4f2}.dkf_teppich{border-radius:50%;background:#e9a39b}.dkf_sofa{background:#8fb4e6;color:#1d3a66}:is(.dkf_bank,.dkf_glas,.dkf_wasch){background:#c6dde2;color:#23474d}
+.tab.mitx{padding-right:5px!important;display:inline-flex;align-items:center;gap:3px}.tabx{display:grid;place-items:center;width:30px;height:30px;margin:-6px 0;border-radius:50%;opacity:.55}.tabx:active{opacity:1;background:rgba(120,130,150,.25)}@media (max-width:600px),(max-height:500px){#blick span{display:none}#wdreh{min-width:42px}}
 .rwahl{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}.rwahl button{display:flex;flex-direction:column;gap:7px;padding:7px 7px 9px;border:3px solid transparent;border-radius:16px;background:var(--soft,#eef3f8);color:var(--ink);font:600 16px/1.2 var(--fk,Barlow),sans-serif;text-align:center;align-items:stretch;cursor:pointer}.rwahl button[aria-pressed=true]{border-color:var(--strong)}.rwahl svg{display:block;width:100%;height:auto;border-radius:10px}.bodm{display:block;height:84px;border-radius:10px;background-color:var(--boden)}
 /* ----- Reiter schieben ----- */
 #ctabs .tab{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#ctabs.ordnen{cursor:grabbing}#ctabs.ordnen .tab[data-u]:not(.faehrt){opacity:.72}#ctabs .tab.faehrt{position:relative;z-index:5;transition:none;box-shadow:0 8px 20px rgba(10,25,50,.34);cursor:grabbing}#ctabs .tab.faehrt[aria-pressed=false]{background:var(--panel)}
@@ -742,8 +757,8 @@ body[data-zeigen] #tag{display:none!important}body[data-zeigen] #app.mitleiste{g
 <div id="head"><nav class="tabs" id="ctabs" aria-label="Klassen"></nav><nav class="tabs" id="rtabs" aria-label="Räume"></nav><div id="such" hidden><input id="suchfeld" type="search" placeholder="Name suchen" aria-label="Schüler suchen" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" hidden><button id="suchknopf" class="tab" aria-label="Schüler suchen"></button><div id="fund" hidden></div></div><div id="mid"></div></div>
 <div id="entw" hidden></div>
 <main id="stage"><div id="sicht"><div id="world"></div></div><svg id="ink" aria-hidden="true"></svg><div id="leer" hidden></div>
-<div id="knob" aria-hidden="true" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.3-5.4M19.5 3.500v4h-4"/></svg></div>
-<button id="blick" class="btn small" hidden></button><button id="ganz" class="btn small" hidden>Alles zeigen</button><div id="bar" hidden></div><div id="ban" hidden></div><div id="toast" role="status" hidden></div></main>
+<div id="knob" aria-hidden="true" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.3-5.4M19.5 3.500v4h-4"/></svg></div><button id="tdel" aria-label="Löschen" hidden></button>
+<div id="dingr" aria-hidden="true"></div><div id="dingw" hidden></div><div id="blicke" hidden><button id="blick" class="btn small"></button><button id="wdreh" class="btn small" aria-label="Sicht drehen"></button></div><button id="ganz" class="btn small" hidden>Alles zeigen</button><div id="bar" hidden></div><div id="ban" hidden></div><div id="toast" role="status" hidden></div></main>
 <div id="tafel" role="dialog" aria-label="Ampel, Zeit und Arbeitsauftrag" hidden></div>
 <div id="rail" role="toolbar" aria-label="Werkzeuge"></div>
 <div id="tag" role="group" aria-label="Stunden" hidden></div>
@@ -755,7 +770,7 @@ body[data-zeigen] #tag{display:none!important}body[data-zeigen] #app.mitleiste{g
 <script>
 'use strict';
 /* ===== Helfer ===== */
-const VERSION='3.18';
+const VERSION='3.19';
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 function h(tag,props,...kids){
@@ -794,7 +809,7 @@ const IC={ablage:'<path d="M12 3.500V14M8 10.500l4 4 4-4M6 11H5v9h14v-9h-1"/>',s
   auge:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/>',
   link:'<circle cx="5.5" cy="12" r="3.2"/><circle cx="18.5" cy="12" r="3.2"/><path d="M8.7 12h6.6"/>',
   tausch:'<path d="M4 8h14l-4-4M20 16H6l4 4"/>',
-  tisch:'<rect x="3.5" y="5" width="8" height="6.4" rx="1"/><rect x="12.5" y="5" width="8" height="6.4" rx="1"/><rect x="3.5" y="12.6" width="8" height="6.4" rx="1"/><rect x="12.5" y="12.6" width="8" height="6.4" rx="1"/>',
+  bild:'<rect x="3.500" y="4.500" width="17" height="13" rx="1.500"/><path d="M4 15l5-5 4 4 3-3 4 4M12 17.500V21"/>',deko:'<path d="M8 15h8l-1.200 6H9.200zM12 15V8M12 11C7 11 5 8 5.500 4.500 9.500 5 12 7 12 11zM12 9c4 0 6-2 6-5.500-4 0-6 2-6 5.500z"/>',tisch:'<rect x="3.5" y="5" width="8" height="6.4" rx="1"/><rect x="12.5" y="5" width="8" height="6.4" rx="1"/><rect x="3.5" y="12.6" width="8" height="6.4" rx="1"/><rect x="12.5" y="12.6" width="8" height="6.4" rx="1"/>',
   fehlt:'<circle cx="10" cy="8" r="3.8"/><path d="M3 20c.4-4.4 3-6.6 7-6.6 1.4 0 2.6.3 3.6.8M16 15l5 5M21 15l-5 5"/>',
   wurf:'<rect x="4" y="4" width="16" height="16" rx="3.4"/><path d="M8.7 8.7v.1M15.3 8.7v.1M12 12v.1M8.7 15.3v.1M15.3 15.3v.1" stroke-width="3"/>',
   zurueck:'<path d="M9 5 4 10l5 5"/><path d="M4 10h10a5 5 0 0 1 0 10h-3"/>',
@@ -1139,37 +1154,42 @@ function standMerken(p=plan(),fest=false){ // fest: dieser Stand bleibt auf jede
 
 /* ===== Raummaße (Einheiten im Plan) ===== */
 const WW=1340,WH=900,TW=112,TH=104,PULT={x:670,y:852,w:300,h:58,r:0},BODEN=800,SONDER={dw:124,dh:84};
-const V={k:1,ox:0,oy:0},U={z:1,x:0,y:0};
+const V={k:1,ox:0,oy:0},U={z:1,x:0,y:0,w:0};
 const norm=a=>((a%360)+540)%360-180;
 const rotp=(x,y,a)=>{const r=a*Math.PI/180,c=Math.cos(r),s=Math.sin(r);return[x*c-y*s,x*s+y*c];};
 /* Beim Zeigen für die Klasse gilt eine eigene Blickrichtung, die gespeicherte bleibt unberührt */
 const gedreht=()=>S.zeigen?S.zeigen.flip:!!db.set.flip;
 const vp=p=>gedreht()?{x:WW-p.x,y:WH-p.y,r:norm((p.r||0)+180)}:{x:p.x,y:p.y,r:norm(p.r||0)};
-const toWorld=(cx,cy)=>{const b=$('#stage').getBoundingClientRect();let x=(cx-b.left-V.ox)/V.k,y=(cy-b.top-V.oy)/V.k;if(V.d)({x,y}=proZu(x,y,TISCHH));return gedreht()?{x:WW-x,y:WH-y}:{x,y};};
-const toStage=p=>{let v=vp(p);if(V.d)v=pro(v.x,v.y,TISCHH);return{x:v.x*V.k+V.ox,y:v.y*V.k+V.oy};};
+const toWorld=(cx,cy)=>{const b=$('#stage').getBoundingClientRect();let x=(cx-b.left-V.ox)/V.k,y=(cy-b.top-V.oy)/V.k;if(V.d)({x,y}=proZu(x,y,V.d.h));return gedreht()?{x:WW-x,y:WH-y}:{x,y};};
+const toStage=p=>{let v=vp(p);if(V.d)v=pro(v.x,v.y,V.d.h);return{x:v.x*V.k+V.ox,y:v.y*V.k+V.oy};};
 /* ===== Der Raum: Boden, Wände und Blick ===== */
-/* Von oben mit Wänden, schräg vom Pult aus oder flach ohne Wände. Beim Tischestellen ist der Plan immer flach, damit jeder Griff genau sitzt. */
-const BLICKE={oben:0,schraeg:42},TISCHH=44,PULTH=58,WANDH=190,AUGE=2300;
+/* Von oben mit Wänden, schräg vom Pult aus oder flach ohne Wände. Beim Tischestellen ist der Plan flach, damit jeder Griff genau sitzt; Wände und Möbel stellt man direkt im Raum. */
+const BLICKE={oben:0,schraeg:42},TISCHH=44,PULTH=58,WANDH=190,augeFuer=w=>2300-11*w;
 const BOEDEN=[['holz','Holzboden'],['dielen','Dielen'],['stein','Steinboden'],['fliesen','Fliesen'],['tafel','Tafelgrün'],['comic','Großes Karo'],['karo','Kleines Karo'],['ruhig','Ohne Muster'],['labor','Laborboden']],BODM={labor:[240,240],holz:[620,336],dielen:[560,384],stein:[300,300],fliesen:[224,224],tafel:[900,700]};
-const bodenArt=()=>istLabor()?db.set.bodenL||(GLAS()||db.set.raum3&&db.set.raum3!=='flach'?'labor':db.set.raster===false?'ruhig':'karo'):db.set.boden||(GLAS()?'holz':db.set.raster===false?'ruhig':'karo'),raumArt=()=>db.set.raum3||(GLAS()?'oben':'flach');
-const blick3=()=>{const w=BLICKE[raumArt()];return w===undefined||S.mode==='tische'||S.aus||!room()||!plan()||!plan().desks.length?null:w;};
-/* Punkt im Raum auf den Bildschirm und zurück; V.d ist nur gesetzt, solange der Raum räumlich gezeigt wird */
-function pro(x,y,z){const d=V.d,Y=(y-d.cy)*d.c-z*d.s,Z3=(y-d.cy)*d.s+z*d.c,f=AUGE/(AUGE-Z3);return{x:(x-d.cx)*f,y:Y*f,f};}
-function proZu(sx,sy,z){const d=V.d,Y=(sy*(AUGE-z*d.c)+AUGE*z*d.s)/(AUGE*d.c+sy*d.s);return{x:sx*(AUGE-Y*d.s-z*d.c)/AUGE+d.cx,y:Y+d.cy};}
+/* Der Boden gehört zum Raum. Ohne eigene Wahl gilt, was früher für alle eingestellt war, sonst Holz oder Laborboden. */
+const bodenArt=()=>(room()||{}).boden||(istLabor()?db.set.bodenL||(GLAS()||db.set.raum3&&db.set.raum3!=='flach'?'labor':db.set.raster===false?'ruhig':'karo'):db.set.boden||(GLAS()?'holz':db.set.raster===false?'ruhig':'karo')),raumArt=()=>db.set.raum3||(GLAS()?'oben':'flach');
+const raumTab=()=>S.mode==='tische'&&!!S.rtab&&S.rtab!=='tische'&&!S.aus&&!(room()||{}).zu;
+const blick3=()=>{const p=plan(),w=BLICKE[raumArt()];if(!room()||!p||S.aus)return null;if(S.mode==='tische')return raumTab()?w||0:null;return w===undefined||!p.desks.length?null:w;};
+/* Punkt im Raum auf den Bildschirm und zurück; V.d ist nur gesetzt, solange der Raum räumlich gezeigt oder gedreht wird */
+function pro(x,y,z){const d=V.d,a=x-d.cx,b=y-d.cy,X=a*d.dc-b*d.ds,Y=a*d.ds+b*d.dc,f=d.A/(d.A-Y*d.s-z*d.c);return{x:X*f,y:(Y*d.c-z*d.s)*f,f};}
+function proZu(sx,sy,z){const d=V.d,A=d.A,Y=(sy*(A-z*d.c)+A*z*d.s)/(A*d.c+sy*d.s),X=sx*(A-Y*d.s-z*d.c)/A;return{x:X*d.dc+Y*d.ds+d.cx,y:-X*d.ds+Y*d.dc+d.cy};}
 /* Räumlich gezeigte Flächen zeichnet das iPad in fester Auflösung. Herangezoomt wird der Raum deshalb doppelt so fein gezeichnet, sonst wäre die Schrift weich. */
-let WQ=1;const scharf3=()=>V.d&&V.k>1.15?2:1;
+let WQ=1;const scharf3=()=>V.d&&!V.d.flach&&V.k>1.15?2:1;
 function weltLage(q){
-  WQ=q||1;const s=$('#world').style,r=$('#sicht').style;s.zoom=WQ===1?'':WQ;const k=V.k/WQ;
-  if(V.d){r.perspective=AUGE*V.k+'px';r.perspectiveOrigin=`${V.ox}px ${V.oy}px`;s.transform=`translate(${V.ox/WQ}px,${V.oy/WQ}px) scale3d(${k},${k},${k}) rotateX(${V.d.w}deg) translate(${-V.d.cx}px,${-V.d.cy}px)`;}
-  else{r.perspective=r.perspectiveOrigin='';s.transform=`translate(${V.ox}px,${V.oy}px) scale(${V.k})`;}
+  WQ=q||1;const s=$('#world').style,r=$('#sicht').style,k=V.k/WQ,d=V.d;s.zoom=WQ===1?'':WQ;s.setProperty('--vw',(d?d.dw:0)+'deg');
+  if(d&&!d.flach){r.perspective=d.A*V.k+'px';r.perspectiveOrigin=`${V.ox}px ${V.oy}px`;s.transform=`translate(${V.ox/WQ}px,${V.oy/WQ}px) scale3d(${k},${k},${k}) rotateX(${d.w}deg) rotateZ(${d.dw}deg) translate(${-d.cx}px,${-d.cy}px)`;}
+  else{r.perspective=r.perspectiveOrigin='';s.transform=`translate(${V.ox/WQ}px,${V.oy/WQ}px) scale(${k})`+(d?` rotate(${d.dw}deg) translate(${-d.cx}px,${-d.cy}px)`:'');}
 }
-/* ----- Klassenraum oder Labor: Der NaWi-Raum bekommt Laborschränke, Laborzeile, Hocker und einen gefliesten Boden ----- */
+/* Was der Raum an Platz auf dem Bildschirm braucht: Boden und Wände, vorn nur so viel Wand, wie man vom Blickpunkt aus sieht */
+function raumRand(K,g){
+  const d=V.d,E=[[K.x0,K.y0],[K.x1,K.y0],[K.x1,K.y1],[K.x0,K.y1]].map(([x,y])=>({x,y,v:(x-d.cx)*d.ds+(y-d.cy)*d.dc})),m=Math.max(1,...E.map(e=>Math.abs(e.v))),vorn=WANDH*.75+(30-WANDH*.75)*g/42;
+  const P=E.flatMap(e=>{const t=(e.v/m+1)/2;return[pro(e.x,e.y,0),pro(e.x,e.y,WANDH*(1-t)+vorn*t)];});return{x0:Math.min(...P.map(q=>q.x))-4,x1:Math.max(...P.map(q=>q.x))+4,y0:Math.min(...P.map(q=>q.y))-4,y1:Math.max(...P.map(q=>q.y))+6};
+}
+
+/* ----- Klassenraum oder Labor ----- */
 /* Ohne eigene Wahl entscheidet der Name des Raums */
-const istLabor=(r=room())=>!!r&&(r.labor===undefined?/nawi|natur|physik|chemi|bio|labor|fachraum|fachsaal|\bnw\b|science/i.test(r.name||'')&&!/klassen/i.test(r.name||''):!!r.labor);
-const BANKT=52,BANKH=54,SCHRANKT=34,SCHRANKH=150;
-/* Welche Wand frei ist: Laborzeile an einer Seitenwand ohne Tür, Schränke hinten neben allem, was dort schon hängt */
-const bankSeite=r=>innerWidth<600?undefined:[1,3].find(s=>!waende(r).some(t=>t.s===s&&t.t==='tuer'));
-const schrankPlatz=r=>[.13,.87].filter(f=>!waende(r).some(t=>t.s===0&&Math.abs(t.f-f)<.2));
+const laborName=n=>/nawi|natur|physik|chemi|bio|labor|fachraum|fachsaal|\bnw\b|science/i.test(n||'')&&!/klassen/i.test(n||''),istLabor=(r=room())=>!!r&&(r.labor===undefined?laborName(r.name):!!r.labor);
+
 const LABORG={
   kolben:c=>`<path d="M16 5h12v13l12 23a5 5 0 0 1-4.500 7h-27A5 5 0 0 1 4 41l12-23z" fill="#f3fbff"/><path d="M10.500 30h23l6 11.500a4.500 4.500 0 0 1-4 6h-27a4.500 4.500 0 0 1-4-6z" fill="${c}"/><path d="M14 5h16M16 5v13L4 41a5 5 0 0 0 4.500 7h27a5 5 0 0 0 4.500-7L28 18V5"/>`,
   becher:c=>`<path d="M8 12h28v32a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z" fill="#f3fbff"/><path d="M8 27h28v17a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z" fill="${c}"/><path d="M5 12h31v32a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4V15zM28 21h8M30 33h6"/>`,
@@ -1182,83 +1202,242 @@ const schrankBild=()=>{const F=['#ff9d8c','#8cc4ff','#ffd84d','#93d8a4','#c9a8f0
   return svg(`<svg aria-hidden="true" viewBox="0 0 200 150" preserveAspectRatio="none"><path class="lk" d="M0 0h200v150H0z"/><path class="lg" d="M7 8h90v88H7zM103 8h90v88h-90z"/>${o}<path class="lb" d="M7 36h90v3H7zM103 36h90v3h-90zM7 64h90v3H7zM103 64h90v3h-90zM7 92h90v4H7zM103 92h90v4h-90z"/><path d="M20 12L50 12 16 80 12 80 12 30zM116 12l30 0-34 68-4 0 0-50z" fill="#fff" opacity=".28"/><path class="lt" d="M7 102h90v42H7zM103 102h90v42h-90z"/><path d="M84 118v10M116 118v10" stroke="#5f7384" stroke-width="4" stroke-linecap="round"/></svg>`);};
 /* Periodensystem als buntes Raster */
 const pseBild=()=>{let o='';const da=(z,s)=>z===0?s===0||s===17:z<3?s<2||s>11:true,f=(z,s)=>s===17?'#c9a8f0':z===0?'#93d8a4':s===0?'#ff9d8c':s===1?'#ffc07a':s<12?'#ffe27a':s>14?'#8cc4ff':'#a6e0c8';for(let z=0;z<6;z++)for(let s=0;s<18;s++)if(da(z,s))o+=`<rect x="${8+s*10.300}" y="${20+z*13}" width="9" height="11.500" rx="1" fill="${f(z,s)}"/>`;return svg(`<svg aria-hidden="true" viewBox="0 0 200 106" preserveAspectRatio="none"><rect width="200" height="106" fill="#fff"/><rect x="50" y="7" width="100" height="6" rx="2" fill="#3a5568"/>${o}</svg>`);};
-/* Hocker statt Stuhl: runde Sitzfläche auf einem Fuß */
-function malHocker(teile,flaeche,schatten,v,g,t,k,w3){
-  const b=36,[sx,sy]=rotp(0,-t-13,g),x=v.x+sx,y=v.y+sy;schatten(x,y,b-4,b-6,0,' st rund');
-  if(w3)teile.push(flaeche('stange3',x,y,8,26,'translateZ(26px) translate(-4px,8px) rotateX(-90deg)'));teile.push(flaeche('hocker3'+k,x,y,b,b,`translateZ(27px) translate(${-b/2}px,${-b/2}px)`));
+
+
+/* ----- Einrichtung: was an der Wand hängt (w: Länge l, Höhe h, Abstand vom Boden z) und was auf dem Boden steht (b breit, t tief, h hoch) ----- */
+const DEKO={pinn:{n:'Pinnwand',w:1,l:230,z:74,h:88},karte:{n:'Weltkarte',w:1,l:220,z:72,h:102},poster:{n:'Poster',w:1,l:82,z:70,h:104},bilder:{n:'Bilder',w:1,l:236,z:82,h:76},uhr:{n:'Uhr',w:1,l:54,z:118,h:54},wimpel:{n:'Wimpelkette',w:1,l:330,z:134,h:44},regalw:{n:'Wandregal',w:1,l:170,z:82,h:78},haken:{n:'Garderobe',w:1,l:200,z:42,h:92},pse:{n:'PSE',w:1,l:270,z:74,h:100},
+  pflanze:{n:'Pflanze',b:50,t:50,h:92,rund:1},buecher:{n:'Bücherregal',b:180,t:34,h:112},schrank:{n:'Schrank',b:150,t:42,h:146},glas:{n:'Glasschrank',b:220,t:34,h:150},bank:{n:'Laborzeile',b:600,t:52,h:58},wasch:{n:'Waschbecken',b:92,t:46,h:58},teppich:{n:'Teppich',b:230,t:150,h:0},sofa:{n:'Sofa',b:176,t:64,h:52},globus:{n:'Globus',b:44,t:44,h:72,rund:1}};
+const WZ={tafel:[45,118],fenster:[62,100],tuer:[0,166]},dingLang=t=>WMASS[t]?WMASS[t].l:DEKO[t].l,dingName=t=>WMASS[t]?WMASS[t].n:DEKO[t].n;
+const F6=['#ff9d8c','#8cc4ff','#ffd84d','#93d8a4','#c9a8f0','#ffc07a'];
+const buchReihe=(x0,x1,y,h,s)=>{let o='',x=x0,n=s;while(x<x1-7){const b=6+(n*7)%6,hh=h*(.72+((n*5)%4)*.09);if(n%9===8){x+=9;n++;continue;}o+=`<path d="M${x} ${y-hh}h${Math.min(b,x1-x)}v${hh}h${-Math.min(b,x1-x)}z" fill="${F6[(n*3+(n>>2))%6]}"/>`;x+=b+1;n++;}return o;};
+const DBILD={
+  pinn:()=>`<path d="M3 3h224v82H3z" fill="#e0c294" stroke="#b98a55" stroke-width="6"/><path d="M18 16h38v48H18z" fill="#fff" transform="rotate(-3 37 40)"/><path d="M72 20h42v32H72z" fill="#a9d1ff" transform="rotate(2 93 36)"/><path d="M128 14h36v44h-36z" fill="#ffd84d" transform="rotate(-1 146 36)"/><path d="M178 22h36v46h-36z" fill="#ffb9d2" transform="rotate(3 196 45)"/><path d="M78 60h30v14H78z" fill="#fff"/><path d="M24 26h26M24 34h26M24 42h18M184 34h22M184 42h22" stroke="#8a98a8" stroke-width="3"/><g fill="#d8402f"><circle cx="37" cy="17" r="3"/><circle cx="93" cy="21" r="3"/><circle cx="146" cy="15" r="3"/><circle cx="196" cy="24" r="3"/></g>`,
+  karte:()=>`<path d="M3 3h214v96H3z" fill="#cfe8f7" stroke="#8a6a44" stroke-width="5"/><g stroke="#fff" stroke-width="1.500"><path d="M22 24l28-9 24 8-7 14-15 5-5 14-11-6-6-14z" fill="#f2b872"/><path d="M57 58l15 2 5 13-11 19-8-4-4-17z" fill="#8fce8f"/><path d="M103 23l17-7 13 6-6 13-17 4-9-6z" fill="#c9a8f0"/><path d="M103 44l21-2 12 10-6 17-12 20-10-12-7-17z" fill="#ffd66b"/><path d="M134 18l38-7 30 11-7 17-20 8-9 15-13-10-16-5-8-12z" fill="#f59a8b"/><path d="M174 70l19-4 9 10-11 11-17-5z" fill="#8cc4ff"/><path d="M70 9l16-2 6 8-12 7z" fill="#fff"/></g>`,
+  poster:(d,r)=>{const v=d&&d.v!==undefined?d.v:r&&istLabor(r)?3:d?[...d.id].reduce((a,c)=>a+c.charCodeAt(0),0)%3:0,k=(f,i)=>`<path d="M2 2h78v100H2z" fill="${f}" stroke="#fff" stroke-width="4"/>${i}`;
+    return v===3?k('#ffe27a','<path d="M33 24h16M36 24v18L23 72a5 5 0 0 0 5 7h26a5 5 0 0 0 5-7L46 42V24" fill="#fff" stroke="#2d4a60" stroke-width="3.500" stroke-linejoin="round"/><path d="M29 60h24l5 12a4 4 0 0 1-4 5H28a4 4 0 0 1-4-5z" fill="#5fb0ff"/><path d="M20 88h42" stroke="#2d4a60" stroke-width="4"/>'):v===2?k('#bfe3ff','<circle cx="58" cy="28" r="10" fill="#ffd84d"/><path d="M6 80l24-38 16 22 10-12 20 28z" fill="#5fa86b"/><path d="M24 52l6-10 7 10-6-2z" fill="#fff"/><path d="M6 80h70v18H6z" fill="#3f8f66"/>'):v===1?k('#ffcfdf','<path d="M14 40c12-6 20-4 27 3 7-7 15-9 27-3v32c-12-5-20-3-27 4-7-7-15-9-27-4z" fill="#fff" stroke="#7a3550" stroke-width="3"/><path d="M41 43v33" stroke="#7a3550" stroke-width="3"/><path d="M22 22h38" stroke="#7a3550" stroke-width="5" stroke-linecap="round"/>'):k('#d9e6ff','<path d="M12 48l18-28 18 28z" fill="#ff9d8c" stroke="#26355f" stroke-width="2.500"/><circle cx="58" cy="34" r="13" fill="#ffd84d" stroke="#26355f" stroke-width="2.500"/><path d="M16 60h24v24H16z" fill="#93d8a4" stroke="#26355f" stroke-width="2.500"/><path d="M50 84l8-24 14 24z" fill="#c9a8f0" stroke="#26355f" stroke-width="2.500"/>');},
+  bilder:()=>[['#fff6da','<circle cx="16" cy="16" r="8" fill="#ffd84d"/><path d="M20 50V32l14-11 14 11v18z" fill="#ff9d8c"/><path d="M4 50h56" stroke="#5fa86b" stroke-width="5"/>'],['#e3f3ff','<path d="M10 38h44l-9 12H19z" fill="#c9853f"/><path d="M32 38V12l18 20H32z" fill="#fff" stroke="#8fa3b5" stroke-width="2"/><path d="M4 53h56" stroke="#5fb0ff" stroke-width="5"/>'],['#eaf7e6','<path d="M32 52V30" stroke="#5fa86b" stroke-width="4"/><g fill="#ff8fc0"><circle cx="32" cy="14" r="7"/><circle cx="22" cy="22" r="7"/><circle cx="42" cy="22" r="7"/><circle cx="26" cy="32" r="7"/><circle cx="38" cy="32" r="7"/></g><circle cx="32" cy="23" r="6" fill="#ffd84d"/>']].map(([f,i],n)=>`<g transform="translate(${6+n*80} 6)"><path d="M0 0h64v62H0z" fill="${f}" stroke="#a9773f" stroke-width="5"/>${i}</g>`).join(''),
+  uhr:()=>{const n=now(),m=n.getMinutes()*6,s=(n.getHours()%12)*30+m/12,z=(w,l,b)=>`<path d="M27 27l${(Math.sin(w*Math.PI/180)*l).toFixed(1)} ${(-Math.cos(w*Math.PI/180)*l).toFixed(1)}" stroke-width="${b}"/>`;return`<circle cx="27" cy="27" r="24" fill="#fff" stroke="#26355f" stroke-width="5"/><path d="M27 8v4M27 42v4M8 27h4M42 27h4" stroke="#26355f" stroke-width="2.500"/><g stroke="#26355f" stroke-linecap="round">${z(s,10,4)}${z(m,15,3)}</g><circle cx="27" cy="27" r="2.500" fill="#d8402f"/>`;},
+  wimpel:()=>{let o='<path d="M2 4Q165 34 328 4" fill="none" stroke="#8a98a8" stroke-width="2.500"/>';for(let i=0;i<11;i++){const x=14+i*28,y=4+30*(1-Math.pow((x+11-165)/163,2))*.5;o+=`<path d="M${x} ${y.toFixed(1)}h22l-11 24z" fill="${F6[i%6]}"/>`;}return o;},
+  regalw:()=>`${buchReihe(8,108,34,30,2)}${buchReihe(60,162,72,30,5)}<path d="M4 34h162v5H4zM4 72h162v5H4z" fill="#b98a55"/><path d="M130 34v-9h18v9z" fill="#d8744a"/><path d="M139 25c-12-2-13-12-10-16 5 1 9 6 10 12 1-8 5-14 11-15 2 7-3 16-11 19z" fill="#4f9b63"/><path d="M18 72V56h22v16z" fill="#fff" stroke="#8fa3b5" stroke-width="2"/>`,
+  haken:()=>`<path d="M3 4h194v14H3z" fill="#c99a66"/><g fill="#5b4326"><circle cx="22" cy="18" r="4"/><circle cx="61" cy="18" r="4"/><circle cx="100" cy="18" r="4"/><circle cx="139" cy="18" r="4"/><circle cx="178" cy="18" r="4"/></g><path d="M61 20l16 10 5 30-8 2-2-12v34H50V50l-2 12-8-2 5-30z" fill="#5f9be0"/><path d="M61 24v60" stroke="#fff" stroke-width="2"/><path d="M139 20l15 10 5 26-8 2-2-10v30h-20V48l-2 10-8-2 5-26z" fill="#ff8a7a"/><path d="M168 30c0-14 20-14 20 0h4v34h-28V30z" fill="#ffd84d"/><path d="M170 44h16v12h-16z" fill="#e8b92b"/><path d="M22 20c-9 8-9 30-6 44h12c3-14 3-36-6-44z" fill="#93d8a4"/>`,
+  buecher:()=>`<path d="M0 0h180v112H0z" fill="#c99a66"/><path d="M8 8h164v28H8zM8 42h164v28H8zM8 76h164v28H8z" fill="#8a6238"/>${buchReihe(10,170,36,25,1)}${buchReihe(10,118,70,25,4)}<path d="M126 70V52h38v18z" fill="#dfe8f2"/>${buchReihe(10,170,104,25,7)}`,
+  schrank:()=>`<path d="M0 0h150v146H0z" fill="#d9b483"/><path d="M6 6h66v134H6zM78 6h66v134H78z" fill="#e6c79c" stroke="#b98a55" stroke-width="3"/><path d="M64 66v16M86 66v16" stroke="#7a5a35" stroke-width="5" stroke-linecap="round"/>`,
+  wasch:()=>`<path d="M0 0h92v58H0z" fill="#eef4f6"/><path d="M6 10h38v42H6zM48 10h38v42H48z" fill="#fff" stroke="#b9cbd2" stroke-width="2"/><path d="M38 26v10M54 26v10" stroke="#7d8f9a" stroke-width="4" stroke-linecap="round"/>`,
+  bank:()=>{let o='<path d="M0 0h600v64H0z" fill="#8fb0b9"/><path d="M0 0h600v7H0z" fill="var(--lab,#2a9aa3)"/><path d="M0 57h600v7H0z" fill="#5b7078"/>';for(let i=0;i<8;i++)o+=`<path d="M${6+i*74} 12h68v40h-68z" fill="var(--bt)" stroke="var(--kors)" stroke-width="2.500"/><path d="M${30+i*74} 20h20" stroke="#7d8f9a" stroke-width="4" stroke-linecap="round"/>`;return o;},
+  sofa:()=>`<path d="M0 0h176v30H0z" fill="#5f8fd0"/><path d="M8 4h76v22H8zM92 4h76v22H92z" fill="#79a6e2"/>`};
+const PFLANZE='<path d="M20 62h30l-5 28H25z" fill="#d8744a"/><path d="M17 58h36v9H17z" fill="#e8895d"/><g fill="#4f9b63"><path d="M35 60C10 54 4 36 8 26c14 2 25 14 27 34z"/><path d="M35 60c25-6 31-24 27-34-14 2-25 14-27 34z"/></g><g fill="#69b67c"><path d="M35 60C20 44 20 20 30 6c10 10 14 34 5 54z"/><path d="M35 60c-8-14-20-22-29-20 4 14 14 22 29 20zM35 60c8-14 20-22 29-20-4 14-14 22-29 20z"/></g>',
+  PFLOBEN='<circle cx="35" cy="35" r="15" fill="#b85f3a"/><g fill="#4f9b63">'+[0,60,120,180,240,300].map(w=>`<path d="M35 35c-9-8-9-24 0-33 9 9 9 25 0 33z" transform="rotate(${w} 35 35)"/>`).join('')+'</g><g fill="#7cc48d">'+[30,90,150,210,270,330].map(w=>`<path d="M35 35c-6-6-6-17 0-23 6 6 6 17 0 23z" transform="rotate(${w} 35 35)"/>`).join('')+'</g>',
+  GLOBUS='<path d="M14 84h24M26 84V66" stroke="#8a6238" stroke-width="6" stroke-linecap="round"/><circle cx="26" cy="40" r="22" fill="#7fc4f2" stroke="#4d8fbf" stroke-width="2"/><path d="M12 28c6-8 14-10 20-6-2 6-8 6-8 12-6 2-10 0-12-6zM30 38c6-2 12 0 16 4-2 8-6 14-12 16-4-6-6-14-4-20zM10 46c4 0 8 4 8 10-4-2-7-6-8-10z" fill="#7fbf74"/><path d="M26 12a28 28 0 0 1 0 56" fill="none" stroke="#c99a4a" stroke-width="4"/>';
+const sv=(b,t,i,p='none',k='')=>svg(`<svg ${k} aria-hidden="true" viewBox="0 0 ${b} ${t}" preserveAspectRatio="${p}">${i}</svg>`);
+/* Bild eines Gegenstands: an der Wand, von vorn oder für die Auswahl */
+function dingBild(t,d,r){
+  if(t==='pse')return pseBild();if(t==='glas')return schrankBild();if(t==='pflanze')return sv(70,92,PFLANZE,'xMidYMax meet');if(t==='globus')return sv(52,88,GLOBUS,'xMidYMax meet');const g=DEKO[t];return sv(g.w?g.l:g.b,t==='sofa'?30:t==='bank'?64:g.h,DBILD[t](d,r));
 }
-/* Schränke, Laborzeile und Geräte. dreh: der Raum ist umgedreht, dann steht die Rückwand vorn und ihre Schränke entfallen. */
-function malLabor(teile,W3,K,r,dreh,flaeche,schatten,seiten,w3){
-  const B=K.x1-K.x0,T=K.y1-K.y0,grad=w3*180/Math.PI,steht=(k,c,x,y,z,b=34)=>teile.push(flaeche('geraet3',x,y,b,b*50/44,`translateZ(${z}px) translate(${-b/2}px,${-b*50/44}px) rotateX(${-Math.min(grad,60)}deg)`,laborBild(k,c)));
-  const P=(s,f,l)=>{if(W3[s])W3[s].append(h('div',{class:'ding3 pse3',style:`left:${(s===0?B:T)*f-l/2}px;width:${l}px`},pseBild()));};
-  if(!dreh){
-    for(const f of schrankPlatz(r)){const b=Math.min(230,B*.2),x=K.x0+B*f,y=K.y0+SCHRANKT/2;schatten(x,y,b,SCHRANKT,0);seiten('schrank3',x,y,0,b,SCHRANKT,SCHRANKH);teile.push(flaeche('schrankv3',x-b/2,y+SCHRANKT/2+.7,b,SCHRANKH,`translateZ(${SCHRANKH}px) rotateX(-90deg)`,schrankBild()),flaeche('schrankd3',x-b/2,y-SCHRANKT/2,b,SCHRANKT,`translateZ(${SCHRANKH}px)`));}
-    if(!waende(r).some(t=>t.s===0&&Math.abs(t.f-.5)<.22))P(0,.5,B*.27);
-  }else if(!waende(r).some(t=>t.s===2&&t.t!=='tafel'&&t.f<.4)&&!waende(r).some(t=>t.t==='tafel'&&(t.s!==2||Math.abs(t.f-.5)>.1)))P(0,.17,B*.22);
-  const s=bankSeite(r);if(s){
-    const re=(s+dreh)%4===1,l=T*.74,x=re?K.x1-BANKT/2-2:K.x0+BANKT/2+2,y=K.y0+T*(dreh?.58:.55),y0=y-l/2;schatten(x,y,BANKT,l,0);seiten('bank3',x,y,0,BANKT-4,l-4,BANKH);
-    const becken=f=>h('i',{class:'becken3',style:`top:${f*100}%`},h('b',{style:re?'right:-7px':'left:-7px'}));
-    teile.push(flaeche('bankd3',x-BANKT/2,y0,BANKT,l,`translateZ(${BANKH}px)`,becken(.2),becken(.68)));
-    [['kolben','#5fb0ff',.09],['gestell','',.38],['brenner','',.5],['becher','#ffb45e',.58],['mikro','',.86],['kolben','#7ed08f',.95]].forEach(([k,c,f])=>steht(k,c,x,y0+l*f+14,BANKH+1.500));
+/* Kleines Bild für die Auswahl in der Leiste */
+function dingIcon(t){
+  const f={tafel:'<path d="M3 5h54v30H3z" fill="#2f6f57" stroke="#c79a63" stroke-width="4"/><path d="M12 15h22M12 23h14" stroke="#fff" stroke-width="2.500"/>',digi:'<path d="M4 4h52v30H4z" fill="#2c4f94" stroke="#131b2e" stroke-width="4"/><path d="M22 40h16" stroke="#5b6b74" stroke-width="4"/>',fenster:'<path d="M9 3h42v34H9z" fill="#c9e6fb" stroke="#8fa3b5" stroke-width="4"/><path d="M30 3v34" stroke="#8fa3b5" stroke-width="4"/>',tuer:'<path d="M18 2h24v38H18z" fill="#c99a66" stroke="#a97c48" stroke-width="4"/><circle cx="36" cy="22" r="2.500" fill="#5b4326"/>',teppich:'<ellipse cx="30" cy="22" rx="27" ry="15" fill="#e5746a"/><ellipse cx="30" cy="22" rx="19" ry="10" fill="#ffd9a8"/><ellipse cx="30" cy="22" rx="10" ry="5" fill="#5f9be0"/>',sofa:'<path d="M8 8h44v16H8z" fill="#5f8fd0"/><path d="M4 18h52v18H4z" fill="#79a6e2"/><path d="M4 14h8v22H4zM48 14h8v22h-8z" fill="#4c78b5"/>',bank:'<path d="M2 18h56v18H2z" fill="#dde9ec" stroke="#8fb1b8" stroke-width="2"/><path d="M2 14h56v5H2z" fill="#2a9aa3"/><path d="M12 14V3h6v11zM30 14l-4-9h14l-4 9z" fill="#5fb0ff"/>'}[t];
+  return f?sv(60,42,f,'xMidYMid meet','class="dki"'):(e=>{const q=e.querySelector?e:e;q.setAttribute&&q.setAttribute('class','dki');q.setAttribute&&q.setAttribute('preserveAspectRatio','xMidYMid meet');return q;})(dingBild(t));
+}
+
+/* Grundausstattung, solange im Raum nichts Eigenes eingerichtet ist. Sie weicht allem aus, was schon an der Wand eingetragen ist. */
+function standard(r){
+  const W=wand(r),B=W.x1-W.x0,T=W.y1-W.y0,m=W.s?W.s/149:1,e=waende(r),lab=istLabor(r),eigen=e.some(t=>t.t!=='tafel'),w=[],d=[],len=s=>s%2?T:B,frei=(s,f,l)=>![...e,...w].some(t=>t.s===s&&Math.abs(t.f-f)*len(s)<(l+dingLang(t.t)*m)/2+6),id=(t,s,f)=>'std'+t+s+Math.round(f*100);
+  const an=(t,s,f,v)=>{if(frei(s,f,dingLang(t)*m))(WMASS[t]?w:d).push({id:id(t,s,f),t,s,f,a:1,...(v===undefined?{}:{v})});},steh=(t,s,f)=>{const g=DEKO[t],q=g.t*m/2,l=g.b*m;if(g.h>70&&!frei(s,f,l))return;d.push({id:id(t,s,f),t,a:1,r:[0,90,180,-90][s],...(s%2?{x:s===1?W.x1-q:W.x0+q,y:W.y0+f*T}:{x:W.x0+f*B,y:s===0?W.y0+q:W.y1-q})});};
+  if(!eigen)for(const f of[.2,.5,.8])an('fenster',3,f);
+  if(lab){steh('glas',0,.13);steh('glas',0,.87);an('pse',0,.5);if(innerWidth>=600){const s=[1,3].find(s=>!e.some(t=>t.s===s&&t.t==='tuer'));if(s)steh('bank',s,.55);}an('poster',2,.14,3);an('uhr',2,.82);}
+  else{an('pinn',0,.19);an('uhr',0,.345);an('karte',0,.52);steh('buecher',0,.79);steh('pflanze',0,.965);an('bilder',1,.32);an('poster',1,.68,0);an('poster',2,.12,1);an('poster',2,.88,2);}
+  return{w,d};
+}
+const einr=r=>{if(r.deko)return{w:waende(r),d:r.deko};const s=standard(r);return{w:[...waende(r),...s.w],d:s.d};};
+/* Sobald man etwas daran ändert, gehört die Ausstattung fest zum Raum */
+function festmachen(r){if(r.deko)return;const s=standard(r);waende(r).push(...s.w);r.deko=s.d;}
+/* Wechsel zwischen Klassenraum und Labor: Eigenes bleibt, die Grundausstattung wird getauscht */
+function lookSetz(r,lab){r.labor=lab;grundAus(r);}
+function grundAus(r,alles){const eigen=alles?[]:(r.deko||[]).filter(x=>!x.a);r.wand=waende(r).filter(t=>!t.a);delete r.deko;if(!r.digi&&!r.wand.some(t=>t.t==='tafel'))r.wand.push({id:uid(),t:'tafel',s:2,f:.5});if(eigen.length){festmachen(r);r.deko.push(...eigen);}}
+
+/* Lage von allem im Raum. Q ist das Rechteck der Wände im Raum, K dasselbe so, wie es auf dem Bildschirm liegt. Im Unterricht rücken die Wände eng um die Tische, Möbel an der Wand rücken mit. */
+function raumLage(p,r){
+  const W=wand(r),ganz=S.mode==='tische',m=W.s?W.s/149:1,E=einr(r),dreh=gedreht()?2:0,box=[];let Q={x0:W.x0,y0:W.y0,x1:W.x1,y1:W.y1};
+  for(const d of p.desks){const{dw,dh}=dm(d,p),[a,b]=rotp(0,-((quer(d)?dw:dh)/2+34),(d.r||0)+(d.q||0)),P=[...ecken(d,p),{x:d.x+a,y:d.y+b}];box.push({x0:Math.min(...P.map(q=>q.x))-6,x1:Math.max(...P.map(q=>q.x))+6,y0:Math.min(...P.map(q=>q.y))-6,y1:Math.max(...P.map(q=>q.y))+6});}
+  const u=pultVon(r),ub=huelle([u],{dw:u.w,dh:u.h});box.push(ub);
+  const M=E.d.filter(d=>DEKO[d.t]&&!DEKO[d.t].w).map(d=>{const g=DEKO[d.t],b=g.b*m,t=g.t*m,k=Math.abs(norm(d.r||0)),q=Math.abs(k-90)<30,ex=(q?t:b)/2,ey=(q?b:t)/2;return{d,g,b,t,h:g.h*(m<1?.6+.4*m:1),ex,ey,hx:g.h?d.x-ex-W.x0<24?-1:W.x1-d.x-ex<24?1:0:0,hy:g.h?d.y-ey-W.y0<24?-1:W.y1-d.y-ey<24?1:0:0};});
+  const lage=()=>{for(const o of M){const lx=Q.x0+(o.d.x-W.x0)/(W.x1-W.x0)*(Q.x1-Q.x0),ly=Q.y0+(o.d.y-W.y0)/(W.y1-W.y0)*(Q.y1-Q.y0);o.x=ganz?o.d.x:o.hx<0?Q.x0+o.ex+3:o.hx>0?Q.x1-o.ex-3:o.hy?lx:o.d.x;o.y=ganz?o.d.y:o.hy<0?Q.y0+o.ey+3:o.hy>0?Q.y1-o.ey-3:o.hx?ly:o.d.y;}};
+  if(!ganz){
+    const R=rahmen(p,r);Q={x0:Math.min(R.x0-8,...box.map(b=>b.x0-10)),y0:Math.min(R.y0-8,...box.map(b=>b.y0-10)),x1:Math.max(R.x1+8,...box.map(b=>b.x1+10)),y1:Math.max(R.y1+36,...box.map(b=>b.y1+10))};
+    for(const o of M)if(!o.hx&&!o.hy){Q.x0=Math.min(Q.x0,o.d.x-o.ex-8);Q.x1=Math.max(Q.x1,o.d.x+o.ex+8);Q.y0=Math.min(Q.y0,o.d.y-o.ey-8);Q.y1=Math.max(Q.y1,o.d.y+o.ey+8);}
+    /* Vor jedem Möbel an der Wand muss Platz bis zum nächsten Tisch sein, sonst rückt die Wand hinaus */
+    for(let n=0;n<2;n++){lage();for(const o of M){const v=o.d.t==='bank'?26:4;for(const b of box){
+      if(o.hy&&b.x1>o.x-o.ex-4&&b.x0<o.x+o.ex+4){if(o.hy<0)Q.y0=Math.min(Q.y0,b.y0-2*o.ey-v);else Q.y1=Math.max(Q.y1,b.y1+2*o.ey+v);}
+      if(o.hx&&b.y1>o.y-o.ey-4&&b.y0<o.y+o.ey+4){if(o.hx<0)Q.x0=Math.min(Q.x0,b.x0-2*o.ex-v);else Q.x1=Math.max(Q.x1,b.x1+2*o.ex+v);}}}}
   }
-  /* Experimentierpult: Becken und Kolben neben der Aufschrift */
-  const q=pultVon(r),v=vp(q);if(q.w>120){teile.push(flaeche('pultbecken3',v.x,v.y,q.w*.17,q.h*.5,`translateZ(${PULTH+.8}px) rotate(${v.r}deg) translate(${-q.w*.44}px,${-q.h*.25}px)`));const[gx,gy]=rotp(q.w*.36,0,v.r);steht('kolben','#ff8fc0',v.x+gx,v.y+gy+15,PULTH+1.500,30);}
-}
-/* Umriss des Raums, so wie er auf dem Bildschirm liegt; Stühle und Tische stehen immer ganz darin */
-function raumKante(p,r){
-  const R=rahmen(p,r),a=vp({x:R.x0,y:R.y0}),b=vp({x:R.x1,y:R.y1});let x0=Math.min(a.x,b.x)-8,x1=Math.max(a.x,b.x)+8,y0=Math.min(a.y,b.y)-8,y1=Math.max(a.y,b.y)+22;
-  for(const d of p.desks)for(const e of ecken(d,p)){const v=vp(e);x0=Math.min(x0,v.x-16);x1=Math.max(x1,v.x+16);y0=Math.min(y0,v.y-44);y1=Math.max(y1,v.y+16);}
-  if(istLabor(r)){const s=bankSeite(r);if(s){if((s===1)!==gedreht())x1+=BANKT+8;else x0-=BANKT+8;}if(!gedreht()&&schrankPlatz(r).length)y0-=SCHRANKT-6;}return{x0,y0,x1,y1};
+  lage();const K=dreh?{x0:WW-Q.x1,x1:WW-Q.x0,y0:WH-Q.y1,y1:WH-Q.y0}:Q;
+  const wd=[...E.w,...E.d.filter(d=>DEKO[d.t]&&DEKO[d.t].w)].map(d=>{const L=d.s%2?Q.y1-Q.y0:Q.x1-Q.x0,l=Math.min(dingLang(d.t)*m,L*.6),a=clamp(d.f*L,l/2+4,L-l/2-4),v=vp({x:d.s===1?Q.x1:d.s===3?Q.x0:Q.x0+a,y:d.s===0?Q.y0:d.s===2?Q.y1:Q.y0+a}),s=(d.s+dreh)%4,[z,hh]=WZ[d.t]||[DEKO[d.t].z,DEKO[d.t].h];
+    return{d,s,l,z,h:hh,u:s===0?v.x-K.x0:s===1?v.y-K.y0:s===2?K.x1-v.x:K.y1-v.y,k:(WMASS[d.t]?'w:':'d:')+d.id};});
+  return{Q,K,M:M.map(o=>({...o,v:vp({x:o.x,y:o.y,r:o.d.r||0})})),wd};
 }
 /* Beim Umschalten kippt der Raum weich in die neue Lage */
 function blickSetz(k){
-  const von=V.d?V.d.w:null;db.set.raum3=k;save();render();const nach=blick3();if(von===null||nach===null||von===nach||ruhig.matches)return;
+  const von=V.d&&!V.d.flach?V.d.w:null;db.set.raum3=k;save();render();const nach=blick3();if(von===null||nach===null||von===nach||ruhig.matches)return;
   cancelAnimationFrame(S.kf);const t0=performance.now(),lauf=t=>{const f=clamp((t-t0)/520,0,1),e=f<.5?4*f*f*f:1-Math.pow(-2*f+2,3)/2;S.kipp=f<1?von+(nach-von)*e:null;zoom();if(f<1)S.kf=requestAnimationFrame(lauf);};S.kipp=von;zoom();S.kf=requestAnimationFrame(lauf);
+}
+/* ----- Sicht drehen: mit drei Fingern oder mit dem Knopf ----- */
+let Drei=null;
+function allesSeiten(an){S.dreh3=an;if(an&&blick3()!==null)malRaum(sichtPlan(plan()),room());}
+function dreiStart(){
+  if(S.mode==='tische'&&!raumTab()||Zwei&&Zwei.art==='dreh')return;
+  if(Zwei)Object.assign(U,Zwei.U0);Zwei=null;Z=null;cancelAnimationFrame(S.wf);Drei={w:U.w||0,alt:dreiLage()};allesSeiten(true);
+}
+const dreiLage=()=>{const l=[...P.values()],x=l.reduce((a,q)=>a+q.x,0)/l.length,y=l.reduce((a,q)=>a+q.y,0)/l.length;return{x,y,w:l.map(q=>Math.atan2(q.y-y,q.x-x)*180/Math.PI),g:l.map(q=>Math.hypot(q.x-x,q.y-y))};};
+/* Es zählt beides: die Finger wie an einem Knopf drehen oder alle drei zur Seite schieben. Vorn folgt der Raum dem Finger. */
+function dreiZieh(){
+  const n=dreiLage(),a=Drei.alt;if(n.w.length!==a.w.length){Drei.alt=n;return;}const g=n.g.reduce((s,q)=>s+q,0)||1,d=n.w.reduce((s,w,i)=>s+norm(w-a.w[i])*n.g[i],0)/g-(n.x-a.x)*.28;Drei.alt=n;Drei.w+=d;U.w=norm(Drei.w);zoom();
+}
+function dreiEnde(){Drei=null;const w=U.w||0,z=Math.round(w/90)*90;if(Math.abs(w-z)<9)return sichtFahrt(z,150);S.dreh3=false;U.w=norm(w);render();}
+function sichtFahrt(ziel,ms=420){
+  const von=U.w||0,ende=()=>{S.dreh3=false;U.w=norm(ziel);if(Math.abs(U.w)<.01)U.w=0;render();};cancelAnimationFrame(S.wf);if(ruhig.matches||von===ziel)return ende();allesSeiten(true);
+  const t0=performance.now(),lauf=t=>{const f=clamp((t-t0)/ms,0,1);U.w=von+(ziel-von)*(1-Math.pow(1-f,3));if(f<1){zoom();S.wf=requestAnimationFrame(lauf);}else ende();};S.wf=requestAnimationFrame(lauf);
 }
 const blickName=k=>k==='oben'?'Von oben':gedreht()?'Von hinten':'Vom Pult aus';
 function malBlick(){
-  const e=$('#blick'),da=blick3()!==null&&!S.zeigen&&!S.lern;e.hidden=!da;if(!da)return;const k=raumArt()==='oben'?'schraeg':'oben';
+  const e=$('#blick'),da=blick3()!==null&&!S.zeigen&&!S.lern;$('#blicke').hidden=!da;if(!da)return;const k=raumArt()==='schraeg'?'oben':'schraeg';
   e.setAttribute('aria-label','Blick: '+blickName(k));e.replaceChildren(svg(`<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">${k==='schraeg'?'<path d="M7 8.500h10l4 11H3zM7 8.500V4h10v4.500"/>':'<rect x="3.500" y="4" width="17" height="16" rx="1.500"/><rect x="7" y="7.500" width="10" height="9"/>'}</svg>`),h('span',{},blickName(k)));
 }
 function malRaum(p,r){
-  if(blick3()===null)return;const lab=istLabor(r);
-  const w=$('#world'),K=raumKante(p,r),B=K.x1-K.x0,T=K.y1-K.y0,w3=blick3()*Math.PI/180,mx=(K.x0+K.x1)/2,my=(K.y0+K.y1)/2,auge={x:mx,y:my+AUGE*Math.sin(w3)},comic=!GLAS();
-  const flaeche=(k,x,y,l,hh,tr,...z)=>h('div',{class:'r3 '+k,style:`left:${x}px;top:${y}px;width:${l}px;height:${hh}px;transform:${tr}`},...z);
+  const w=$('#world');w.querySelectorAll('.r3').forEach(e=>e.remove());S.dinge=[];if(blick3()===null||!p||!r)return;
+  const dreh3=gedreht(),lab=istLabor(r),L=S.rl=raumLage(p,r),K=L.K,B=K.x1-K.x0,T=K.y1-K.y0,w3=blick3()*Math.PI/180,tw=(U.w||0)*Math.PI/180,mx=(K.x0+K.x1)/2,my=(K.y0+K.y1)/2,D=augeFuer(blick3())*Math.sin(w3),auge={x:mx+D*Math.sin(tw),y:my+D*Math.cos(tw)},teile=[],ding=(k,P)=>S.dinge.push({k,P});
+  const flaeche=(k,x,y,l,hh,tr,...z)=>h('div',{class:'r3 '+k,style:`left:${x}px;top:${y}px;width:${l}px;height:${hh}px;transform:${tr}`},...z),zurueck='rotateZ(calc(var(--vw,0deg)*-1))';
   /* Boden mit Schatten und dem Licht der Fenster */
   const boden=flaeche('fussb',K.x0,K.y0,B,T,'none'),schatten=(x,y,b,t,g,k='')=>boden.append(h('i',{class:'sch3'+k,style:`left:${x-K.x0-b/2}px;top:${y-K.y0-t/2+4}px;width:${b}px;height:${t}px;transform:rotate(${g}deg)`}));
-  /* Wände: hinten, links und rechts. Vorn bleibt es offen, dort liegt die Tafel am Rand. */
-  const dreh=gedreht()?2:0,liste=waende(r),deko=liste.some(t=>t.t!=='tafel')?[]:[{t:'fenster',s:3,f:.2},{t:'fenster',s:3,f:.5},{t:'fenster',s:3,f:.8},...(lab?[]:[{t:'pinn',s:0,f:.32}])];
-  const W3={0:flaeche('wand3',K.x0,K.y0-WANDH,B,WANDH,'rotateX(-90deg)'),1:flaeche('wand3 re3',K.x1,K.y0-WANDH,T,WANDH,'rotate(90deg) rotateX(-90deg)'),3:flaeche('wand3 li3',K.x0,K.y1-WANDH,T,WANDH,'rotate(-90deg) rotateX(-90deg)')};
-  const an=(s,u,l,t)=>{const e=W3[s];if(!e)return;e.append(h('div',{class:'ding3 '+t+'3',style:`left:${u-l/2}px;width:${l}px`},t==='tafel'?h('span',{},'Tafel'):t==='pinn'?[1,2,3,4].map(()=>h('i',{})):t==='tuer'?h('i',{}):h('i',{})));
-    if(t==='fenster'&&s!==0)boden.append(h('i',{class:'licht3',style:`${s===3?'left':'right'}:0;top:${(s===3?T-u:u)-l/2}px;width:${Math.min(300,B*.26)}px;height:${l}px;transform:skewY(${s===3?16:-16}deg) scaleX(${s===3?1:-1})`}));};
-  const R=rahmen(p,r);
-  for(const t of liste){const q=wandOrt(t,R),v=vp(q),s=(t.s+dreh)%4,e=w.querySelector(`[data-wand="${t.id}"]`);if(s===2)continue;if(e)e.classList.add('weg3');an(s,s===0?v.x-K.x0:s===1?v.y-K.y0:K.y1-v.y,q.l,t.t);}
-  for(const t of deko){const s=(t.s+dreh)%4,f=dreh?1-t.f:t.f;if(s!==2)an(s,s===0?B*f:s===1?T*f:T*(1-f),t.t==='pinn'?B*.26:T*.2,t.t);}
-  const teile=[boden,W3[0],W3[1],W3[3]];
-  /* Seitenflächen, die man vom Blickpunkt aus sieht. Wo zwei Tische aneinanderstoßen, bleibt die Fuge frei. */
+  /* Vier Wände. Von innen sieht man sie ganz, von außen nur als niedrigen Rand, damit nichts den Blick verstellt. */
+  const ecke=[[K.x0,K.y0,0,B],[K.x1,K.y0,90,T],[K.x1,K.y1,180,B],[K.x0,K.y1,-90,T]],W3=ecke.map(([x,y,g,l],i)=>flaeche('wand3'+(i%2?' seit3':''),x,y-WANDH,l,WANDH,`rotate(${g}deg) rotateX(-90deg)`)),A3=ecke.map((_,i)=>{const[x,y,g,l]=ecke[(i+1)%4];return flaeche('aussen3',x,y-30,ecke[i][3],30,`rotate(${ecke[i][2]+180}deg) rotateX(-90deg)`);});
+  for(const q of L.wd){const{d,s,l,z,u}=q,e=W3[s],t=d.t;
+    if(WMASS[t])e.append(h('div',{class:'ding3 '+t+'3',style:`left:${u-l/2}px;width:${l}px`},t==='tafel'?h('span',{},'Tafel'):h('i',{})));else e.append(h('div',{class:'ding3 bild3',style:`left:${u-l/2}px;width:${l}px;top:${WANDH-z-q.h}px;height:${q.h}px`},dingBild(t,d,r)));
+    if(WMASS[t])A3[s].append(h('i',{class:t+'a3',style:`right:${u-l/2}px;width:${l}px`},t==='tafel'?'Tafel':''));
+    if(t==='fenster')boden.append(h('i',{class:'licht3',style:s%2?`${s===3?'left':'right'}:0;top:${(s===3?T-u:u)-l/2}px;width:${Math.min(300,B*.26)}px;height:${l}px;transform:skewY(${s===3?16:-16}deg) scaleX(${s===3?1:-1})`:'display:none'}));
+    const[x0,y0,g]=ecke[s],P=[];for(const a of[u-l/2,u+l/2])for(const zz of[z,z+q.h]){const[a1,a2]=rotp(a,0,g);P.push([x0+a1,y0+a2,zz]);}ding(q.k,P);}
+  /* Von oben liegt die Beschriftung der Tafel zusätzlich vorn auf dem Boden */
+  if(!w3)for(const q of L.wd)if(q.d.t==='tafel'&&q.s===2)teile.push(flaeche('pille3',K.x1-q.u-q.l/2,K.y1-31,q.l,26,'translateZ(1px)',h('span',{},'Tafel')));
+  teile.push(boden,...W3,...A3);
+  /* Seitenflächen, die man vom Blickpunkt aus sieht, beim Drehen alle. Wo zwei Tische aneinanderstoßen, bleibt die Fuge frei. */
   const alle=p.desks.filter(d=>!(S.zeigen&&d.sonder)).map(d=>{const v=vp(d),{dw,dh}=dm(d,p);return{d,v,dw,dh};}),
     drin=(x,y,o)=>alle.some(q=>{if(q===o)return false;const[a,b]=rotp(x-q.v.x,y-q.v.y,-q.v.r);return Math.abs(a)<q.dw/2&&Math.abs(b)<q.dh/2;}),
-    seiten=(k,x,y,r0,b,t,hoch,o)=>{for(const a of[0,90,180,270]){const l=a%180?t:b,e=a%180?b/2:t/2,[nx,ny]=rotp(0,1,r0+a);if((auge.x-x-nx*e)*nx+(auge.y-y-ny*e)*ny<=0)continue;if(o&&drin(x+nx*(e+12),y+ny*(e+12),o))continue;teile.push(flaeche(k,x,y,l,hoch,`translateZ(${hoch}px) rotate(${r0+a}deg) translate(${-l/2}px,${e}px) rotateX(-90deg)`));}};
+    seiten=(k,x,y,r0,b,t,hoch,o,vorn,lehn=0,z0=0)=>{for(const a of[0,90,180,270]){const l=a%180?t:b,e=a%180?b/2:t/2,[nx,ny]=rotp(0,1,r0+a),n=a?0:lehn;if(!S.dreh3&&(auge.x-x-nx*e)*nx+(auge.y-y-ny*e)*ny<=(n?-900:0))continue;if(o&&drin(x+nx*(e+12),y+ny*(e+12),o))continue;teile.push(flaeche('s3 '+k,x,y,l,hoch/Math.cos(n*Math.PI/180),`translateZ(${hoch+z0}px) rotate(${r0+a}deg) translate(${-l/2}px,${e}px) rotateX(${n-90}deg)`,!a&&vorn?vorn():null));}},
+    platte=(k,x,y,r0,b,t,z,...i)=>teile.push(flaeche(k,x,y,b,t,`translateZ(${z}px) rotate(${r0}deg) translate(${-b/2}px,${-t/2}px)`,...i)),
+    kiste=(k,v,b,t,hoch,vorn,lehn,...oben)=>{schatten(v.x,v.y,b,t,v.r);seiten(k,v.x,v.y,v.r,b,t,hoch,null,vorn,lehn);platte(k+'d',v.x,v.y,v.r,b,t,hoch,...oben);},
+    /* Aufrecht stehende Gegenstände: in der Schrägsicht stehen sie mit Schatten auf ihrer Fläche, von oben liegen sie flach */
+    steht=(bild,x,y,z,b,hh)=>{if(w3)teile.push(flaeche('fleck3',x-b*.42,y-b*.17,b*.84,b*.34,`translateZ(${z+.7}px) ${zurueck}`));teile.push(flaeche('geraet3',x-b/2,y-hh+(w3?0:hh/2),b,hh,`translateZ(${z+(w3?.5:1.5)}px) ${zurueck} rotateX(${w3?-74:0}deg)`,bild));};
   for(const q of alle){
     const{d,v,dw,dh}=q,e=w.querySelector(`.desk[data-id="${d.id}"]`),leer=!e||!e.querySelector('.tag'),k=d.sonder?' so':leer?' le':e.classList.contains('gm')?' gm':e.classList.contains('gw')?' gw':'';
     schatten(v.x,v.y,dw-6,dh-6,v.r,leer?' le':'');seiten((lab?'korpus3':'bein3')+(leer?' le':''),v.x,v.y,v.r,dw-8,dh-8,TISCHH,q);
+    /* Draufsicht: der Kopf sitzt als eigene Scheibe am Tisch, sonst würde ihn die Tischkante abschneiden */
+    const kf=stil()==='drauf'&&!leer&&e.querySelector('.kopf');if(kf){const kg=parseFloat(kf.style.width),[a,b]=rotp(parseFloat(kf.style.left)+kg/2-dw/2,parseFloat(kf.style.top)+kg/2-dh/2,v.r),c=kf.cloneNode(true);c.style.left=c.style.top='0';c.style.transform='none';const cs=getComputedStyle(kf);c.style.backgroundColor=cs.backgroundColor;c.style.borderColor=cs.borderColor;c.style.color=cs.color;teile.push(flaeche('kopf3',v.x+a-kg/2,v.y+b-kg/2,kg,kg,`translateZ(52px) ${zurueck} rotateX(${w3?-18:0}deg)`,c));}
+    if(stil()==='drauf'&&!leer)continue;
+    const g=v.r+(d.q||0),t=(quer(d)?dw:dh)/2;
+    if(lab){ /* Hocker: runder Sitz mit Rand auf einem Fuß, in der Schrägsicht leicht nach vorn gekippt */
+      const b=38,[sx,sy]=rotp(0,-t-(w3?19:13),g),x=v.x+sx,y=v.y+sy,n=w3?-14:0;schatten(x,y,b-4,b-8,0,' st rund');
+      if(w3)teile.push(flaeche('stange3',x-13,y-30,26,30,`${zurueck} rotateX(-90deg)`),flaeche('hocker3 rand'+k,x-b/2,y-b/2,b,b,`translateZ(28px) ${zurueck} rotateX(${n}deg)`));
+      teile.push(flaeche('hocker3'+k,x-b/2,y-b/2,b,b,`translateZ(${w3?35:27}px) ${zurueck} rotateX(${n}deg)`));continue;}
     /* Stuhl: Sitzfläche und Lehne auf der Seite, auf der der Schüler sitzt; niedriger als der Tisch, damit er keinen Namen verdeckt */
-    if(stil()==='drauf'&&!leer)continue; // dort sitzt schon der Kopf
-    const g=v.r+(d.q||0),t=(quer(d)?dw:dh)/2,b=Math.min(56,(quer(d)?dh:dw)*.5),[sx,sy]=rotp(0,-t-10,g);if(lab){malHocker(teile,flaeche,schatten,v,g,t,k,w3);continue;}schatten(v.x+sx,v.y+sy,b,30,g,' st');
+    const b=Math.min(56,(quer(d)?dh:dw)*.5),[sx,sy]=rotp(0,-t-10,g);schatten(v.x+sx,v.y+sy,b,30,g,' st');
     teile.push(flaeche('sitz3'+k,v.x,v.y,b,34,`translateZ(16px) rotate(${g}deg) translate(${-b/2}px,${-t-26}px)`),flaeche('lehne3'+k,v.x,v.y,b-6,24,`translateZ(16px) rotate(${g}deg) translate(${3-b/2}px,${-t-26}px) rotateX(82deg)`));
   }
   const q=pultVon(r),v=vp(q);schatten(v.x,v.y,q.w,q.h,v.r);seiten('kasten3',v.x,v.y,v.r,q.w-2,q.h-2,PULTH);
-  if(r.digi&&w3){const g=digiVon(r),u=vp(g);schatten(u.x,u.y,g.w,g.h,u.r);teile.push(flaeche('digi3',u.x,u.y,g.w,96,`translateZ(142px) rotate(${u.r}deg) translate(${-g.w/2}px,0) rotateX(-90deg)`,h('span',{style:Math.abs(u.r)>95?'':'transform:none'},'Digitaltafel')),flaeche('fuss3',u.x,u.y,g.w,46,`translateZ(46px) rotate(${u.r}deg) translate(${-g.w/2}px,0) rotateX(-90deg)`));}
-  if(lab)malLabor(teile,W3,K,r,dreh,flaeche,schatten,seiten,w3);
+  const kasten4=(v,b,t,z)=>{const P=[];for(const a of[-1,1])for(const c of[-1,1]){const[x,y]=rotp(a*b/2,c*t/2,v.r);P.push([v.x+x,v.y+y,0],[v.x+x,v.y+y,z]);}return P;};ding('pult',kasten4(v,q.w,q.h,PULTH));
+  if(lab&&q.w>120){platte('pultbecken3',...(([a,b])=>[v.x+a,v.y+b])(rotp(-q.w*.355,0,v.r)),v.r,q.w*.17,q.h*.5,PULTH+.8);const[gx,gy]=rotp(q.w*.36,q.h*.18,v.r);steht(laborBild('kolben','#ff8fc0'),v.x+gx,v.y+gy,PULTH,32,36);}
+  if(r.digi){const g=digiVon(r),u=vp(g);ding('digi',kasten4(u,g.w,g.h,w3?142:50));if(w3){schatten(u.x,u.y,g.w,g.h,u.r);const o=Math.abs(norm(u.r+(U.w||0)))>95;teile.push(flaeche('digi3',u.x,u.y,g.w,96,`translateZ(142px) rotate(${u.r}deg) translate(${-g.w/2}px,0) rotateX(-90deg)`,h('span',{style:o?'':'transform:none'},'Digitaltafel')),flaeche('fuss3',u.x,u.y,g.w,46,`translateZ(46px) rotate(${u.r}deg) translate(${-g.w/2}px,0) rotateX(-90deg)`));}}
+  /* Möbel */
+  /* Steht ein hohes Möbel an der Wand, die zum Betrachter hin weggeschnitten ist, bleibt nur sein Fuß stehen, sonst verdeckt es Schüler */
+  const offen=o=>{if(!w3||S.dreh3||S.sel==='d:'+o.d.id||o.h<60)return false;const f=dreh3?-1:1,nx=-(o.hx||0)*f,ny=-(o.hy||0)*f;return!!(nx&&(auge.x-(nx<0?K.x1:K.x0))*nx<=0||ny&&(auge.y-(ny<0?K.y1:K.y0))*ny<=0);};
+  for(const o of L.M){const zu_=offen(o),{d,v,b,t}=o,hh=zu_?24:o.h,k=d.t,oben=()=>dingBild(k,d,r);
+    if(k==='teppich')platte('tepp3',v.x,v.y,v.r,b,t,.8,h('i',{}),h('b',{}));
+    else if(k==='pflanze'){if(zu_)continue;schatten(v.x,v.y,34,34,0,' rund');if(w3)steht(dingBild(k),v.x,v.y+8,0,66,hh);else teile.push(flaeche('geraet3',v.x-33,v.y-33,66,66,'translateZ(60px)',sv(70,70,PFLOBEN)));}
+    else if(k==='globus'){schatten(v.x,v.y,30,30,0,' rund');steht(dingBild(k),v.x,v.y+(w3?6:0),w3?0:50,46,hh);}
+    else if(k==='sofa'){const[a,c]=rotp(0,-t/2+9,v.r);kiste('sofa3',v,b,t,27,oben);seiten('sofa3',v.x+a,v.y+c,v.r,b,18,hh);platte('sofa3d',v.x+a,v.y+c,v.r,b,18,hh);}
+    else if(k==='bank'){kiste('bank3',v,b,t,hh,oben,26,...[.24,.7].map(f=>h('i',{class:'becken3',style:`left:${f*100}%`},h('b',{}))));
+      [['kolben','#5fb0ff',.07],['gestell','',.15],['brenner','',.4],['becher','#ffb45e',.49],['mikro','',.57],['kolben','#7ed08f',.84],['becher','#c9a8f0',.93]].forEach(([n,c,f])=>{const[x,y]=rotp((f-.5)*b,2,v.r);steht(laborBild(n,c),v.x+x,v.y+y+(w3?10:0),hh,40,45);});}
+    else if(k==='wasch')kiste('schrank3',v,b,t,hh,oben,0,h('i',{class:'becken3',style:'left:50%'},h('b',{})));
+    else kiste(k==='glas'?'schrank3':'holz3',v,b,t,hh,zu_?null:oben);
+    ding('d:'+d.id,kasten4(v,Math.max(b,36),Math.max(t,36),hh));}
   w.prepend(...teile);
+}
+/* Umriss eines Gegenstands auf dem Bildschirm */
+function dingHuelle(o){
+  const P=o.P.map(([x,y,z])=>{const q=pro(x,y,z);return[q.x*V.k+V.ox,q.y*V.k+V.oy];}).sort((a,b)=>a[0]-b[0]||a[1]-b[1]),kreuz=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),halb=l=>{const s=[];for(const q of l){while(s.length>1&&kreuz(s[s.length-2],s[s.length-1],q)<=0)s.pop();s.push(q);}s.pop();return s;};return[...halb(P),...halb([...P].reverse())];
+}
+const dingDaVon=(L,x,y)=>L.length>2&&L.every((a,i)=>{const b=L[(i+1)%L.length];return(b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0])>=0;});
+function dingAn(x,y){
+  const da=(S.dinge||[]).find(o=>o.k===S.sel);if(da&&dingDaVon(dingHuelle(da),x,y))return S.sel; // das Gewählte behält den Vorrang
+  let b=null;for(const o of S.dinge||[]){const L=dingHuelle(o),xs=L.map(q=>q[0]),ys=L.map(q=>q[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),mx=(x0+x1)/2,my=(y0+y1)/2,nah=dingDaVon(L,x,y)||Math.abs(x-mx)<Math.max(22,(x1-x0)/2)&&Math.abs(y-my)<Math.max(22,(y1-y0)/2)&&(x1-x0<44||y1-y0<44);if(!nah)continue;const g=(x1-x0)*(y1-y0);if(!b||g<b.g)b={g,k:o.k};}return b&&b.k;
+}
+/* Rahmen und Knöpfe am angetippten Gegenstand */
+function dingMark(){
+  const s=$('#dingr'),w=$('#dingw'),o=raumTab()&&S.sel&&(S.dinge||[]).find(q=>q.k===S.sel);s.replaceChildren();w.hidden=!o||!!(Z&&Z.weg);if(!o||!V.d)return;
+  const L=dingHuelle(o),b=$('#stage').getBoundingClientRect(),y0=Math.min(...L.map(q=>q[1])),y1=Math.max(...L.map(q=>q[1])),mx=(Math.min(...L.map(q=>q[0]))+Math.max(...L.map(q=>q[0])))/2;s.append(svg(`<svg width="100%" height="100%"><path d="M${L.map(q=>q.map(n=>n.toFixed(1)).join(' ')).join('L')}Z"/></svg>`));
+  const g=dingObj(S.sel),boden=S.sel==='pult'||S.sel==='digi'||g&&DEKO[g.t]&&!DEKO[g.t].w&&!DEKO[g.t].rund;w.replaceChildren(...[boden?h('button',{class:'btn small',on:{click:dingDreh}},ic('dreh',20),'Drehen'):null,g&&g.t==='poster'?h('button',{class:'btn small',on:{click:()=>{undoPlan('Poster');festmachen(room());const q=dingObj(S.sel);q.v=((q.v===undefined?0:q.v)+1)%4;delete q.a;save();render();}}},ic('tausch',20),'Anderes'):null,S.sel==='pult'?null:h('button',{class:'btn small warn',on:{click:loeschMarkiert}},ic('muell',20),'Löschen')].filter(Boolean));
+  if(!w.children.length){w.hidden=true;return;}const bw=w.offsetWidth,bh=w.offsetHeight,oben=y0-bh-10>4;w.style.left=clamp(mx-bw/2,6,b.width-bw-6)+'px';w.style.top=clamp(oben?y0-bh-10:y1+10,6,b.height-bh-($('#bar').hidden?6:$('#bar').offsetHeight+10))+'px';
+}
+function dingObj(k,r=room()){if(!k)return null;const E=einr(r);return k.startsWith('w:')?E.w.find(t=>'w:'+t.id===k):k.startsWith('d:')?E.d.find(t=>'d:'+t.id===k):null;}
+function dingDreh(){
+  const r=room();undoPlan('Gedreht');if(S.sel==='pult'||S.sel==='digi'){const q=S.sel==='pult'?pultVon(r):digiVon(r);r[S.sel]={x:q.x,y:q.y,r:norm(q.r+45)};}else{festmachen(r);const d=dingObj(S.sel);d.r=norm((d.r||0)+45);delete d.a;}S.dirty=true;save();render();
+}
+/* Punkt unter dem Finger in der Höhe z, im Raum */
+function bodenPkt(cx,cy,z){const b=$('#stage').getBoundingClientRect(),q=proZu((cx-b.left-V.ox)/V.k,(cy-b.top-V.oy)/V.k,z);return gedreht()?{x:WW-q.x,y:WH-q.y}:q;}
+const dingHoehe=k=>{const o=dingObj(k);if(!o)return 0;const t=o.t,[z,hh]=WZ[t]||(DEKO[t].w?[DEKO[t].z,DEKO[t].h]:[0,0]);return z+hh/2;};
+/* Möbel nahe einer Wand stellen sich mit dem Rücken daran */
+function moebelOrt(d,x,y,r){
+  const W=wand(r),m=W.s?W.s/149:1,g=DEKO[d.t],t=g.t*m/2,b=g.b*m/2;if(g.h&&!g.rund){const ab=[y-W.y0,W.x1-x,W.y1-y,x-W.x0],s=ab.indexOf(Math.min(...ab));if(ab[s]<t+46){d.r=[0,90,180,-90][s];const q=s%2?clamp(y,W.y0+b,W.y1-b):clamp(x,W.x0+b,W.x1-b);d.x=s===1?W.x1-t:s===3?W.x0+t:q;d.y=s===0?W.y0+t:s===2?W.y1-t:q;return;}}
+  const q=Math.abs(Math.abs(norm(d.r||0))-90)<30,ex=q?t:b,ey=q?b:t;d.x=clamp(x,W.x0+ex+2,W.x1-ex-2);d.y=clamp(y,W.y0+ey+2,W.y1-ey-2);
+}
+function dingZieh(e){
+  const p=plan(),r=room();if(!Z.weg){if(Math.hypot(e.clientX-Z.wx,e.clientY-Z.wy)<7)return;Z.weg=true;undoPlan('Raum gestaltet');if(Z.k!=='pult'&&Z.k!=='digi')festmachen(r);}
+  const w=bodenPkt(e.clientX,e.clientY,Z.hoch);
+  if(Z.k==='pult'||Z.k==='digi'){const W=wand(r);r[Z.k]={x:clamp(Z.q.x+w.x-Z.a.x,W.x0+40,W.x1-40),y:clamp(Z.q.y+w.y-Z.a.y,W.y0+34,W.y1-24),r:Z.q.r};if(Z.k==='pult')malPult(r);else malDigi(r);}
+  else{const d=dingObj(Z.k);if(!d)return;delete d.a;if(WMASS[d.t]||DEKO[d.t].w)Object.assign(d,wandNah(w,wand(r)));else moebelOrt(d,Z.q.x+w.x-Z.a.x,Z.q.y+w.y-Z.a.y,r);}
+  if(!S.dz)S.dz=requestAnimationFrame(()=>{S.dz=0;if(!raumTab())return;S.rl=null;malRaum(plan(),room());zoom();});
+}
+/* Neues aus der Leiste: hingezogen oder angetippt, dann an die erste freie Stelle */
+function neuesDing(k,e){
+  const r=room(),W=wand(r),w=e&&bodenPkt(e.clientX,e.clientY,0);undoPlan('Neu im Raum');festmachen(r);S.dirty=true;let key;
+  if(k==='digi'){const s=W.s||150;r.digi=w?{x:w.x,y:w.y,r:0}:{x:W.x1-1.15*s,y:W.y1-.75*s,r:-35};key='digi';}
+  else if(WMASS[k]||DEKO[k].w){
+    const m=W.s?W.s/149:1,l=dingLang(k)*m,an=[...r.wand,...r.deko.filter(q=>DEKO[q.t]&&DEKO[q.t].w)],mz=WZ[k]||[DEKO[k].z,DEKO[k].h];let o=e?wandNah(bodenPkt(e.clientX,e.clientY,mz[0]+mz[1]/2),W):null;
+    if(!o)for(const s of k==='tafel'?[2,0]:[0,1,3,2]){const L=s%2?W.y1-W.y0:W.x1-W.x0;for(let f=.5,n=0;n<40&&!o;n++,f=.5+(n%2?1:-1)*Math.ceil(n/2)*.022){if(f*L<l/2||f*L>L-l/2)continue;if(!an.some(q=>q.s===s&&Math.abs(q.f-f)*L<(l+dingLang(q.t)*m)/2+4))o={s,f};}if(o)break;}
+    const t={id:uid(),t:k,...(o||{s:0,f:.5})};if(WMASS[k])r.wand.push(t);else r.deko.push(t);key=(WMASS[k]?'w:':'d:')+t.id;
+  }else{
+    const d={id:uid(),t:k,x:0,y:0,r:0};if(w)moebelOrt(d,w.x,w.y,r);else{const g=DEKO[k],p=plan(),st=[...p.desks.map(q=>huelle([q],p)),...r.deko.filter(q=>q!==d&&DEKO[q.t]&&!DEKO[q.t].w).map(q=>{const a=DEKO[q.t],n=Math.abs(Math.abs(norm(q.r||0))-90)<30;return{x0:q.x-(n?a.t:a.b)/2,x1:q.x+(n?a.t:a.b)/2,y0:q.y-(n?a.b:a.t)/2,y1:q.y+(n?a.b:a.t)/2};}),(q=>huelle([q],{dw:q.w,dh:q.h}))(pultVon(r))],passt=()=>{const n=Math.abs(Math.abs(d.r)-90)<30,a=(n?g.t:g.b)/2+3,b=(n?g.b:g.t)/2+3;if(g.h>70&&!g.rund){const s=[0,90,180,-90].indexOf(d.r),L=s%2?W.y1-W.y0:W.x1-W.x0,f=(s%2?d.y-W.y0:d.x-W.x0)/L;if([...r.wand,...r.deko.filter(q=>DEKO[q.t]&&DEKO[q.t].w)].some(q=>q.s===s&&Math.abs(q.f-f)*L<(g.b+dingLang(q.t))/2))return false;}return!st.some(q=>q.x1>d.x-a&&q.x0<d.x+a&&q.y1>d.y-b&&q.y0<d.y+b);};let ok=false;
+      for(const s of[0,1,3,2]){for(let i=0;i<=24&&!ok;i++){const f=i/24;moebelOrt(d,s%2?(s===1?W.x1:W.x0):W.x0+f*(W.x1-W.x0),s%2?W.y0+f*(W.y1-W.y0):s===0?W.y0:W.y1,r);ok=passt();}if(ok)break;}
+      for(let y=W.y0+60;y<W.y1-60&&!ok;y+=40)for(let x=W.x0+60;x<W.x1-60&&!ok;x+=40){d.r=0;d.x=x;d.y=y;ok=passt();}if(!ok){d.r=0;d.x=(W.x0+W.x1)/2;d.y=W.y0+(W.y1-W.y0)*.6;}}
+    r.deko.push(d);key='d:'+d.id;
+  }
+  S.sel=key;save();render();const o=dingObj(key);return{art:'ding',k:key,q:key==='digi'?digiVon(r):{...o},a:e?bodenPkt(e.clientX,e.clientY,key==='digi'?0:dingHoehe(key)):null,hoch:key==='digi'?0:dingHoehe(key),weg:true};
+}
+/* Beim Tischestellen liegen die Möbel blass und flach dahinter, damit kein Tisch hineingerät */
+function malMoebelFlach(p,r){
+  if(S.mode!=='tische'||raumTab())return;for(const o of raumLage(p,r).M)$('#world').prepend(h('div',{class:'dkf dkf_'+o.d.t,style:`left:${o.v.x-o.b/2}px;top:${o.v.y-o.t/2}px;width:${o.b}px;height:${o.t}px;transform:rotate(${o.v.r}deg)`},o.b>120?h('span',{style:Math.abs(o.v.r)>95?'transform:rotate(180deg)':''},DEKO[o.d.t].n):null));
+}
+/* Nutzen mehrere Fächer einer Klasse denselben Raum, bekommt das offene Fach beim Umbauen einen eigenen. So bleibt jeder Raum für sich. */
+const raumTeilt=()=>{const c=cls(),r=room(),f=c&&fachJetzt(c);return!c||!r||S.entwurf||faecherAlle(c).length<2?[]:faecher(c).filter(x=>!gleichF(x,f)&&((hauptRaum(c,x)||{}).id===r.id||ttVon(c).some(z=>z.r===r.id&&gleichF(fachVon(z),x))));};
+function raumTrennen(lab){
+  const c=cls(),r=room(),f=c&&fachJetzt(c),A=raumTeilt();if(!A.length)return'';
+  const sn={rooms:clone(db.rooms),plans:clone(db.plans),cells:clone(db.tt.cells),fx:clone(c.fx||[]),raeume:clone(c.raeume||{}),ohne:clone(c.ohne||{}),rz:clone(c.rz||{})},rid=r.id,mo=S.mode,tab=S.rtab,U0=U.w;
+  const b=eigenerPlan(c,f,rid);if(lab!==undefined&&lab!==laborName(r.name)){let n=lab?'Labor':'Klassenraum';if(db.rooms.some(x=>x!==b&&nrm(x.name)===nrm(n)))n+=' '+c.name;if(db.rooms.some(x=>x!==b&&nrm(x.name)===nrm(n)))n+=' '+fachZeig(f);b.name=n;}
+  if(mo==='tische'){setMode('tische');S.rtab=tab;}U.w=U0;save();
+  undoPush('Eigener Raum',()=>{const k=cls(c.id);db.rooms=sn.rooms;db.plans=sn.plans;db.tt.cells=sn.cells;Object.assign(k,{fx:sn.fx,raeume:sn.raeume,ohne:sn.ohne,rz:sn.rz});db.set.rid=rid;});
+  return' Das gilt nur für '+uName(c,f)+', '+A.map(x=>uName(c,x)).join(' und ')+' bleibt, wie es war.';
+}
+/* Raum aus der Leiste oben nehmen: Er gehört dann nicht mehr zu diesem Fach, der Raum selbst und sein Sitzplan bleiben. */
+function raumRaus(r){
+  const c=cls(),f=fachJetzt(c),alt=c.raeume?{...c.raeume}:null,rz=clone(c.rz||{}),war=db.set.rid,L=raeumeFuer(c).filter(x=>x!==r);if(!L.length)return;
+  c.raeume={...c.raeume,[fk(f)+'|'+r.id]:false};if((c.rz||{})[fk(f)]===r.id)delete c.rz[fk(f)];if(war===r.id)waehle(c.id,L[0].id,true,f);else{save();render();}
+  undoPush('Raum entfernt',()=>{const k=cls(c.id);if(alt)k.raeume=alt;else delete k.raeume;k.rz=rz;db.set.rid=war;});toast('„'+r.name+'“ gehört nicht mehr zu '+uName(c,f),true);
 }
 function mRaumbild(){
   const bild={oben:'<path d="M10 6h100v68H10z" fill="#efe9dd"/><path d="M20 15h80v52H20z" fill="#ecd9b9"/>#<rect x="44" y="58" width="32" height="8" rx="2" fill="#26355f"/>',schraeg:'<path d="M26 8h68v18H26z" fill="#efe9dd"/><path d="M26 8L6 34v40L26 26zM94 8l20 26v40L94 26z" fill="#e2dac9"/><path d="M26 26h68l20 48H6z" fill="#ecd9b9"/>#<path d="M42 60h36l2 8H40z" fill="#26355f"/>',flach:'<rect width="120" height="80" fill="#e3ecf6"/>#<rect x="44" y="62" width="32" height="8" rx="4" fill="#26355f"/>'};
   const tisch=(x,y,b=15,t=11)=>`<rect x="${x}" y="${y}" width="${b}" height="${t}" rx="2.500" fill="#fff" stroke="#9aa9bd" stroke-width=".8"/>`,T={oben:[[28,24],[43,24],[78,24],[63,24],[28,40],[43,40],[63,40],[78,40]].map(q=>tisch(...q)).join(''),schraeg:[[33,31,12,6],[45,31,12,6],[64,31,12,6],[76,31,12,6],[27,43,14,8],[41,43,14,8],[65,43,14,8],[79,43,14,8]].map(q=>tisch(...q)).join('')};T.flach=[[22,16],[38,16],[68,16],[84,16],[22,38],[38,38],[68,38],[84,38]].map(q=>tisch(...q)).join('');
   const art=(a,b,c)=>`<path d="M26 8h68v18H26z" fill="${a}"/><path d="M26 8L6 34v40L26 26zM94 8l20 26v40L94 26z" fill="${b}"/><path d="M26 26h68l20 48H6z" fill="${c}"/>`,ARTEN={klasse:art('#efe9dd','#e2dac9','#ecd9b9')+'<path d="M46 11h26v9H46z" fill="#e0c294" stroke="#b98a55"/>'+T.schraeg+'<path d="M42 60h36l2 8H40z" fill="#26355f"/>',labor:art('#eef6f7','#d9e9eb','#e1edf0')+'<path d="M29 6h18v22H29zM73 6h18v22H73z" fill="#fff" stroke="#6d8b95"/><path d="M32 12h12M32 18h12M76 12h12M76 18h12" stroke="#8cc4ff" stroke-width="3"/><path d="M96 30l8 0 9 40-10 0z" fill="#fff" stroke="#6d8b95"/>'+T.schraeg+'<path d="M42 60h36l2 8H40z" fill="#17616b"/>'};
-  fenster('Raum gestalten',()=>[room()?[h('h3',{style:'margin-top:0'},'„'+room().name+'“ sieht aus wie'),h('div',{class:'rwahl'},[['klasse','Klassenraum'],['labor','Labor']].map(([k,t])=>h('button',{'aria-pressed':String(istLabor()===(k==='labor')),on:{click:()=>{room().labor=k==='labor';save();render();neu();}}},svg(`<svg aria-hidden="true" viewBox="0 0 120 80">${ARTEN[k]}</svg>`),t)))]:null,h('h3',{},'Blick in den Raum'),h('div',{class:'rwahl'},[['oben','Von oben'],['schraeg','Vom Pult aus'],['flach','Flach, ohne Wände']].map(([k,t])=>h('button',{'aria-pressed':String(raumArt()===k),on:{click:()=>{blickSetz(k);neu();}}},svg(`<svg aria-hidden="true" viewBox="0 0 120 80">${bild[k].replace('#<',T[k]+'<')}</svg>`),t))),
-    h('p',{class:'leise',style:'margin-top:8px'},'Zwischen „Von oben“ und „Vom Pult aus“ wechselst du auch mit dem Knopf links oben im Raum. Drehst du den Plan, dreht sich der Raum mit. Beim Tischestellen ist er immer flach.'),
-    h('h3',{},istLabor()?'Boden in allen Laboren':'Boden in allen Klassenräumen'),h('div',{class:'rwahl'},(istLabor()?[BOEDEN[BOEDEN.length-1],...BOEDEN.slice(0,-1)]:BOEDEN).map(([k,t])=>h('button',{'aria-pressed':String(bodenArt()===k),on:{click:()=>{db.set[istLabor()?'bodenL':'boden']=k;save();render();neu();}}},h('i',{class:'bodm','data-b':k}),t))),
+  fenster('Raum gestalten',()=>[room()?[h('h3',{style:'margin-top:0'},'„'+room().name+'“ sieht aus wie'),h('div',{class:'rwahl'},[['klasse','Klassenraum'],['labor','Labor']].map(([k,t])=>h('button',{'aria-pressed':String(istLabor()===(k==='labor')),on:{click:()=>{const lab=k==='labor';if(istLabor()===lab)return;const t=raumTrennen(lab);undoPlan('Aussehen');lookSetz(room(),lab);save();render();neu();if(t)toast('„'+room().name+'“ ist jetzt ein eigener Raum.'+t,true);}}},svg(`<svg aria-hidden="true" viewBox="0 0 120 80">${ARTEN[k]}</svg>`),t)))]:null,h('h3',{},'Blick in den Raum'),h('div',{class:'rwahl'},[['oben','Von oben'],['schraeg','Vom Pult aus'],['flach','Flach, ohne Wände']].map(([k,t])=>h('button',{'aria-pressed':String(raumArt()===k),on:{click:()=>{blickSetz(k);neu();}}},svg(`<svg aria-hidden="true" viewBox="0 0 120 80">${bild[k].replace('#<',T[k]+'<')}</svg>`),t))),
+    h('p',{class:'leise',style:'margin-top:8px'},'Zwischen „Von oben“ und „Vom Pult aus“ wechselst du auch mit dem Knopf links oben im Raum. Mit drei Fingern drehst du die Sicht. Möbel und Deko stellst du unter „Sitzordnung“, „Tische“ auf.'),
+    h('h3',{},room()?'Boden in „'+room().name+'“':'Boden'),h('div',{class:'rwahl'},(istLabor()?[BOEDEN[BOEDEN.length-1],...BOEDEN.slice(0,-1)]:BOEDEN).map(([k,t])=>h('button',{'aria-pressed':String(bodenArt()===k),on:{click:()=>{const t=raumTeilt().length?raumTrennen():'';if(room())room().boden=k;else db.set.boden=k;save();render();neu();if(t)toast('„'+room().name+'“ ist jetzt ein eigener Raum.'+t,true);}}},h('i',{class:'bodm','data-b':k}),t))),
     h('div',{class:'row',style:'margin-top:18px'},h('button',{class:'btn strong',on:{click:zu}},'Fertig'))],{w:680});
 }
 /* Aussehen: jeder Raum hat seines, freie Räume beginnen mit der Draufsicht */
@@ -1450,16 +1629,17 @@ function zoom(){
   const st=$('#stage'),b=st.getBoundingClientRect(),p=sichtPlan(plan()),r=room();if(!b.width)return;
   let{x0,y0,x1,y1}=p&&p.desks.length?rahmen(p,r):{x0:0,y0:0,x1:WW,y1:WH};const m=waende(r||{}).length||S.mode==='tische'?(S.mode==='tische'?18:9):4;
   x0-=m;y0-=m;x1+=m;y1+=m;if(gedreht())[x0,x1,y0,y1]=[WW-x1,WW-x0,WH-y1,WH-y0];
-  const w3=blick3();V.d=null;
-  if(w3!==null&&p&&p.desks.length){const g=S.kipp!=null?S.kipp:w3,a=g*Math.PI/180,K=raumKante(p,r);V.d={w:g,c:Math.cos(a),s:Math.sin(a),cx:(K.x0+K.x1)/2,cy:(K.y0+K.y1)/2};const E=[pro(K.x0,K.y1,0),pro(K.x1,K.y1,0),pro(K.x0,K.y0,WANDH),pro(K.x1,K.y0,WANDH),pro(K.x0,K.y1,60-g*.9),pro(K.x1,K.y1,60-g*.9)];x0=Math.min(...E.map(q=>q.x))-4;x1=Math.max(...E.map(q=>q.x))+4;y0=Math.min(...E.map(q=>q.y))-4;y1=Math.max(...E.map(q=>q.y))+6;}
+  const w3=blick3(),dw=U.w||0,dr={dw,dc:Math.cos(dw*Math.PI/180),ds:Math.sin(dw*Math.PI/180)};V.d=null;
+  if(w3!==null&&p&&r){const g=S.kipp!=null?S.kipp:w3,a=g*Math.PI/180,K=(S.rl=S.rl||raumLage(p,r)).K;V.d={...dr,w:g,c:Math.cos(a),s:Math.sin(a),cx:(K.x0+K.x1)/2,cy:(K.y0+K.y1)/2,A:augeFuer(g),h:TISCHH};({x0,x1,y0,y1}=raumRand(K,g));}
+  else if(dw&&p&&p.desks.length){V.d={...dr,w:0,c:1,s:0,cx:(x0+x1)/2,cy:(y0+y1)/2,A:2300,h:0,flach:true};const E=[pro(x0,y0,0),pro(x1,y0,0),pro(x1,y1,0),pro(x0,y1,0)];x0=Math.min(...E.map(q=>q.x));x1=Math.max(...E.map(q=>q.x));y0=Math.min(...E.map(q=>q.y));y1=Math.max(...E.map(q=>q.y));}
   const bar=$('#bar'),neben=!bar.hidden&&bar.classList.contains('neben'),rechts=neben?bar.offsetWidth+10:0,unten=bar.hidden||neben?6:bar.offsetHeight+14,hh=b.height-unten-6,w=b.width-12-rechts;
   const k=Math.min(w/(x1-x0),hh/(y1-y0),1.5),ox=6+(w-(x1-x0)*k)/2-x0*k,oy=6+(hh-(y1-y0)*k)/2-y0*k;
   if(U.z===1){U.x=0;U.y=0;}
   else{const L=(x0*k+ox)*U.z,R=(x1*k+ox)*U.z,T=(y0*k+oy)*U.z,B=(y1*k+oy)*U.z,H=b.height-unten;U.x=R-L>w?clamp(U.x,w-R-30,30-L):(w+12-R-L)/2;U.y=B-T>H?clamp(U.y,H-B-30,30-T):(H-B-T)/2;}
   V.k=k*U.z;V.ox=ox*U.z+U.x;V.oy=oy*U.z+U.y;
   st.style.setProperty('--tb',(bar.hidden||neben?12:bar.offsetHeight+16)+'px');st.style.setProperty('--tr',rechts+8+'px');
-  weltLage(V.d&&WQ);clearTimeout(S.zs);if(V.d&&scharf3()!==WQ)S.zs=setTimeout(()=>weltLage(scharf3()),220);$('#world').style.setProperty('--xs',Math.max(1,.7/V.k).toFixed(3));$('#ganz').hidden=Math.abs(U.z-1)<=.02;
-  const bm=!V.d&&BODM[bodenArt()]||stil()==='drauf'&&bodenArt()==='karo'&&[118,118];if(bm){st.style.backgroundSize=`${bm[0]*V.k}px ${bm[1]*V.k}px`;st.style.backgroundPosition=`${V.ox}px ${V.oy}px`;}else{st.style.backgroundSize='';st.style.backgroundPosition='';}
+  weltLage(V.d&&WQ);clearTimeout(S.zs);if(V.d&&scharf3()!==WQ)S.zs=setTimeout(()=>weltLage(scharf3()),220);$('#world').style.setProperty('--xs',Math.max(1,.7/V.k).toFixed(3));$('#ganz').hidden=Math.abs(U.z-1)<=.02&&!dw;if(S.mode==='tische')dingMark();
+  const bm=(!V.d||V.d.flach)&&BODM[bodenArt()]||stil()==='drauf'&&bodenArt()==='karo'&&[118,118];if(bm){st.style.backgroundSize=`${bm[0]*V.k}px ${bm[1]*V.k}px`;st.style.backgroundPosition=`${V.ox}px ${V.oy}px`;}else{st.style.backgroundSize='';st.style.backgroundPosition='';}
 }
 /* Ist neben dem Plan mehr Platz als darunter? Dann stehen die Knöpfe von „Umsetzen“ rechts. */
 /* Handy? 'hoch', 'quer' oder nichts. Dieselben Grenzen stehen in den Stilen. */
@@ -1476,13 +1656,13 @@ function zoomFahrt(z,x,y){
 }
 function zoomTisch(d){
   const p=plan(),t=gruppe(p,d),b=$('#stage').getBoundingClientRect(),bar=$('#bar'),unten=bar.hidden?6:bar.offsetHeight+14;let K=huelle(t.length>8?[d]:t,p);if(t.length<2||t.length>8){const w=p.dw*1.25;K={x0:K.x0-w,x1:K.x1+w,y0:K.y0-p.dh*.3,y1:K.y1+p.dh*.3};}
-  const e=[vp({x:K.x0,y:K.y0}),vp({x:K.x1,y:K.y1})];if(V.d){const q=[[0,0],[0,1],[1,0],[1,1]].map(([a,b])=>pro(e[a].x,e[b].y,TISCHH));e[0]={x:Math.min(...q.map(o=>o.x)),y:Math.min(...q.map(o=>o.y))};e[1]={x:Math.max(...q.map(o=>o.x)),y:Math.max(...q.map(o=>o.y))};}
+  const e=[vp({x:K.x0,y:K.y0}),vp({x:K.x1,y:K.y1})];if(V.d){const q=[[0,0],[0,1],[1,0],[1,1]].map(([a,b])=>pro(e[a].x,e[b].y,V.d.h));e[0]={x:Math.min(...q.map(o=>o.x)),y:Math.min(...q.map(o=>o.y))};e[1]={x:Math.max(...q.map(o=>o.x)),y:Math.max(...q.map(o=>o.y))};}
   const x0=Math.min(e[0].x,e[1].x)-34,x1=Math.max(e[0].x,e[1].x)+34,y0=Math.min(e[0].y,e[1].y)-38,y1=Math.max(e[0].y,e[1].y)+38,k0=V.k/U.z,ox=(V.ox-U.x)/U.z,oy=(V.oy-U.y)/U.z,H=b.height-unten,z=clamp(Math.min(b.width/(x1-x0),H/(y1-y0))/k0,1.3,ZMAX);
   zoomFahrt(z,b.width/2-((x0+x1)/2*k0+ox)*z,H/2-((y0+y1)/2*k0+oy)*z);
 }
 const zoomZurueck=()=>zoomFahrt(db.set.z||1,0,0);
 /* Größer als „alles zu sehen“ gilt nur für den Moment. Kleiner gezogen bleibt der Plan so, bis man „Alles zeigen“ antippt. */
-const ZMIN=.3,ZMAX=5,zoomWeg=ganz=>{U.z=!ganz&&db.set.z||1;U.x=U.y=0;};
+const ZMIN=.3,ZMAX=5,zoomWeg=ganz=>{U.z=!ganz&&db.set.z||1;U.x=U.y=0;U.w=0;S.dreh3=false;cancelAnimationFrame(S.wf);};
 function zoomMerk(){if(Math.abs(U.z-1)<=.02){U.z=1;zoom();}if(S.mode==='tische')return;const z=U.z<1?U.z:null;if(z!==(db.set.z||null)){db.set.z=z;save();}}
 function zeichen(ev){
   const z={'+':0,'-':0,o:0,H:0};for(const e of ev)if(e.k in z)z[e.k]++;
@@ -1497,7 +1677,7 @@ const amSonder=(sid,l=aktiv())=>l&&l.sonder&&plan()?Object.keys(l.sonder).find(d
 function sitzt(d,p=plan(),l=aktiv()){return d.sonder?l&&l.sonder&&l.sonder[d.id]||null:heuteSitz(p,l)[d.id]||null;}
 function posDesk(e,d,p){const v=vp(d),{dw,dh}=dm(d,p);e.style.left=(v.x-dw/2)+'px';e.style.top=(v.y-dh/2)+'px';e.style.transform=`rotate(${v.r}deg)`;}
 function renderDesk(d,p,c,st,l,seats){
-  const v=vp(d),q=Math.round(v.r/90),odd=Math.abs(q)%2===1,{dw:W,dh:H}=dm(d,p),iw=odd?H:W,ih=odd?W:H,drauf=stil()==='drauf';
+  const v=vp(d),sw=S.mode==='tische'&&!raumTab()?0:U.w||0,q=Math.round((v.r+sw)/90),odd=Math.abs(q)%2===1,{dw:W,dh:H}=dm(d,p),iw=odd?H:W,ih=odd?W:H,drauf=stil()==='drauf';
   const sid=d.sonder?sitzt(d,p,l):seats[d.id],s=sid&&stu(sid,c),leer=!s,ev=s&&l?l.ev.filter(e=>e.s===sid):[],weg=s&&l&&l.abs.includes(sid),fort=s&&!d.sonder&&l&&amSonder(sid,l)!==undefined;
   const zeig=S.data&&!S.lern,x=s&&st[sid],bg=zeig&&x?farbe(x.net):'',f=s&&!S.zeigen&&fotos[sid];
   const e=h('div',{class:'desk'+((weg||fort)&&S.mode!=='tische'?' weg':'')+(d.sonder?' sonder':''),'data-id':d.id,style:`width:${W}px;height:${H}px`},svg(tischBild(d,W,H,leer&&S.mode!=='tische')));
@@ -1528,7 +1708,7 @@ function renderDesk(d,p,c,st,l,seats){
   else if(istZu(d,p)){e.classList.add('zup');inn.append(h('div',{class:'bod'},h('span',{class:'zut'},ic('schloss',22),'gesperrt')));}
   e.append(inn);
   if(kg&&s&&!fort){
-    const[kx,ky]=rotp(0,-((quer(d)?W:H)/2-ks+kg/2),d.q||0),stl=`left:${W/2+kx-kg/2}px;top:${H/2+ky-kg/2}px;width:${kg}px;height:${kg}px;transform:rotate(${-v.r}deg);`;
+    const[kx,ky]=rotp(0,-((quer(d)?W:H)/2-ks+kg/2),d.q||0),stl=`left:${W/2+kx-kg/2}px;top:${H/2+ky-kg/2}px;width:${kg}px;height:${kg}px;transform:rotate(${-v.r-sw}deg);`;
     e.append(f?h('img',{class:'kopf',src:f,alt:'',style:stl}):h('div',{class:'kopf',style:stl+`font-size:${kg*.36}px;line-height:${kg-6}px`},S.lern&&S.lern.zeig!==sid?'?':kurz(s,c).slice(0,2)));}
   /* Junge blau, Mädchen rosa: in der Draufsicht der Kreis (mit Foto der Rand), im Comic der Stuhl */
   if(s)e.classList.add(db.set.gfarbe!==false&&!S.lern&&s.g?'g'+s.g:'gx');
@@ -1594,7 +1774,7 @@ function wandOrt(t,R){
 function malPult(r){
   let e=$('#pult');if(!e){e=h('div',{id:'pult','data-pult':'pult'});$('#world').append(e);}
   const q=pultVon(r),v=vp(q);e.style.cssText=`left:${v.x-q.w/2}px;top:${v.y-q.h/2}px;width:${q.w}px;height:${q.h}px;transform:rotate(${v.r}deg)`;
-  const res=Math.round(v.r/90)*90;e.replaceChildren(svg(pultBild(q.w,q.h)),h('span',{style:`transform:rotate(${Math.abs(res)===180?180:0}deg)`},'Pult'));
+  const res=Math.round(norm(v.r+(S.mode==='tische'&&!raumTab()?0:U.w||0))/90)*90;e.replaceChildren(svg(pultBild(q.w,q.h)),h('span',{style:`transform:rotate(${Math.abs(res)===180?180:0}deg)`},'Pult'));
   if(S.mode==='tische'&&S.sel==='pult')e.append(h('div',{class:'ring wahl'}));
 }
 /* Abstände in echten Metern, nur beim Tischestellen */
@@ -1614,13 +1794,13 @@ function malMasse(p,r,neu){
   $('#world').append(svg(`<svg id="masse" width="${WW}" height="${WH}" fill="none">${o}</svg>`));
 }
 function render(){
-  dunkelSetzen();document.body.dataset.style=stil();if(S.gesperrt)return;document.body.toggleAttribute('data-raum3',blick3()!==null);document.body.dataset.blick=blick3()?'schraeg':'oben';document.body.toggleAttribute('data-labor',istLabor());weltLage(1);
-  S.dreh=S.mode==='tische'&&S.sel&&!S.aus&&plan()&&room()?besserDrehen(plan(),room(),S.sel):null;
+  dunkelSetzen();document.body.dataset.style=stil();if(S.gesperrt)return;document.body.toggleAttribute('data-raum3',blick3()!==null);document.body.dataset.blick=blick3()?'schraeg':'oben';document.body.toggleAttribute('data-labor',istLabor());weltLage(1);S.rl=null;
+  S.dreh=S.mode==='tische'&&!raumTab()&&S.sel&&!S.aus&&plan()&&room()?besserDrehen(plan(),room(),S.sel):null;
   ohneRaus();renderHead();renderRail();renderBar();malBlick();
   const w=$('#world'),p=sichtPlan(plan()),c=cls(),r=room();
   w.replaceChildren();w.classList.toggle('dots',S.mode==='tische'&&!!p&&p.raster&&!p.cfg);
-  $('#leer').hidden=true;$('#knob').hidden=true;$('#ganz').hidden=true;
-  if(!c||!p||!p.desks.length||(!c.students.length&&S.mode!=='tische')){renderLeer(c,p);if(!p||!p.desks.length){zoom();return;}}
+  $('#leer').hidden=true;$('#knob').hidden=true;$('#ganz').hidden=true;$('#dingw').hidden=true;$('#dingr').replaceChildren();
+  if(!c||!p||S.mode!=='tische'&&(!p.desks.length||!c.students.length)){renderLeer(c,p);if(!p||!p.desks.length){zoom();return;}}
   if(!c)return;
   stimmig(p,r);malWand(p,r);malPult(r);malDigi(r);if(S.mode==='tische'&&S.wege&&!S.aus)malWege(p,r);
   S.still=S.data?still(c):null;
@@ -1636,8 +1816,8 @@ function render(){
     S.xe.forEach((q,i)=>w.append(h('div',{class:'xweg','data-x':i,role:'button','aria-label':(q.r.t==='wunsch'?'Wunsch ':'Beziehung ')+kurz(stu(q.r.a))+' und '+kurz(stu(q.r.b))+' löschen',style:`left:${q.x-32}px;top:${q.y-32}px`},svg(`<svg width="64" height="64" viewBox="-3 -3 64 64" fill="none"><circle cx="29" cy="29" r="15" fill="#fff" stroke="${q.f}" stroke-width="4"/><path d="M23 23l12 12M35 23l-12 12" stroke="${q.f}" stroke-width="4" stroke-linecap="round"/></svg>`))));}
   if(S.ziel&&!S.ziel.fest&&!S.ziel.sperr){const z=zielLinien(p,c,seats,S.ziel.wahl?S.ziel.wahl.zuege.map(z=>z[0]):[S.ziel.sid],!!S.ziel.wahl);w.append(z.linien);namenOben(w);w.append(z.schilder);}
   if(S.mode==='sitz'&&c.jm&&!(S.ziel&&!S.ziel.wahl))w.append(jmLinien(c,p,seats));
-  malTier(w,p,c,r);malMasse(p,r);malRaum(p,r);zoom();weltLage(scharf3());wandern(p,c,seats);
-  if(S.mode==='umzug')umzMal(w,p,c);if(S.dreh)w.append(malDreh(p,S.dreh));if(S.mode==='tische'&&S.sel&&!r.zu&&!S.aus)knopf(p);
+  malTier(w,p,c,r);malMasse(p,r);malMoebelFlach(p,r);malRaum(p,r);zoom();weltLage(scharf3());wandern(p,c,seats);
+  if(S.mode==='umzug')umzMal(w,p,c);if(S.dreh)w.append(malDreh(p,S.dreh));if(S.mode==='tische'&&S.sel&&!r.zu&&!S.aus&&!raumTab())knopf(p);
   if(S.such)zeigFund();
 }
 /* Namen wandern sichtbar vom alten zum neuen Platz, bei jeder Änderung der Sitzordnung */
@@ -1690,7 +1870,7 @@ function renderLinien(p,c,seats){
 }
 /* Die X zum Löschen rutschen auf ihrer Linie dorthin, wo kein Name und kein anderes X liegt */
 function xeSetzen(w){
-  const k=V.k||1,b=w.getBoundingClientRect(),N=[...w.querySelectorAll('.oben .tag,.oben .kopf')].map(e=>{const r=e.getBoundingClientRect();if(V.d){const f=(x,y)=>{const q=toWorld(x,y);return vp(q);},a=f(r.left,r.top),c=f(r.right,r.bottom);return{x0:a.x-15,x1:c.x+15,y0:a.y-15,y1:c.y+15};}return{x0:(r.left-b.left)/k-15,x1:(r.right-b.left)/k+15,y0:(r.top-b.top)/k-15,y1:(r.bottom-b.top)/k+15};}),da=[];
+  const k=V.k||1,b=w.getBoundingClientRect(),N=[...w.querySelectorAll('.oben .tag,.oben .kopf')].map(e=>{const r=e.getBoundingClientRect();if(V.d){const f=(x,y)=>{const q=toWorld(x,y);return vp(q);},E=[f(r.left,r.top),f(r.right,r.top),f(r.right,r.bottom),f(r.left,r.bottom)],X=E.map(q=>q.x),Y=E.map(q=>q.y);return{x0:Math.min(...X)-15,x1:Math.max(...X)+15,y0:Math.min(...Y)-15,y1:Math.max(...Y)+15};}return{x0:(r.left-b.left)/k-15,x1:(r.right-b.left)/k+15,y0:(r.top-b.top)/k-15,y1:(r.bottom-b.top)/k+15};}),da=[];
   for(const x of S.xe){const frei=q=>!da.some(z=>Math.hypot(z.x-q.x,z.y-q.y)<38),leer=q=>!N.some(z=>q.x>z.x0&&q.x<z.x1&&q.y>z.y0&&q.y<z.y1),T=[.5,.45,.55,.4,.6,.35,.65,.3,.7,.25,.75,.2,.8,.15,.85].map(x.q),z=T.find(q=>frei(q)&&leer(q))||T.find(frei)||T[0];x.x=z.x;x.y=z.y;da.push(z);}
 }
 function knopf(p){
@@ -1698,6 +1878,7 @@ function knopf(p){
   else{const g=p.desks.filter(d=>d.g===S.sel);if(!g.length)return;m=mitte(g);r0=g[0].r;const{dw,dh}=dm(g[0],p);o=Math.max(...g.map(d=>Math.hypot(d.x-m.x,d.y-m.y)))+Math.hypot(dw,dh)/2+24;}
   const a=r0*Math.PI/180,q=toStage({x:m.x+Math.sin(a)*o,y:m.y-Math.cos(a)*o}),b=$('#stage').getBoundingClientRect();
   const k=$('#knob');k.style.left=clamp(q.x,26,b.width-26)+'px';k.style.top=clamp(q.y,26,b.height-26)+'px';k.hidden=false;
+  const o2=o+(S.sel==='digi'?0:6),t=toStage({x:m.x-Math.sin(a)*o2,y:m.y+Math.cos(a)*o2}),x=$('#tdel'),un=$('#bar').hidden||$('#bar').classList.contains('neben')?0:$('#bar').offsetHeight+8;x.style.left=clamp(t.x,26,b.width-26)+'px';x.style.top=clamp(t.y,26,b.height-26-un)+'px';x.hidden=S.sel==='pult';
 }
 const mitte=g=>({x:g.reduce((a,d)=>a+d.x,0)/g.length,y:g.reduce((a,d)=>a+d.y,0)/g.length});
 
@@ -1706,8 +1887,8 @@ function renderLeer(c,p){
   if(!db.classes.length)return L.replaceChildren(leerBild(),h('h1',{},'Noch keine Klasse angelegt'),h('p',{},'Leg deine erste Klasse an oder probier alles mit einer erfundenen Beispielklasse aus.'),
     h('div',{class:'row'},h('button',{class:'btn strong',on:{click:neueKlasse}},'Klasse anlegen'),h('button',{class:'btn',on:{click:beispiel}},'Beispielklasse ausprobieren'),h('button',{class:'btn quiet',on:{click:mSicherung}},'Sicherung einlesen')));
   const vor=(room().vorl||[]).length;
-  if(!p||!p.desks.length)return L.replaceChildren(leerBild(),h('h1',{},'Wie stehen die Tische?'),h('p',{},c.name+' hat im Raum „'+room().name+'“ noch keinen Sitzplan.'),
-    h('div',{class:'row'},h('button',{class:'btn strong',on:{click:mAufstellen}},'Tische aufstellen'),vor?h('button',{class:'btn',on:{click:mVorlagen}},'Vorlage nehmen'):null));
+  if(!p||!p.desks.length)return L.replaceChildren(leerBild(),h('h1',{},'Wie stehen die Tische?'),h('p',{},c.name+' hat im Raum „'+room().name+'“ noch keine Tische. Nimm eine Raumvorlage oder stell sie selbst.'),
+    h('div',{class:'row'},h('button',{class:'btn strong',on:{click:mVorlagen}},ic('stapel',20),'Raumvorlagen'),h('button',{class:'btn',on:{click:mAufstellen}},'Anzahl selbst wählen'),p?h('button',{class:'btn',on:{click:()=>setMode('tische')}},'Leerer Raum'):null));
   L.replaceChildren(h('div',{class:'kasten'},h('h1',{style:'font-size:28px'},'Die Klasse hat noch keine Namen'),h('div',{class:'row'},h('button',{class:'btn strong',on:{click:()=>mNamen(c.id)}},'Namen eintragen'))));
 }
 const leerBild=()=>svg(`<svg aria-hidden="true" width="352" height="170" viewBox="0 0 352 170" fill="none" stroke="#1a1a1a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${[0,1,2].map(i=>[0,1].map(j=>`<path d="${skizze(18+i*52,20+j*58,46,36,'a'+i+j)}" fill="#fff"/><path d="${skizze(30+i*52,10+j*58,22,8,'b'+i+j)}" fill="#a9d8ff"/><path d="${skizze(188+i*52,20+j*58,46,36,'c'+i+j)}" fill="#fff"/><path d="${skizze(200+i*52,10+j*58,22,8,'d'+i+j)}" fill="#ffd84d"/>`).join('')).join('')}<path d="${skizze(124,136,104,26,'p')}" fill="#ffd84d"/><path d="M33 38h16M41 30v16M203 40h16" stroke-width="4"/><circle cx="93" cy="96" r="8" stroke-width="4"/></svg>`);
@@ -2170,13 +2351,16 @@ function kachHoch(e){
   if(neu_)kachMerken();kachLegen();setTimeout(()=>{if(S.start&&!KZ&&!MODS.length)malStart();},200);
 }
 /* ===== Kopfzeile, Seitenleiste ===== */
+/* Der Raum, der sich für ein Fach öffnet: der zuletzt benutzte, sonst der aus Stundenplan oder Import */
+function hauptRaum(c,f){const E=raeumeEigen(c,f),x=(c.fx||[]).find(q=>gleichF(q.f,f))||{},z=(c.rz||{})[fk(f)];return E.find(r=>r.id===z)||db.rooms.find(r=>r.id===z&&planDrin(c,r)&&(c.raeume||{})[fk(f)+'|'+z]!==false)||E.find(r=>r.id===x.r)||E.find(r=>r.id===c.raum)||E[0]||room(c.raum);}
 function waehle(cid,rid,vonHand,f){
   if(S.entwurf)entwurfZu();
   const gl=cid===db.set.cid,vor=db.set.fach;db.set.cid=cid;zoomWeg();const c=cls(cid);
   if(c){const F=faecherAlle(c),A=faecher(c),g=f===undefined||f===null?undefined:F.find(x=>gleichF(x,f));
     /* ohne Angabe: dasselbe Fach behalten, wenn es passt, sonst das Fach, das in diesem Raum stattfindet */
     const passt=x=>!rid||raeumeEigen(c,x).some(r=>r.id===rid);db.set.fach=g!==undefined?g:gl&&F.some(x=>gleichF(x,vor))?vor:[...A.filter(x=>gleichF(x,vor)),...A].find(passt)||A[0];}
-  if(rid)db.set.rid=rid;else if(c){const E=raeumeEigen(c),x=(c.fx||[]).find(q=>gleichF(q.f,db.set.fach))||{};db.set.rid=(E.find(r=>r.id===x.r)||E.find(r=>r.id===c.raum)||E[0]||room(c.raum)||db.rooms[0]||{}).id;}
+  if(rid)db.set.rid=rid;else if(c)db.set.rid=(hauptRaum(c,db.set.fach)||db.rooms[0]||{}).id;
+  if(c&&db.set.rid)(c.rz=c.rz||{})[fk(db.set.fach)]=db.set.rid; // jedes Fach merkt sich seinen Raum
   if(vonHand)S.auto=autoKey();
   setMode('');save();
 }
@@ -2221,7 +2405,7 @@ function kopfBau(){
   if(TZ&&TZ.an)return;
   const c=cls();
   $('#such').hidden=!(c&&c.students.length)||!!S.lern;$('#ctabs').replaceChildren(h('button',{class:'tab haus','aria-label':'Startbildschirm',on:{click:startAuf}},ic('haus',22)),...reiter().map(({c:k,f,id})=>{const da=k.id===db.set.cid&&gleichF(f,fachJetzt(k));return h('button',{class:'tab','data-u':id,'aria-pressed':String(da),on:{click:()=>da?mKlasse(k.id):waehle(k.id,null,true,f)}},k.name,faecher(k).length>1||!faecher(k).some(x=>gleichF(x,f))?h('small',{},' '+(fachZeig(f)||'ohne Fach')):null);}),h('button',{class:'tab','aria-label':'Neue Klasse',on:{click:neueKlasse}},'+'));
-  $('#rtabs').replaceChildren(...(c?raeumeFuer(c).map(r=>h('button',{class:'tab','aria-pressed':String(r.id===db.set.rid),on:{click:()=>{if(r.id!==db.set.rid)waehle(c.id,r.id,true,fachJetzt());else mRaeume();}}},r.name)):[]),c?h('button',{class:'tab raumb','aria-label':'Räume benennen und wechseln',on:{click:mRaeume}},ic('stift',18)):'',c&&entw()&&!S.entwurf?h('button',{class:'tab etab',on:{click:entwurfAuf}},ic('stift',16),'Entwurf '+(entw().ab?abText(entw(),true):'')):'');
+  $('#rtabs').replaceChildren(...(c?raeumeFuer(c).map((r,i,A)=>h('button',{class:'tab'+(A.length>1&&!S.entwurf?' mitx':''),'aria-pressed':String(r.id===db.set.rid),on:{click:()=>{if(r.id!==db.set.rid)waehle(c.id,r.id,true,fachJetzt());else mRaeume();}}},r.name,A.length>1&&!S.entwurf?h('i',{class:'tabx',role:'button','aria-label':r.name+' bei '+uName(c)+' entfernen',on:{click:e=>{e.stopPropagation();raumRaus(r);}}},ic('zu',14)):null)):[]),c?h('button',{class:'tab raumb','aria-label':'Räume benennen und wechseln',on:{click:mRaeume}},ic('stift',18)):'',c&&entw()&&!S.entwurf?h('button',{class:'tab etab',on:{click:entwurfAuf}},ic('stift',16),'Entwurf '+(entw().ab?abText(entw(),true):'')):'');
   const m=$('#mid');m.replaceChildren();if(!c)return;
   const e=curEpoch(),t=today();
   if(e){const a=+dOf(e.from),b=+dOf(e.to),f=clamp((+dOf(t)-a)/(b-a),0,1);
@@ -2511,7 +2695,7 @@ function setMode(m){
   $('#toast').hidden=true;
   if(m==='tische'||S.mode==='tische')zoomWeg(m==='tische');
   if((S.mode==='sitz'||S.mode==='tische')&&m!==S.mode&&S.dirty){standMerken();S.dirty=false;save();}
-  if(m==='bez'&&S.bf==='keine')S.bf='alle';if(m!==S.mode)S.auf=false;S.anw='abs';S.mode=m;S.sel=null;S.ziel=null;S.sug=null;S.lern=null;S.pick=null;S.aus=null;S.grund=null;S.mehr=null;S.tausch=null;S.mark=null;S.dreh=null;S.umz=m==='umzug'?{art:'alle',wege:false,wer:null}:null;umzStopp();S.ausNeu=S.wege=S.form=false;zuPop();render();
+  if(m==='bez'&&S.bf==='keine')S.bf='alle';if(m!==S.mode)S.auf=false;S.anw='abs';S.mode=m;if(m!=='tische')S.rtab='tische';S.sel=null;S.ziel=null;S.sug=null;S.lern=null;S.pick=null;S.aus=null;S.grund=null;S.mehr=null;S.tausch=null;S.mark=null;S.dreh=null;S.umz=m==='umzug'?{art:'alle',wege:false,wer:null}:null;umzStopp();S.ausNeu=S.wege=S.form=false;zuPop();render();
 }
 
 /* ===== Leiste unten ===== */
@@ -2595,14 +2779,22 @@ function barTische(b,p,r,fertig){
   if(r.zu){b.append(ic('schloss',26),txt(h('b',{},r.name+' ist abgeschlossen.'),' Die Tische lassen sich nicht verschieben.'),nummern(p).length?btn('Tische beschriften',()=>mTischNamen(null),'',{ic:'stift'}):'',btn('Aufschließen',()=>{r.zu=false;save();render();},'strong'),btn('Fertig',()=>setMode('')));return;}
   if(S.aus)return barAusrichten(b,p,r);
   b.className='stellen'+(barNeben(p)?' neben':'');if(S.wege)S.wegeErg=wege(p,r);
+  if(!S.rtab)S.rtab='tische';const teilt=raumTeilt(),reiter3=h('div',{class:'zeile rtabz'},h('div',{class:'seg',role:'group','aria-label':'Was stellst du auf?'},[['tische','Tische','tisch'],['wand','Wände','bild'],['moebel','Möbel und Deko','deko']].map(([k,t,i])=>h('button',{class:'btn small','aria-pressed':String(S.rtab===k),on:{click:()=>{if(S.rtab===k)return;S.rtab=k;S.sel=null;S.auf=S.wege=S.form=false;zoomWeg(true);render();}}},ic(i,18),t))),
+    teilt.length?h('span',{class:'teiltz'},'Gilt auch für '+teilt.map(x=>uName(cls(),x)).join(' und ')+'.',h('button',{class:'btn small',on:{click:()=>{const t=raumTrennen();render();toast('„'+room().name+'“ ist jetzt ein eigener Raum.'+t,true);}}},'Trennen')):null,h('i',{class:'luecke'}),fertig());
+  if(raumTab()){
+    const L=S.rtab==='wand'?['tafel','digi','fenster','tuer','pinn','karte','poster','bilder','uhr','wimpel','regalw','haken','pse']:['pflanze','buecher','schrank','teppich','sofa','globus','glas','bank','wasch'];
+    b.append(reiter3,h('div',{class:'palette dpal'},L.map(k=>h('button',{class:'pal','data-neu':k,on:{click:e=>{if(e.detail===0)neuesDing(k);}}},dingIcon(k),k==='digi'?'Digitaltafel':dingName(k)))),
+      h('div',{class:'zeile'},btn('Boden und Labor',()=>mRaumbild(),'',{ic:'bild'}),btn('Grundausstattung',()=>{undoPlan('Grundausstattung');grundAus(room(),true);S.sel=null;S.dirty=true;save();render();toast('Die Grundausstattung steht wieder',true);},'',{ic:'zurueck'}),btn('Alles löschen',mRaumLeer,'',{ic:'muell'}),h('span',{class:'txt tipp'},S.rtab==='wand'?'Zieh etwas an eine Wand. Antippen zum Verschieben oder Löschen, mit drei Fingern drehst du den Raum.':'Zieh etwas in den Raum. An der Wand stellt es sich von selbst gerade.')));
+    return;
+  }
   const teil=(k,t)=>h('button',{class:'pal','data-neu':k,on:{click:e=>{if(e.detail===0)neuesTeil(k);}}},svg(`<svg aria-hidden="true" viewBox="0 0 60 36" width="60" height="36" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linejoin="round" stroke-linecap="round">${TB[k]}</svg>`),t);
   const g=S.sel&&p.desks.filter(d=>d.g===S.sel),v=(r.vorl||[]).find(x=>x.id===p.vid);
-  b.append(h('div',{class:'palette'},teil('1','Einzeltisch'),teil('4','Vierertisch'),teil('6','Sechsertisch'),teil('s','Sonderplatz'),h('i',{class:'tr'}),teil('tafel','Tafel'),teil('digi','Digitaltafel'),teil('fenster','Fenster'),teil('tuer','Tür'),
+  b.append(reiter3,h('div',{class:'palette'},teil('1','Einzeltisch'),teil('4','Vierertisch'),teil('6','Sechsertisch'),teil('s','Sonderplatz'),h('i',{class:'tr'}),
       h('button',{id:'korb',class:'pal','aria-label':'Papierkorb: Markiertes löschen',on:{click:()=>{if(S.sel)loeschMarkiert();else toast('Zieh einen Tisch hier hinein, dann ist er weg');}}},ic('muell',32),'Papierkorb')),
-    h('div',{class:'zeile'},btn(v?'Vorlage: '+v.name:'Vorlagen',mVorlagen,'',{ic:'stapel'}),btn('Optimal verteilen',()=>massstab(p,r)?ausrichten():ohneMass(true),'',{ic:'richt'}),
-      g&&g.length>1?btn('Gruppe lösen',()=>loesen(S.sel)):'',g&&g.length&&!g[0].sonder?btn('Beschriften',()=>mTischNamen(S.sel),'',{ic:'stift'}):nummern(p).length?btn('Tische beschriften',()=>mTischNamen(null),'',{ic:'stift'}):'',g&&g.length&&!g[0].sonder&&S.data?btn(g[0].fb?'Tisch für '+g[0].fb:'Tisch für …',()=>popTischFb(g[0]),'',{an:!!g[0].fb}):'',mehrKnopf(),h('i',{class:'luecke'}),fertig()),
+    h('div',{class:'zeile'},btn(v?'Vorlage: '+v.name:'Raumvorlagen',mVorlagen,p.desks.length?'':'strong',{ic:'stapel'}),btn('Alles löschen',mRaumLeer,'',{ic:'muell',aus:!p.desks.length&&!waende(r).length&&!r.digi}),p.desks.length?btn('Optimal verteilen',()=>massstab(p,r)?ausrichten():ohneMass(true),'',{ic:'richt'}):'',
+      g&&g.length>1?btn('Gruppe lösen',()=>loesen(S.sel)):'',g&&g.length&&!g[0].sonder?btn('Beschriften',()=>mTischNamen(S.sel),'',{ic:'stift'}):nummern(p).length?btn('Tische beschriften',()=>mTischNamen(null),'',{ic:'stift'}):'',g&&g.length&&!g[0].sonder&&S.data?btn(g[0].fb?'Tisch für '+g[0].fb:'Tisch für …',()=>popTischFb(g[0]),'',{an:!!g[0].fb}):'',mehrKnopf()),
     S.auf?h('div',{class:'zeile'},btn('Maße',mMasse,'',{ic:'mass',an:!!(r.mass&&r.mass.an)}),btn('Tischform',()=>{S.form=!S.form;render();},'',{ic:'form',an:!!S.form}),btn('Raster',()=>{undoPlan('Raster');p.raster=!p.raster;if(p.raster)p.cfg=null;save();render();},'',{an:p.raster}),btn('Laufwege',()=>{if(!S.wege&&!massstab(p,r))return ohneMass();S.wege=!S.wege;render();},'',{ic:'weg',an:!!S.wege}),btn('Abschließen',abschliessen,'',{ic:'schloss'})):'',
-    S.dreh?h('div',{class:'zeile tform'},btn('So drehen',drehNehmen,'strong',{ic:'richt'}),txt('Die blaue Vorschau zeigt, wie der Tisch am besten zur '+S.dreh.name+' steht'+(S.dreh.vor>S.dreh.nach?(S.dreh.nach?', dann säßen nur noch '+S.dreh.nach+' mit dem Rücken dazu':', dann säße niemand mit dem Rücken dazu'):'')+'.')):'',!S.dreh&&!S.form&&!S.wege?h('div',{class:'txt tipp'},S.sel?'Ziehen verschiebt. Drehen mit zwei Fingern oder am runden Knopf.':'Tisch antippen oder in den Raum ziehen. Nah aneinander rasten sie ein.'):'',S.form?h('div',{class:'zeile tform'},...(wand(r).s?[txt('Die Tischgröße kommt aus den echten Raummaßen.'),btn('Maße ändern',mMasse)]:[txt(h('b',{},'Sitzplätze:')),btn('Schmäler',()=>tischForm(-1,0)),btn('Breiter',()=>tischForm(1,0)),btn('Kürzer',()=>tischForm(0,-1)),btn('Länger',()=>tischForm(0,1)),btn('Normal',()=>tischForm(0,0))])):'',S.wege?h('div',{class:'txt breit'+(S.wegeErg.zu.length||S.wegeErg.tuer&&!S.wegeErg.tuerFrei?' dagegen':'')},wegeText(S.wegeErg)):'');
+    S.dreh?h('div',{class:'zeile tform'},btn('So drehen',drehNehmen,'strong',{ic:'richt'}),txt('Die blaue Vorschau zeigt, wie der Tisch am besten zur '+S.dreh.name+' steht'+(S.dreh.vor>S.dreh.nach?(S.dreh.nach?', dann säßen nur noch '+S.dreh.nach+' mit dem Rücken dazu':', dann säße niemand mit dem Rücken dazu'):'')+'.')):'',!S.dreh&&!S.form&&!S.wege?h('div',{class:'txt tipp'},S.sel?'Ziehen verschiebt. Drehen mit zwei Fingern oder am runden Knopf.':p.desks.length?'Tisch antippen oder in den Raum ziehen. Nah aneinander rasten sie ein.':'Der Raum ist leer. Nimm eine Raumvorlage oder zieh Tische hinein.'):'',S.form?h('div',{class:'zeile tform'},...(wand(r).s?[txt('Die Tischgröße kommt aus den echten Raummaßen.'),btn('Maße ändern',mMasse)]:[txt(h('b',{},'Sitzplätze:')),btn('Schmäler',()=>tischForm(-1,0)),btn('Breiter',()=>tischForm(1,0)),btn('Kürzer',()=>tischForm(0,-1)),btn('Länger',()=>tischForm(0,1)),btn('Normal',()=>tischForm(0,0))])):'',S.wege?h('div',{class:'txt breit'+(S.wegeErg.zu.length||S.wegeErg.tuer&&!S.wegeErg.tuerFrei?' dagegen':'')},wegeText(S.wegeErg)):'');
 }
 
 /* ===== Tische bearbeiten ===== */
@@ -2635,9 +2827,10 @@ function wandNah(w,R){
 function loeschMarkiert(){
   const p=plan(),r=room();if(S.sel==='pult')return toast('Das Pult bleibt im Raum. Du kannst es verschieben und drehen.');
   if(S.sel==='digi'){undoPlan('Gelöscht');r.digi=null;}
-  else if(String(S.sel).startsWith('w:')){undoPlan('Gelöscht');r.wand=waende(r).filter(t=>'w:'+t.id!==S.sel);}
+  else if(String(S.sel).startsWith('d:')){undoPlan('Gelöscht');festmachen(r);r.deko=r.deko.filter(t=>'d:'+t.id!==S.sel);}
+  else if(String(S.sel).startsWith('w:')){undoPlan('Gelöscht');if(raumTab())festmachen(r);r.wand=waende(r).filter(t=>'w:'+t.id!==S.sel);}
   else{const t=p.desks.filter(d=>d.g===S.sel);if(!t.length||gesperrt(...t.map(d=>p.seats[d.id])))return;undoPlan('Tisch gelöscht');for(const d of t)delete p.seats[d.id];p.desks=p.desks.filter(d=>d.g!==S.sel);S.dirty=true;}
-  S.sel=null;save();if(!p.desks.length)setMode('');else render();toast('Gelöscht',true);
+  S.sel=null;save();render();toast('Gelöscht',true);
 }
 function loesen(g){const p=plan(),t=p.desks.filter(d=>d.g===g);if(t.length<2)return;undoPlan('Gruppe gelöst');t.forEach(d=>{d.g=uid();delete d.q;delete d.tn;delete d.tf;});S.sel=null;S.dirty=true;save();render();toast('Gruppe gelöst, die Tische lassen sich jetzt einzeln verschieben',true);}
 function drehGruppe(g,w,m=mitte(g)){return g.map(d=>{const[a,b]=rotp(d.x-m.x,d.y-m.y,w);return{id:d.id,x:m.x+a,y:m.y+b,r:norm(d.r+w),sonder:d.sonder};});}
@@ -2677,18 +2870,19 @@ function abbruch(){ // laufende Ein-Finger-Aktion beenden, ohne etwas einzutrage
 /* Zweiter Tipp auf denselben Platz innerhalb einer knappen halben Sekunde? Gerechnet wird mit der Zeit des Fingers, nicht mit der des Rechnens dazwischen. */
 function doppelt(d,t){const x=S.dt;S.dt={id:d.id,t};if(x&&x.id===d.id&&t-x.t<480){S.dt=null;return true;}return false;}
 function runter(e){
-  if(e.target.closest('#bar,#toast,#ban,.pop,#leer,#ganz,#blick'))return;
+  if(e.target.closest('#bar,#toast,#ban,.pop,#leer,#ganz,#blicke,#tdel,#dingw'))return;
   if(e.pointerType==='mouse'&&e.button>0)return;
   if(e.pointerType==='touch'&&([...P.values()].some(q=>q.t==='pen')||Date.now()-stiftZeit<350))return; // Handballen neben dem Stift
   if(e.pointerType==='pen'){stiftZeit=Date.now();if([...P.values()].some(q=>q.t==='touch')){abbruch();P.clear();Z=Zwei=null;warte=false;}
     if(!db.set.stift&&!S.stiftFrage&&!S.mode){S.stiftFrage=true;toastKnopf('Stift erkannt. Soll nur noch der Stift zeichnen?','Ja',()=>{db.set.stift=true;save();toast('Der Stift zeichnet, der Finger schiebt und zoomt. Umstellen geht im Menü.');});}}
   P.set(e.pointerId,{x:e.clientX,y:e.clientY,t:e.pointerType,z:e.target});fange(e);
-  if(warte)return;if(P.size===2)return zweiStart();if(P.size>2)return;
+  if(warte)return;if(P.size===2)return zweiStart();if(P.size===3)return dreiStart();if(P.size>3)return;
   zuPop();const p=plan(),c=cls();if(!p||!c)return;
   const pt=stagePt(e),d=deskAt(e.clientX,e.clientY),pan=()=>{Z={art:'pan',x:e.clientX,y:e.clientY,U0:{...U}};},r=room();
   if(S.zeigen)return pan();
   if(S.mode==='tische'){
     if(r.zu||S.aus)return pan();
+    if(raumTab()){const k=dingAn(pt.x,pt.y);if(!k){if(S.sel){S.sel=null;dingMark();}return pan();}S.sel=k;dingMark();const o=dingObj(k),hoch=dingHoehe(k);Z={art:'ding',k,q:k==='pult'?pultVon(r):k==='digi'?digiVon(r):{...o},a:bodenPkt(e.clientX,e.clientY,hoch),hoch,wx:e.clientX,wy:e.clientY,weg:false};return;}
     const knob=e.target.closest('#knob'),wd=e.target.closest('[data-wand]'),pu=e.target.closest('[data-pult]'),w=toWorld(e.clientX,e.clientY);
     if(knob){if(S.sel==='pult'||S.sel==='digi'){Z={art:'pknob',k:S.sel,m:S.sel==='pult'?pultVon(r):digiVon(r)};}else{const g=p.desks.filter(q=>q.g===S.sel).map(q=>({...q}));Z={art:'knob',g,m:mitte(g)};}return;}
     if(d&&!(pu&&pu.dataset.pult==='digi')){
@@ -2740,7 +2934,7 @@ function zweiLage(){const b=$('#stage').getBoundingClientRect(),[a,c]=[...P.valu
 function zweiStart(){
   const p=plan();abbruch();if(G.strokes.length)fertigZeichen();if(!p||!p.desks.length){Z=null;warte=true;return;}
   let g=null;
-  if(S.mode==='tische'&&!room().zu){
+  if(S.mode==='tische'&&!room().zu&&!raumTab()){
     if(Z&&Z.art==='tisch')g=Z.erg?Z.start.map((q,i)=>({...q,...Z.erg.neu[i]})):Z.start;
     else{for(const q of P.values()){const d=deskAt(q.x,q.y);if(d){g=gruppe(p,d).map(x=>({...x}));break;}}}
     if(g){if(!(Z&&Z.weg))undoPlan('Gedreht');S.sel=p.desks.find(d=>d.id===g[0].id).g;$('#knob').hidden=true;}
@@ -2757,13 +2951,14 @@ function zweiEnde(){const q=Zwei,p=plan();Zwei=null;if(q.art==='dreh'&&q.neu){co
 
 function zieh(e){
   const f=P.get(e.pointerId);if(!f)return;f.x=e.clientX;f.y=e.clientY;if(f.t==='pen')stiftZeit=Date.now();
-  if(Zwei)return zweiZieh();if(warte)return;const p=plan(),r=room();
+  if(Drei)return dreiZieh();if(Zwei)return zweiZieh();if(warte)return;const p=plan(),r=room();
   if(Z){
     const weit=(n=9)=>Math.hypot(e.clientX-Z.x,e.clientY-Z.y)>=n;
     if(Z.art==='pan'||Z.art==='pultT'||Z.art==='finger'||Z.art==='leer'||Z.art==='sugw'&&!Z.sid){
       if(!Z.weg&&!weit())return;Z.weg=true;clearTimeout(Z.lang);if(U.z>1){U.x=Z.U0.x+e.clientX-Z.x;U.y=Z.U0.y+e.clientY-Z.y;zoom();if(S.mode==='tische'&&S.sel)knopf(p);}
     }else if(Z.art==='neu'){
-      if(!weit())return;const w=toWorld(e.clientX,e.clientY),k=Z.k;Z=neuesTeil(k,w);
+      if(!weit())return;const w=toWorld(e.clientX,e.clientY),k=Z.k;Z=raumTab()?neuesDing(k,e):neuesTeil(k,w);if(Z.art==='ding')dingMark();
+    }else if(Z.art==='ding'){dingZieh(e);
     }else if(Z.art==='tisch'){
       if(!Z.weg&&Math.hypot(e.clientX-Z.wx,e.clientY-Z.wy)<7)return;
       if(!Z.weg){Z.weg=true;undoPlan('Tisch verschoben');}$('#knob').hidden=true;
@@ -2802,12 +2997,14 @@ function zieh(e){
 }
 function hoch(e){
   if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(e.pointerType==='pen')stiftZeit=Date.now();
+  if(Drei){dreiEnde();warte=P.size>0;return;}
   if(Zwei){zweiEnde();warte=P.size>0;return;}
   if(warte){if(!P.size)warte=false;return;}
   const p=plan(),r=room(),ab=e.type==='pointercancel';
   if(Z){
     const z=Z;Z=null;clearTimeout(z.lang);
-    if(z.art==='neu'){if(!ab)neuesTeil(z.k);}
+    if(z.art==='neu'){if(!ab)raumTab()?neuesDing(z.k):neuesTeil(z.k);}
+    else if(z.art==='ding'){if(z.weg){S.dirty=true;save();render();}else dingMark();}
     else if(z.art==='tisch'){
       if(z.weg){S.tipp=null;if(!ab&&ueberKorb(e))loeschMarkiert();else{if(z.erg)uebernehmeLage(p,z.erg.neu,z.erg.g);render();}}
       else if(!ab){const doppel=S.tipp&&S.tipp.id===z.d.id&&Date.now()-S.tipp.t<450;S.tipp=doppel?null:{id:z.d.id,t:Date.now()};if(doppel)loesen(z.d.g);}
@@ -4756,11 +4953,11 @@ function korbHolen(id,leise){
   const x=(S.korb||[]).find(q=>q.id===id);if(!x)return false;
   /* Gehört es zu etwas, das selbst im Papierkorb liegt? */
   if(x.cid&&x.art!=='Klasse'&&!cls(x.cid)){toast('Hol zuerst die Klasse'+(x.wo?' '+x.wo:'')+' zurück');return false;}
-  if(x.bild){S.sf=[...(S.sf||[]),x.bild];fotosMerken();}else korbRein(db,x.d);for(const s in x.bilder||{}){fotos[s]=x.bilder[s];Store.put('fotos',s,x.bilder[s]);}
+  if(x.leer){if(!leerZurueck(x))return false;}else if(x.bild){S.sf=[...(S.sf||[]),x.bild];fotosMerken();}else korbRein(db,x.d);for(const s in x.bilder||{}){fotos[s]=x.bilder[s];Store.put('fotos',s,x.bilder[s]);}
   S.korb=S.korb.filter(q=>q!==x);korbSichern();for(const c of db.classes)gruppenSync(c);save();if(S.start&&!MODS.length)malStart();if(!leise){render();toast('„'+x.name+'“ ist wieder da');}return true;
 }
 function mKorb(cid){
-  let nur=cid&&(S.korb||[]).some(x=>x.cid===cid)?cid:null;const BILD={Klasse:'jm',Schüler:'gruppe',Raum:'tisch',Fach:'hut',Stunde:'uhr',Notiz:'stift',Aufgabe:'da',Termin:'liste',Foto:'kamera',Vorlage:'stapel',Epoche:'uhr',Gruppe:'gruppe',Kürzel:'foerder'};
+  let nur=cid&&(S.korb||[]).some(x=>x.cid===cid)?cid:null;const BILD={Klasse:'jm',Schüler:'gruppe',Raum:'tisch',Fach:'hut',Stunde:'uhr',Notiz:'stift',Aufgabe:'da',Termin:'liste',Foto:'kamera',Vorlage:'stapel',Epoche:'uhr',Gruppe:'gruppe',Kürzel:'foerder',Sitzplan:'tisch'};
   fenster('Papierkorb',()=>{const A=S.korb||[],L=A.filter(x=>!nur||x.cid===nur),tage=x=>Math.max(1,KORB_TAGE-Math.floor((+now()-x.t)/864e5));return[
     h('p',{},A.length?'Hier liegt, was du gelöscht hast. Nach '+KORB_TAGE+' Tagen verschwindet es endgültig.':'Der Papierkorb ist leer. Was du löschst, bleibt hier '+KORB_TAGE+' Tage lang zurückholbar.'),
     cid&&cls(cid)&&A.some(x=>x.cid===cid)&&A.some(x=>x.cid!==cid)?h('div',{class:'seg',role:'group','aria-label':'Auswahl',style:'margin-bottom:10px'},[[cid,'Nur '+cls(cid).name],[null,'Alles']].map(([w,t])=>h('button',{class:'btn small','aria-pressed':String(nur===w),on:{click:()=>{nur=w;neu();}}},t))):null,
@@ -5034,12 +5231,77 @@ function nimmVorlage(v){
   const np=setzePlan(clone(v.s),undefined,undefined,v.id);S.sel=null;S.dirty=true;save();alleZu();
   const o=raumKl(c).students.filter(s=>!deskOf(s.id,np)).length;if(!np.hist)np.hist=[];render();toast('Aufbau „'+v.name+'“'+(o?'. '+mehr(o,'Schüler hat','Schüler haben')+' keinen Platz.':''),true);
 }
+/* ===== Raumvorlagen und „Alles löschen“ ===== */
+/* Platzgröße und Wände, je nach Raum in echten Maßen oder gezeichnet */
+function vorlMass(r){const W=wand(r),t=tm(r);return{W,dw:W.s?r.mass.tb/100*W.s:t.TW,dh:W.s?r.mass.tt/100*W.s:t.TH,unten:W.s?W.y1-1.35*W.s:BODEN-14,echt:!!W.s};}
+const vorlPlan=(desks,m)=>({desks,dw:m.dw,dh:m.dh,cfg:null,raster:false,echt:m.echt,wand:{x0:m.W.x0,y0:m.W.y0,x1:m.W.x1,y1:m.W.y1}});
+/* Zweiertische in Reihen, alle mit Blick zur Tafel */
+function zweier(n,r){
+  const m=vorlMass(r),{W,dw,dh}=m,z0=Math.ceil(n/2),sp=z0>15||(m.unten-W.y0)/Math.ceil(z0/3)<dh+30?4:3,zl=Math.ceil(z0/sp),frei=(W.x1-W.x0-sp*2*dw)/(sp+1),px=2*dw+Math.min(frei,dw*1.5),py=Math.min(dh*1.75,(m.unten-W.y0-6)/zl),D=[];
+  for(let i=0;i<z0;i++){const q=Math.floor(i/sp),im=Math.min(sp,z0-q*sp),x=(W.x0+W.x1)/2+(i%sp-(im-1)/2)*px,y=m.unten-dh/2-q*py,g=uid();for(const s of[-.5,.5])D.push({id:uid(),x:x+s*dw,y,r:0,g});}
+  return vorlPlan(D,m);
+}
+/* Hufeisen: alle sitzen außen und schauen nach innen, vorn offen zur Tafel. Reicht ein Bogen nicht, steht ein zweiter darin. */
+function hufeisen(n,r){
+  const m=vorlMass(r),{W,dw,dh}=m,mx=(W.x0+W.x1)/2,stuhl=dh*.42,D=[],satz=(x,y,w)=>{const id=uid();D.push({id,x,y,r:w,g:id});};let rest=n,oben=W.y0+stuhl+4,halb=(W.x1-W.x0)/2-stuhl-6;
+  for(let k=0;k<3&&rest>0;k++){
+    const bmax=Math.max(1,Math.floor(2*halb/dw)),amax=Math.max(0,Math.floor((m.unten-oben-dh-8)/dw)),voll=bmax+2*amax,a=rest>=voll?amax:Math.min(amax,Math.max(0,Math.round(rest*.25))),b=Math.min(bmax,rest-2*a);
+    for(let i=0;i<b;i++)satz(mx+(i-(b-1)/2)*dw,oben+dh/2,0);const ax=Math.max(b,3)*dw/2-dh/2;
+    for(let i=0;i<a;i++){const y=oben+dh+8+dw*(i+.5);satz(mx-ax,y,-90);satz(mx+ax,y,90);}
+    rest-=b+2*a;oben+=dh+stuhl+dh*.75;halb=ax-dh/2-stuhl-dh*.65;if(halb<dw)break;
+  }
+  return vorlPlan(D,m);
+}
+const RVORL=[
+  {t:'Reihen, 5 links und 5 rechts',f:(n,r)=>reihen(3,5,5,r)},
+  {t:'Vierertische',f:(n,r)=>gruppen(4,Math.ceil(n/4),r)},
+  {t:'Sechsertische',f:(n,r)=>gruppen(6,Math.ceil(n/6),r)},
+  {t:'Zweiertische',f:zweier},
+  {t:'Einzeltische',f:(n,r)=>gruppen(1,n,r)},
+  {t:'Hufeisen',f:hufeisen}];
+/* Bilder der Vorlagen, gleich passend zur Größe der Klasse */
+function vorlKacheln(){
+  const r=room(),n=raumKl().students.length,k=n||28;
+  return h('div',{class:'rwahl vorlw'},RVORL.map(v=>{const q=v.f(k,r),m=q.desks.length,f=n-m;return h('button',{disabled:!!r.zu,on:{click:()=>vorlageNehmen(v,q)}},miniPlan(q,r),v.t,h('small',{},mehr(m,'Platz','Plätze')+(f>0?', '+f+(f===1?' fehlt':' fehlen'):zuEng(q,r)?', wird eng':'')));}));
+}
+function vorlageNehmen(v,q){
+  if(room().zu)return toast('Der Raum ist abgeschlossen. Unter „Sitzordnung“, „Tische“ lässt er sich aufschließen.');alleZu();const nur=raumTrennen(),r=room(),p=plan();
+  if(p){standMerken(p,true);undoPlan('Raumvorlage');}else{const k=planKey();undoPush('Raumvorlage',()=>{delete db.plans[k];});}
+  const np=setzePlan(q);if(q.cfg)r.cfg={...q.cfg};if(!r.digi&&!waende(r).some(t=>t.t==='tafel'))r.wand.push({id:uid(),t:'tafel',s:2,f:.5});
+  S.sel=null;S.dirty=true;save();alleZu();const o=raumKl().students.filter(s=>!deskOf(s.id,np)).length;render();
+  toast('„'+v.t+'“ steht'+(o?'. '+mehr(o,'Schüler hat','Schüler haben')+' noch keinen Platz.':'. Die Schüler sind mit umgezogen.')+nur,true);
+}
+/* Den Raum leeren: nur die Schüler, alle Tische oder wirklich alles. Der alte Stand liegt danach im Papierkorb. */
+function mRaumLeer(){
+  const c=cls(),r=room(),p=plan();if(!p)return;const T='<path d="M24 20h16v12H24zM40 20h16v12H40zM66 20h16v12H66zM82 20h16v12H82zM24 42h16v12H24zM40 42h16v12H40zM66 42h16v12H66zM82 42h16v12H82z" fill="#fff" stroke="#7f8fa5" stroke-width="1.500"/>',W='<path d="M44 73h32" stroke="#1f7a55" stroke-width="5" stroke-linecap="round"/><path d="M4 18v16M4 46v16" stroke="#6bb4f0" stroke-width="5"/><path d="M116 22v18" stroke="#c08a4e" stroke-width="5"/>',P='<rect x="46" y="60" width="28" height="8" rx="2" fill="#26355f"/>',b=i=>svg(`<svg aria-hidden="true" viewBox="0 0 120 80"><rect width="120" height="80" rx="4" fill="#f4e9d8"/>${i}</svg>`);
+  const s=Object.keys(p.seats).length,t=p.desks.length,E_=einr(r),w=E_.w.length+E_.d.length+(r.digi?1:0),k=(bild,n,u,was,aus)=>h('button',{disabled:aus,on:{click:()=>raumLeeren(was)}},b(bild),n,h('small',{},u));
+  fenster('Was soll weg?',()=>[h('div',{class:'rwahl vorlw'},
+      k(T+W+P,'Nur die Schüler','Die Tische bleiben stehen','schueler',!s),k(W+P,'Alle Tische','Tafel, Fenster, Möbel und Deko bleiben','tische',!t),k(P,'Alles im Raum','Auch Tafel, Fenster, Türen, Möbel und Deko','alles',!t&&!w)),
+    h('p',{class:'leise',style:'margin-top:14px'},'Schüler und Tische verschwinden nur bei '+c.name+' im Raum „'+r.name+'“. Tafel, Fenster, Türen, Möbel und Deko gehören dem Raum, sie fehlen danach bei allen Klassen. Alles liegt 30 Tage im Papierkorb und lässt sich zurückholen.')],{w:700});
+}
+function raumLeeren(was){
+  if(room().zu&&was!=='schueler')return toast('Der Raum ist abgeschlossen');alleZu();const nur=was==='schueler'?'':raumTrennen(),c=cls(),r=room(),p=plan(),k=planKey(),entw=S.entwurf&&!!db.entwurf[k];standMerken(p,true);
+  const l=aktiv(),hs=l&&l.rid===r.id&&l.cid===c.id?l:null,{hist,...st}=p,x={id:uid(),t:+now(),art:'Sitzplan',name:{schueler:'Plätze der '+c.name,tische:'Tische der '+c.name,alles:'Raum der '+c.name}[was],wo:r.name,cid:c.id,leer:{k,rid:r.id,st:clone(st),...(hs&&hs.heute?{l:hs.id,heute:clone(hs.heute)}:{}),...(was==='alles'?{raum:{wand:clone(waende(r)),deko:r.deko?clone(r.deko):null,digi:r.digi?{...r.digi}:null,pult:r.pult?{...r.pult}:null}}:{})}};
+  if(entw)undoPlan('Raum leer');else{S.korb=[x,...(S.korb||[])].slice(0,200);korbSichern();undoPush('Raum leer',()=>korbHolen(x.id,true));if(hs)delete hs.heute;}
+  p.seats={};p.fix=[];
+  if(was!=='schueler'){const m=vorlMass(r);Object.assign(p,vorlPlan([],m),{vid:null});for(const a of['tabu','an','zu'])delete p[a];}
+  if(was==='alles'){r.wand=[];r.deko=[];r.digi=null;r.pult=null;}
+  S.sel=null;S.wege=false;S.dirty=true;save();alleZu();render();toast({schueler:'Alle Plätze sind frei',tische:'Alle Tische sind weg',alles:'Der Raum ist leer'}[was]+(nur?'.'+nur:''),true);
+}
+/* Zurückholen: Steht inzwischen etwas anderes da, kommt dieser Stand vorher zu den früheren Plänen */
+function leerZurueck(x){
+  const q=x.leer,r=room(q.rid)&&db.rooms.find(y=>y.id===q.rid),c=cls(x.cid);if(!r){toast('Hol zuerst den Raum '+x.wo+' zurück');return false;}
+  const p=db.plans[q.k],st=clone(q.st);if(p)standMerken(p,true);for(const d in st.seats)if(!c.students.some(s=>s.id===st.seats[d]))delete st.seats[d];
+  db.plans[q.k]={...st,hist:p&&p.hist||[]};if(q.raum){r.wand=clone(q.raum.wand);if(q.raum.deko)r.deko=clone(q.raum.deko);else delete r.deko;r.digi=q.raum.digi;r.pult=q.raum.pult;}
+  if(q.heute){const l=db.lessons.find(l=>l.id===q.l);if(l&&!l.heute)l.heute=clone(q.heute);}S.sel=null;return true;
+}
 function mVorlagen(){
   const r=room(),c=cls();if(!c)return;r.vorl=r.vorl||[];
-  fenster('Vorlagen für '+r.name,()=>{const p=plan(),da=p&&p.desks.length,v=da&&r.vorl.find(x=>x.id===p.vid);
+  fenster('Raumvorlagen',()=>{const p=plan(),da=p&&p.desks.length,v=da&&r.vorl.find(x=>x.id===p.vid);
     const name=()=>{let n='';fenster('Aufbau speichern',()=>{const i=h('input',{type:'text',placeholder:'z. B. Gruppen oder Prüfung','aria-label':'Name der Vorlage'}),los=()=>{n=i.value.trim();if(!n)return i.focus();const s=standVon(p);delete s.seats;const x={id:uid(),name:n,s};r.vorl.push(x);p.vid=x.id;save();zu();render();toast('„'+n+'“ ist gespeichert');};i.addEventListener('keydown',e=>{if(e.key==='Enter')los();});return[h('label',{class:'f',style:'margin-bottom:16px'},'Name',i),h('button',{class:'btn strong',on:{click:los}},'Speichern')];},{w:440});};
-    return[h('p',{},'Eine Vorlage merkt sich, wie die Tische stehen, wie sie heißen und welche Farbe sie haben. Alle Klassen in diesem Raum können sie nehmen. Beim Wechseln rücken die Schüler auf die neuen Plätze nach. Kommst du zurück, sitzen sie wieder wie vorher.'),
-      h('div',{class:'row',style:'margin-bottom:14px'},da&&!r.zu?h('button',{class:'btn strong',on:{click:name}},ic('plus',20),'Jetzigen Aufbau speichern'):null,v&&!r.zu?h('button',{class:'btn',on:{click:()=>{const s=standVon(p);delete s.seats;v.s=s;save();neu();toast('„'+v.name+'“ ist aktualisiert');}}},'In „'+v.name+'“ übernehmen'):null,h('button',{class:'btn',disabled:!!r.zu,on:{click:()=>{zu();mAufstellen();}}},'Fertige Aufbauten')),
+    return[r.zu?null:h('p',{},'Tipp auf ein Bild, dann stehen die Tische so. Die Schüler rücken mit.'),r.zu?null:vorlKacheln(),r.zu?null:h('div',{class:'row',style:'margin-top:12px'},h('button',{class:'btn',on:{click:()=>{zu();mAufstellen();}}},'Anzahl selbst wählen')),
+      h('h3',{},'Eigene Vorlagen für '+r.name),h('p',{class:'leise'},'Eine eigene Vorlage merkt sich, wie die Tische stehen, wie sie heißen und welche Farbe sie haben. Alle Klassen in diesem Raum können sie nehmen.'),
+      h('div',{class:'row',style:'margin-bottom:14px'},da&&!r.zu?h('button',{class:'btn strong',on:{click:name}},ic('plus',20),'Jetzigen Aufbau speichern'):null,v&&!r.zu?h('button',{class:'btn',on:{click:()=>{const s=standVon(p);delete s.seats;v.s=s;save();neu();toast('„'+v.name+'“ ist aktualisiert');}}},'In „'+v.name+'“ übernehmen'):null),
       r.zu?h('p',{class:'pru'},'Der Raum ist abgeschlossen. Unter „Sitzordnung“, „Tische“ lässt er sich aufschließen.'):null,
       r.vorl.length?r.vorl.map(x=>h('div',{class:'li'},miniPlan(x.s,r),h('div',{class:'g'},h('b',{},x.name),h('small',{},mehr(fest(x.s).length,'Platz','Plätze')+(v===x?', gerade in Gebrauch':''))),
         h('button',{class:'btn small'+(v===x?'':' strong'),disabled:!!r.zu,on:{click:()=>nimmVorlage(x)}},v===x?'Zurücksetzen':'Nehmen'),
@@ -5188,7 +5450,7 @@ function mRaeume(){
     db.rooms.map(r=>{const K=raumKlassen(r),da=r.id===db.set.rid;return h('div',{class:'li raumz'},h('div',{class:'g'},h('div',{class:'mitstift'},ic('stift',18),h('input',{type:'text',value:r.name,'aria-label':'Name des Raums',on:{change:e=>{const n=e.target.value.trim();if(n&&db.rooms.some(x=>x!==r&&nrm(x.name)===nrm(n))){toast('Diesen Raum gibt es schon');e.target.value=r.name;return;}if(n){r.name=n;save();render();}e.target.value=r.name;}}})),K.length?h('small',{},'Stundenplan: '+K.join(', ')):null,cls()&&cls().students.length?h('button',{class:'dabeik',on:{click:()=>mDabei(r.id)}},ic('fehlt',17),(q=>q?cls().name+': '+q+' nicht dabei':cls().name+': alle dabei')(ohneIn(cls(),r.id).length)):null,
       cls()?(z=>h('button',{class:'dabeik','aria-pressed':String(z),on:{click:()=>{const c=cls();c.raeume={...c.raeume,[fk(fachJetzt(c))+'|'+r.id]:!z};save();render();neu();if(z&&r.id===db.set.rid)toast('„'+r.name+'“ ist gerade offen und verschwindet oben, sobald du den Raum wechselst');}}},ic(z?'da':'zu',17),z?'Steht oben bei '+uName(cls()):'Oben bei '+uName(cls())+' ausgeblendet'))(raumDabei(cls(),r)):null),
       auswahl([['frei','normaler Raum'],['raster','feste Reihen']],r.typ,v=>{r.typ=v;save();},'Art'),
-      auswahl([['klasse','Klassenraum'],['labor','Labor']],istLabor(r)?'labor':'klasse',v=>{r.labor=v==='labor';save();render();},'Aussehen'),
+      auswahl([['klasse','Klassenraum'],['labor','Labor']],istLabor(r)?'labor':'klasse',v=>{lookSetz(r,v==='labor');save();render();},'Aussehen'),
       cls()?h('button',{class:'btn small',disabled:da,on:{click:()=>{alleZu();waehle(cls().id,r.id,true,fachJetzt());}}},da?'Offen':'Öffnen'):null,
       h('button',{class:'x','aria-label':r.name+' löschen',disabled:db.rooms.length<2,on:{click:async()=>{if(!await frage(r.name+' löschen?','Die Sitzpläne aller Klassen in diesem Raum gehen mit. Alles bleibt 30 Tage im Papierkorb und lässt sich zurückholen.','Raum löschen','Abbrechen',true))return;const weg_=inKorb('Raum',r.name,()=>{db.rooms=db.rooms.filter(x=>x!==r);for(const T of['plans','entwurf'])for(const k in db[T])if(k.endsWith('|'+r.id))delete db[T][k];for(const c of db.classes){if(c.raum===r.id)c.raum=null;if(c.ohne)delete c.ohne[r.id];for(const k of Object.keys(c.raeume||{}))if(k===r.id||k.endsWith('|'+r.id))delete c.raeume[k];for(const x of c.fx||[])if(x.r===r.id)delete x.r;}for(const k in db.tt.cells)if(db.tt.cells[k].r===r.id)db.tt.cells[k].r=(cls(db.tt.cells[k].c)||{}).raum||db.rooms[0].id;});const u_=S.undo.pop();if(db.set.rid===r.id)db.set.rid=db.rooms[0].id;S.undo=u_?[u_]:[];save();setMode('');neu();korbToast(weg_);}}},ic('muell',20)));}),
     h('div',{class:'row',style:'margin-top:16px'},h('button',{class:'btn strong',on:{click:()=>mRaumNeu(id=>{const c=cls();if(c){c.raeume={...c.raeume,[fk(fachJetzt(c))+'|'+id]:true};save();}})}},ic('plus',20),'Raum dazu'),cls()&&room()?h('button',{class:'btn',on:{click:mVorlagen}},ic('stapel',20),'Vorlagen für '+room().name):null)],{w:900});
@@ -5545,7 +5807,7 @@ async function start(){
   document.addEventListener('touchmove',e=>{if(e.target.closest&&e.target.closest('#stage')&&!e.target.closest('#bar'))e.preventDefault();},{passive:false});
   $('#bar').addEventListener('pointerdown',e=>{const c=e.target.closest('.chip,.pal[data-neu]');if(!c||P.size||e.pointerType==='mouse'&&e.button>0)return;e.preventDefault();e.stopPropagation();P.set(e.pointerId,{x:e.clientX,y:e.clientY,t:e.pointerType});
     Z=c.dataset.neu?{art:'neu',k:c.dataset.neu,x:e.clientX,y:e.clientY}:{art:'chip',sid:c.dataset.sid,x:e.clientX,y:e.clientY,weg:false};fange(e);});
-  st.addEventListener('wheel',rad,{passive:false});$('#blick').addEventListener('click',()=>blickSetz(raumArt()==='oben'?'schraeg':'oben'));$('#ganz').addEventListener('click',()=>{db.set.z=null;zoomWeg();save();render();});
+  st.addEventListener('wheel',rad,{passive:false});$('#blick').addEventListener('click',()=>blickSetz(raumArt()==='schraeg'?'oben':'schraeg'));$('#wdreh').append(ic('dreh',22));$('#wdreh').addEventListener('click',()=>{if(!Drei)sichtFahrt(Math.round((U.w||0)/45)*45+45);});$('#tdel').append(ic('muell',24));$('#tdel').addEventListener('click',()=>loeschMarkiert());$('#ganz').addEventListener('click',()=>{db.set.z=null;zoomWeg();save();render();});
   addEventListener('keydown',e=>{if(e.key==='Escape'){if(S.zeigen)zeigenZu();else if(MODS.length)zu();else if(S.anord&&!KZ)anordnen(false);else if(S.mode||S.lern||S.sug)setMode('');}if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();undo();}});
   new ResizeObserver(()=>{if(!Z&&!Zwei&&!G.cur)render();}).observe(st);
   const ct=$('#ctabs');ct.addEventListener('pointerdown',reiterRunter);ct.addEventListener('pointermove',reiterBewegt);ct.addEventListener('pointerup',reiterHoch);ct.addEventListener('pointercancel',reiterHoch);ct.addEventListener('touchmove',e=>{if(TZ&&TZ.an&&e.cancelable)e.preventDefault();},{passive:false});ct.addEventListener('contextmenu',e=>e.preventDefault());
